@@ -1,0 +1,79 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+import { Observable, BehaviorSubject } from 'rxjs';
+import { tap } from 'rxjs/operators';
+
+export interface CompanyDetails {
+    id: number;
+    name: string;
+    address?: string;
+    contactName?: string;
+    phone?: string;
+    description?: string;
+    logoUrl?: string;
+}
+
+export interface UpdateCompanyRequest {
+    name?: string;
+    address?: string;
+    contactName?: string;
+    phone?: string;
+    description?: string;
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class CompanyService {
+    private http = inject(HttpClient);
+    private apiUrl = `${environment.apiUrl}/company`;
+
+    private companyDetailsSubject = new BehaviorSubject<CompanyDetails | null>(null);
+    companyDetails$ = this.companyDetailsSubject.asObservable();
+
+    getCompanyDetails(): Observable<CompanyDetails> {
+        return this.http.get<CompanyDetails>(this.apiUrl).pipe(
+            tap(details => this.companyDetailsSubject.next(details))
+        );
+    }
+
+    updateCompanyDetails(request: UpdateCompanyRequest): Observable<void> {
+        return this.http.put<void>(this.apiUrl, request).pipe(
+            tap(() => {
+                // Refresh company details after update
+                this.getCompanyDetails().subscribe();
+            })
+        );
+    }
+
+    uploadLogo(file: File): Observable<{ logoUrl: string }> {
+        const formData = new FormData();
+        formData.append('file', file);
+        return this.http.post<{ logoUrl: string }>(`${this.apiUrl}/logo`, formData).pipe(
+            tap(response => {
+                const current = this.companyDetailsSubject.value;
+                if (current) {
+                    this.companyDetailsSubject.next({ ...current, logoUrl: response.logoUrl });
+                }
+            })
+        );
+    }
+
+    deleteLogo(): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/logo`).pipe(
+            tap(() => {
+                const current = this.companyDetailsSubject.value;
+                if (current) {
+                    this.companyDetailsSubject.next({ ...current, logoUrl: undefined });
+                }
+            })
+        );
+    }
+
+    // Helper to get logo URL with backend base
+    getLogoUrl(logoUrl: string | undefined | null): string | null {
+        if (!logoUrl) return null;
+        return `${environment.apiUrl.replace('/api', '')}${logoUrl}`;
+    }
+}

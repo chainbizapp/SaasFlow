@@ -1,0 +1,326 @@
+<div *ngIf="isAdmin; else accessDenied" class="space-y-6">
+    <!-- Header with Tabs -->
+    <div class="border-b border-gray-200">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl">
+                Team Management
+            </h2>
+            <div *ngIf="activeTab === 'invitations'" class="flex rounded-md shadow-sm">
+                <input type="email" [(ngModel)]="inviteEmail" placeholder="Enter email address"
+                    class="focus:ring-indigo-500 focus:border-indigo-500 block w-64 rounded-l-md sm:text-sm border-gray-300 p-2" />
+                <button (click)="createInvitation()" [disabled]="loading || !inviteEmail"
+                    class="px-4 py-2 border border-gray-300 text-sm font-medium rounded-r-md text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50">
+                    Send Invite
+                </button>
+            </div>
+        </div>
+        <nav class="-mb-px flex space-x-8">
+            <button (click)="activeTab = 'members'"
+                [class]="activeTab === 'members' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                Members
+            </button>
+            <button (click)="activeTab = 'invitations'"
+                [class]="activeTab === 'invitations' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                Invitations
+            </button>
+            <button (click)="activeTab = 'leaveTypes'"
+                [class]="activeTab === 'leaveTypes' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                Leave Types
+            </button>
+        </nav>
+    </div>
+
+    <!-- Error Display -->
+    <div *ngIf="error" class="bg-red-50 border-l-4 border-red-500 p-4">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm text-red-700">{{ error }}</p>
+            </div>
+            <button (click)="error = null" class="ml-auto text-red-400 hover:text-red-600">×</button>
+        </div>
+    </div>
+
+    <!-- Success Display -->
+    <div *ngIf="success" class="bg-green-50 border-l-4 border-green-400 p-4">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm text-green-700">{{ success }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Members Tab -->
+    <div *ngIf="activeTab === 'members'" class="bg-white shadow overflow-hidden sm:rounded-lg">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Job Title
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Approver
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                <ng-container *ngFor="let member of members">
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">{{ member.fullName }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ member.email }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span
+                                [class]="member.role === 'Admin' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'"
+                                class="px-2 py-1 text-xs font-semibold rounded-full">
+                                {{ member.role }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ member.jobTitle || '-' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <div *ngIf="editingApprover?.memberId !== member.id" class="flex items-center space-x-2">
+                                <span>{{ member.approverName || 'None' }}</span>
+                                <button (click)="startEditApprover(member)"
+                                    class="text-indigo-600 hover:text-indigo-900 text-xs">Edit</button>
+                            </div>
+                            <div *ngIf="editingApprover?.memberId === member.id" class="flex items-center space-x-2">
+                                <select [(ngModel)]="editingApprover!.approverId"
+                                    class="block w-40 rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-xs">
+                                    <option [ngValue]="null">None</option>
+                                    <option *ngFor="let approver of getPotentialApprovers(member.id)"
+                                        [ngValue]="approver.id">
+                                        {{ approver.fullName }}
+                                    </option>
+                                </select>
+                                <button (click)="saveApprover()"
+                                    class="text-green-600 hover:text-green-900 text-xs">Save</button>
+                                <button (click)="cancelEditApprover()"
+                                    class="text-gray-600 hover:text-gray-900 text-xs">Cancel</button>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <button (click)="toggleMemberExpand(member.id)"
+                                class="text-indigo-600 hover:text-indigo-900">
+                                {{ expandedMemberId === member.id ? 'Hide Balances' : 'Manage Balances' }}
+                            </button>
+                        </td>
+                    </tr>
+                    <!-- Expanded Row for Balances -->
+                    <tr *ngIf="expandedMemberId === member.id" class="bg-gray-50">
+                        <td colspan="6" class="px-6 py-4">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div *ngFor="let balance of member.leaveBalances"
+                                    class="bg-white p-4 rounded-lg border border-gray-200">
+                                    <div class="flex justify-between items-center mb-2">
+                                        <h4 class="font-medium text-gray-900">{{ balance.leaveTypeName }}</h4>
+                                        <button
+                                            *ngIf="editingBalance?.memberId !== member.id || editingBalance?.leaveTypeId !== balance.leaveTypeId"
+                                            (click)="startEditBalance(member.id, balance.leaveTypeId, balance.totalDays)"
+                                            class="text-xs text-indigo-600 hover:text-indigo-900">
+                                            Edit
+                                        </button>
+                                    </div>
+                                    <div
+                                        *ngIf="editingBalance?.memberId === member.id && editingBalance?.leaveTypeId === balance.leaveTypeId">
+                                        <div class="flex items-center space-x-2">
+                                            <input type="number" [(ngModel)]="editingBalance!.value"
+                                                class="w-20 rounded-md border-gray-300 shadow-sm text-sm p-1" />
+                                            <button (click)="saveBalance()"
+                                                class="text-xs bg-indigo-600 text-white px-2 py-1 rounded">Save</button>
+                                            <button (click)="cancelEditBalance()"
+                                                class="text-xs text-gray-600 hover:text-gray-900">Cancel</button>
+                                        </div>
+                                    </div>
+                                    <div
+                                        *ngIf="editingBalance?.memberId !== member.id || editingBalance?.leaveTypeId !== balance.leaveTypeId">
+                                        <p class="text-sm text-gray-600">Total: <span class="font-semibold">{{
+                                                balance.totalDays }}</span> days</p>
+                                        <p class="text-sm text-gray-600">Used: <span class="font-semibold">{{
+                                                balance.usedDays }}</span> days</p>
+                                        <p class="text-sm text-green-600">Remaining: <span class="font-semibold">{{
+                                                balance.remainingDays }}</span> days</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </ng-container>
+                <tr *ngIf="members.length === 0">
+                    <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
+                        No team members found.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Invitations Tab -->
+    <div *ngIf="activeTab === 'invitations'">
+        <!-- Invitation Link Display -->
+        <div *ngIf="generatedLink" class="bg-green-50 border-l-4 border-green-400 p-4 mb-6">
+            <div class="flex">
+                <div class="ml-3">
+                    <p class="text-sm text-green-700">
+                        Invitation sent! (Backup link below)
+                        <button (click)="copyLink()" class="font-medium underline hover:text-green-600 ml-2">Copy
+                            Link</button>
+                    </p>
+                    <p class="text-xs text-green-600 mt-1 break-all">{{ generatedLink }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Email</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Created</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Expires</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Status</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    <tr *ngFor="let invite of invitations">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ invite.email }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ invite.createdAt | date:'mediumDate' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ invite.expiresAt | date:'mediumDate' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span *ngIf="invite.isUsed"
+                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                Used
+                            </span>
+                            <span *ngIf="!invite.isUsed"
+                                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                Active
+                            </span>
+                        </td>
+                    </tr>
+                    <tr *ngIf="invitations.length === 0">
+                        <td colspan="4" class="px-6 py-4 text-center text-sm text-gray-500">
+                            No invitations created yet.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Leave Types Tab -->
+    <div *ngIf="activeTab === 'leaveTypes'" class="space-y-6">
+        <!-- Add New Leave Type -->
+        <div class="bg-white shadow sm:rounded-lg p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Add New Leave Type</h3>
+            <div class="flex items-end space-x-4">
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700">Name</label>
+                    <input type="text" [(ngModel)]="newLeaveTypeName" placeholder="e.g., Maternity Leave"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" />
+                </div>
+                <div class="w-32">
+                    <label class="block text-sm font-medium text-gray-700">Default Days</label>
+                    <input type="number" [(ngModel)]="newLeaveTypeDefaultDays"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" />
+                </div>
+                <button (click)="createLeaveType()" [disabled]="loading || !newLeaveTypeName"
+                    class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50">
+                    Add Leave Type
+                </button>
+            </div>
+        </div>
+
+        <!-- Leave Types List -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Default Days</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    <tr *ngFor="let lt of leaveTypes">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span *ngIf="editingLeaveType?.id !== lt.id" class="text-sm font-medium text-gray-900">{{
+                                lt.name }}</span>
+                            <input *ngIf="editingLeaveType?.id === lt.id" type="text"
+                                [(ngModel)]="editingLeaveType!.name"
+                                class="rounded-md border-gray-300 shadow-sm text-sm p-1 w-40" />
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span *ngIf="editingLeaveType?.id !== lt.id" class="text-sm text-gray-500">{{ lt.defaultDays
+                                }} days</span>
+                            <input *ngIf="editingLeaveType?.id === lt.id" type="number"
+                                [(ngModel)]="editingLeaveType!.defaultDays"
+                                class="rounded-md border-gray-300 shadow-sm text-sm p-1 w-20" />
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <div *ngIf="editingLeaveType?.id !== lt.id" class="space-x-2">
+                                <button (click)="startEditLeaveType(lt)"
+                                    class="text-indigo-600 hover:text-indigo-900">Edit</button>
+                                <button (click)="deleteLeaveType(lt.id)"
+                                    class="text-red-600 hover:text-red-900">Delete</button>
+                            </div>
+                            <div *ngIf="editingLeaveType?.id === lt.id" class="space-x-2">
+                                <button (click)="saveLeaveType()"
+                                    class="text-green-600 hover:text-green-900">Save</button>
+                                <button (click)="cancelEditLeaveType()"
+                                    class="text-gray-600 hover:text-gray-900">Cancel</button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr *ngIf="leaveTypes.length === 0">
+                        <td colspan="3" class="px-6 py-4 text-center text-sm text-gray-500">
+                            No leave types configured.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="showCopiedMessage"
+    class="fixed bottom-4 right-4 bg-gray-900 text-white px-4 py-2 rounded-lg shadow-lg z-50">
+    Link copied to clipboard!
+</div>
+
+<ng-template #accessDenied>
+    <div class="text-center py-20">
+        <h2 class="text-2xl font-bold text-gray-900">Access Denied</h2>
+        <p class="mt-2 text-gray-600">You do not have permission to view this page.</p>
+    </div>
+</ng-template>

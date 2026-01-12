@@ -22,10 +22,10 @@ description: "Task list template for feature implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create project structure per implementation plan
-- [ ] T002 Initialize Angular workspace with `ng new` in `frontend/`
-- [ ] T003 [P] Configure Tailwind CSS (Vanilla) in `frontend/tailwind.config.js` and `frontend/src/styles.css`
-- [ ] T004 [P] Configure proxy.conf.json for future API redirection (if needed)
+- [x] T001 Create project structure per implementation plan
+- [x] T002 Initialize Angular workspace with `ng new` in `frontend/`
+- [x] T003 [P] Configure Tailwind CSS (Vanilla) in `frontend/tailwind.config.js` and `frontend/src/styles.css`
+- [x] T004 [P] Configure proxy.conf.json for future API redirection (if needed)
 
 ---
 
@@ -35,12 +35,12 @@ description: "Task list template for feature implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T005 Setup Core Module structure (`frontend/src/app/core/`) for Services and Guards
-- [ ] T006 [P] Implement Mock HttpInterceptor for Auth in `frontend/src/app/core/interceptors/mock-auth.interceptor.ts`
-- [ ] T007 [P] Create Layout Component (Sidebar + Router Outlet) in `frontend/src/app/layout/main-layout/`
-- [ ] T008 [P] Setup Routing structure in `frontend/src/app/app.routes.ts` (Lazy loading config)
-- [ ] T009 Define core interfaces (User, LeaveRequest) in `frontend/src/app/core/models/` based on data-model.md
-- [ ] T010 Setup `frontend/src/app/shared/` directory for reusable UI components
+- [x] T005 Setup Core Module structure (`frontend/src/app/core/`) for Services and Guards
+- [x] T006 [P] Implement Mock HttpInterceptor for Auth in `frontend/src/app/core/interceptors/mock-auth.interceptor.ts`
+- [x] T007 [P] Create Layout Component (Sidebar + Router Outlet) in `frontend/src/app/layout/main-layout/`
+- [x] T008 [P] Setup Routing structure in `frontend/src/app/app.routes.ts` (Lazy loading config)
+- [x] T009 Define core interfaces (User, LeaveRequest) in `frontend/src/app/core/models/` based on data-model.md
+- [x] T010 Setup `frontend/src/app/shared/` directory for reusable UI components
 
 **Checkpoint**: Foundation ready - User Story implementation can now begin in parallel
 
@@ -54,13 +54,13 @@ description: "Task list template for feature implementation"
 
 ### Implementation for User Story 1
 
-- [ ] T011 [P] [US1] Create LeaveBalance interface in `frontend/src/app/core/models/leave-balance.model.ts`
-- [ ] T012 [P] [US1] Implement MockDashboardService in `frontend/src/app/core/mock/mock-dashboard.service.ts` (Returns SC-001 data)
-- [ ] T013 [US1] Create Dashboard Feature Module/Component in `frontend/src/app/features/dashboard/`
-- [ ] T014 [US1] Implement Balance Card Component in `frontend/src/app/features/dashboard/components/balance-card/` (Props: type, days, total)
-- [ ] T015 [US1] Implement CSS-only chart approximation in Balance Card (FR-004)
-- [ ] T016 [US1] Assemble Dashboard Page with Sick/Vacation/Personal cards
-- [ ] T017 [US1] Verify responsive stacking (Mobile View) per FR-003
+- [x] T011 [P] [US1] Create LeaveBalance interface in `frontend/src/app/core/models/leave-balance.model.ts`
+- [x] T012 [P] [US1] Implement MockDashboardService in `frontend/src/app/core/mock/mock-dashboard.service.ts` (Returns SC-001 data)
+- [x] T013 [US1] Create Dashboard Feature Module/Component in `frontend/src/app/features/dashboard/`
+- [x] T014 [US1] Implement Balance Card Component in `frontend/src/app/features/dashboard/components/balance-card/` (Props: type, days, total)
+- [x] T015 [US1] Implement CSS-only chart approximation in Balance Card (FR-004)
+- [x] T016 [US1] Assemble Dashboard Page with Sick/Vacation/Personal cards
+- [x] T017 [US1] Verify responsive stacking (Mobile View) per FR-003
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
 
@@ -74,11 +74,11 @@ description: "Task list template for feature implementation"
 
 ### Implementation for User Story 2
 
-- [ ] T018 [P] [US2] update MainLayout to include Sidebar Component in `frontend/src/app/layout/sidebar/`
-- [ ] T019 [US2] Implement navigation items (Requests, Calendar, etc.) matching FR-001
-- [ ] T020 [US2] Implement "Active Route" highlighting logic in Sidebar
-- [ ] T021 [US2] Implement Mobile "Hamburger" Drawer logic (FR-011 Clarification)
-- [ ] T022 [US2] Implement "User Profile" Popover (Settings/Logout) in Sidebar footer (FR-011)
+- [x] T018 [P] [US2] update MainLayout to include Sidebar Component in `frontend/src/app/layout/sidebar/`
+- [x] T019 [US2] Implement navigation items (Requests, Calendar, etc.) matching FR-001
+- [x] T020 [US2] Implement "Active Route" highlighting logic in Sidebar
+- [x] T021 [US2] Implement Mobile "Hamburger" Drawer logic (FR-011 Clarification)
+- [x] T022 [US2] Implement "User Profile" Popover (Settings/Logout) in Sidebar footer (FR-011)
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
 
@@ -92,10 +92,10 @@ description: "Task list template for feature implementation"
 
 ### Implementation for User Story 3
 
-- [ ] T023 [P] [US3] Create LeaveRequest Form Component in `frontend/src/app/features/dashboard/components/request-form/`
-- [ ] T024 [US3] Add Date Inputs (Native) for Start/End Date (FR-005)
-- [ ] T025 [US3] Add Leave Type Select and Reason Textarea (FR-005)
-- [ ] T026 [US3] Integrate Form into Dashboard Layout (Bottom Section)
+- [x] T023 [P] [US3] Create LeaveRequest Form Component in `frontend/src/app/features/dashboard/components/request-form/`
+- [x] T024 [US3] Add Date Inputs (Native) for Start/End Date (FR-005)
+- [x] T025 [US3] Add Leave Type Select and Reason Textarea (FR-005)
+- [x] T026 [US3] Integrate Form into Dashboard Layout (Bottom Section)
 
 **Checkpoint**: All user stories should now be independently functional
 
@@ -109,10 +109,10 @@ description: "Task list template for feature implementation"
 
 ### Implementation for User Story 4
 
-- [ ] T027 [P] [US4] Create Mock Recent Requests data in `frontend/src/app/core/mock/mock-requests.service.ts`
-- [ ] T028 [US4] Create RecentRequests Widget in `frontend/src/app/features/dashboard/components/recent-requests/`
-- [ ] T029 [US4] Implement Status Badge Component (Green/Yellow/Red) (FR-007)
-- [ ] T030 [US4] Integrate Widget into Dashboard Layout
+- [x] T027 [P] [US4] Create Mock Recent Requests data in `frontend/src/app/core/mock/mock-requests.service.ts`
+- [x] T028 [US4] Create RecentRequests Widget in `frontend/src/app/features/dashboard/components/recent-requests/`
+- [x] T029 [US4] Implement Status Badge Component (Green/Yellow/Red) (FR-007)
+- [x] T030 [US4] Integrate Widget into Dashboard Layout
 
 ---
 
@@ -120,9 +120,9 @@ description: "Task list template for feature implementation"
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T031 Verify Tailwind typography and rounded corners (FR-009)
-- [ ] T032 Ensure responsive behavior across all components (SC-002)
-- [ ] T033 Verify load performance < 100ms (SC-004)
+- [x] T031 Verify Tailwind typography and rounded corners (FR-009)
+- [x] T032 Ensure responsive behavior across all components (SC-002)
+- [x] T033 Verify load performance < 100ms (SC-004)
 
 ---
 

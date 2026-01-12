@@ -1,0 +1,13 @@
+/* Calendar component styles */
+.min-h-28 {
+    min-height: 7rem;
+}
+
+/* Weekend diagonal stripes pattern */
+.weekend-pattern {
+    background-image: repeating-linear-gradient(135deg,
+            transparent,
+            transparent 4px,
+            rgba(0, 0, 0, 0.03) 4px,
+            rgba(0, 0, 0, 0.03) 8px);
+}

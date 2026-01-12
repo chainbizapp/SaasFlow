@@ -1,0 +1,127 @@
+using LeaveFlow.Core.Entities;
+using LeaveFlow.Infrastructure.Auth;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+
+namespace LeaveFlow.Infrastructure.Data;
+
+public static class DbSeeder
+{
+    public static async Task SeedAsync(AppDbContext context, IConfiguration configuration)
+    {
+        // 1. Ensure Default Company
+        var defaultCompany = await context.Companies
+            .Include(c => c.LeaveTypes)
+            .FirstOrDefaultAsync(c => c.Name == "Default Company");
+            
+        if (defaultCompany == null)
+        {
+            defaultCompany = new Company 
+            { 
+                Name = "Default Company",
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+            context.Companies.Add(defaultCompany);
+            await context.SaveChangesAsync(); 
+        }
+
+        // 2. Ensure default leave types for company
+        if (!defaultCompany.LeaveTypes.Any())
+        {
+            var defaultLeaveTypes = new List<LeaveTypeDefinition>
+            {
+                new() { Name = "Vacation", DefaultDays = 20, CompanyId = defaultCompany.Id, IsActive = true },
+                new() { Name = "Sick", DefaultDays = 10, CompanyId = defaultCompany.Id, IsActive = true },
+                new() { Name = "Personal", DefaultDays = 3, CompanyId = defaultCompany.Id, IsActive = true }
+            };
+            context.LeaveTypes.AddRange(defaultLeaveTypes);
+            await context.SaveChangesAsync();
+            defaultCompany.LeaveTypes = defaultLeaveTypes;
+        }
+
+        // Get leave type IDs for use
+        var vacationTypeId = defaultCompany.LeaveTypes.First(lt => lt.Name == "Vacation").Id;
+        var sickTypeId = defaultCompany.LeaveTypes.First(lt => lt.Name == "Sick").Id;
+        var personalTypeId = defaultCompany.LeaveTypes.First(lt => lt.Name == "Personal").Id;
+
+        var hasher = new PasswordHasher(configuration);
+        string defaultHash = hasher.HashPassword("password");
+
+        // 3. Migrate existing users who lack Company or Email
+        var usersToUpdate = await context.Users
+            .Where(u => u.CompanyId == 0 || u.Email == "" || u.PasswordHash == "")
+            .ToListAsync();
+            
+        if (usersToUpdate.Any())
+        {
+            foreach (var user in usersToUpdate)
+            {
+                if (user.CompanyId == 0) user.Company = defaultCompany;
+                if (string.IsNullOrEmpty(user.Email)) user.Email = $"{user.Username}@leaveflow.com";
+                if (string.IsNullOrEmpty(user.PasswordHash)) user.PasswordHash = defaultHash;
+                if (user.Role == "Employee" && user.Username == "jdoe") user.Role = "Admin"; 
+            }
+            await context.SaveChangesAsync();
+        }
+
+        // 4. Create demo user if none
+        if (!context.Users.Any())
+        {
+            var user = new User
+            {
+                Username = "jdoe",
+                Email = "jdoe@example.com",
+                PasswordHash = defaultHash,
+                FullName = "John Doe",
+                JobTitle = "Software Engineer",
+                Role = "Admin",
+                Company = defaultCompany,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            context.Users.Add(user);
+            await context.SaveChangesAsync();
+
+            // Create leave balances
+            var balances = new List<LeaveBalance>
+            {
+                new LeaveBalance { UserId = user.Id, LeaveTypeId = sickTypeId, TotalDays = 12, UsedDays = 4 },
+                new LeaveBalance { UserId = user.Id, LeaveTypeId = vacationTypeId, TotalDays = 20, UsedDays = 8 },
+                new LeaveBalance { UserId = user.Id, LeaveTypeId = personalTypeId, TotalDays = 5, UsedDays = 2 }
+            };
+            context.LeaveBalances.AddRange(balances);
+
+            // Create leave requests
+            var requests = new List<LeaveRequest>
+            {
+                new LeaveRequest
+                {
+                    UserId = user.Id,
+                    StartDate = DateTime.UtcNow.AddDays(-10),
+                    EndDate = DateTime.UtcNow.AddDays(-8),
+                    LeaveTypeId = sickTypeId,
+                    Reason = "Medical appointment",
+                    Status = "Approved",
+                    IsHalfDay = false,
+                    CreatedAt = DateTime.UtcNow.AddDays(-12)
+                },
+                new LeaveRequest
+                {
+                    UserId = user.Id,
+                    StartDate = DateTime.UtcNow.AddDays(5),
+                    EndDate = DateTime.UtcNow.AddDays(5),
+                    LeaveTypeId = personalTypeId,
+                    Reason = "Personal matters",
+                    Status = "Pending",
+                    IsHalfDay = true,
+                    HalfDaySession = "AM",
+                    CreatedAt = DateTime.UtcNow.AddDays(-2)
+                }
+            };
+            context.LeaveRequests.AddRange(requests);
+            
+            await context.SaveChangesAsync();
+        }
+    }
+}

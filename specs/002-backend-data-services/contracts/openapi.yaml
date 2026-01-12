@@ -1,0 +1,172 @@
+openapi: 3.0.3
+info:
+  title: LeaveFlow API
+  version: 1.0.0
+  description: Backend API for LeaveFlow application (Leave Management)
+servers:
+  - url: http://localhost:5000
+    description: Local Development Server
+
+paths:
+  /api/auth/login:
+    post:
+      summary: Login to get JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: "jdoe"
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+
+  /api/leave-balances:
+    get:
+      summary: Get current user's leave balances
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of balances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LeaveBalance'
+
+  /api/leave-requests:
+    get:
+      summary: Get user's request history
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of past requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LeaveRequest'
+    
+    post:
+      summary: Submit a new leave request
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLeaveRequestDto'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveRequest'
+        '400':
+          description: Invalid data
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        fullName:
+          type: string
+        jobTitle:
+          type: string
+
+    LeaveBalance:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [Sick, Vacation, Personal]
+        totalDays:
+          type: integer
+        usedDays:
+          type: integer
+        remainingDays:
+          type: integer # Calculated
+
+    LeaveRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        type:
+          type: string
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Approved, Rejected]
+        isHalfDay:
+          type: boolean
+        halfDaySession:
+          type: string
+          enum: [AM, PM]
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateLeaveRequestDto:
+      type: object
+      required:
+        - startDate
+        - endDate
+        - type
+      properties:
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        type:
+          type: string
+          enum: [Sick, Vacation, Personal]
+        reason:
+          type: string
+        isHalfDay:
+          type: boolean
+        halfDaySession:
+          type: string
+          enum: [AM, PM]

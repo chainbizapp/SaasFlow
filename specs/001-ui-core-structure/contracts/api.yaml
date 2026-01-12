@@ -1,0 +1,67 @@
+openapi: 3.0.0
+info:
+  title: LeaveFlow API
+  version: 1.0.0
+paths:
+  /api/v1/dashboard/summary:
+    get:
+      summary: Get user leave balances
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LeaveBalanceDTO'
+  
+  /api/v1/leave-requests/recent:
+    get:
+      summary: Get recent leave requests
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: List of requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LeaveRequestDTO'
+
+components:
+  schemas:
+    LeaveBalanceDTO:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [Sick, Vacation, Personal]
+        remaining:
+          type: integer
+        total:
+          type: integer
+    
+    LeaveRequestDTO:
+      type: object
+      properties:
+        id:
+          type: string
+        date:
+          type: string
+          format: date
+        requesterName:
+          type: string
+        status:
+          type: string
+          enum: [Approved, Pending, Rejected]
+  
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token

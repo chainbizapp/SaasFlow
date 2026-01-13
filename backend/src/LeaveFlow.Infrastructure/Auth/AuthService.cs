@@ -235,8 +235,8 @@ public class AuthService : IAuthService
 
     private async Task SendVerificationEmailAsync(User user, string token)
     {
-        var domain = _configuration["AppSettings:Domain"] ?? "localhost:4200";
-        var verificationUrl = $"http://{domain}/verify-email?token={token}";
+        var domain = _configuration["EmailSettings:BaseUrl"] ?? "localhost:4200";
+        var verificationUrl = $"{domain}/verify-email?token={token}";
 
         var emailBody = $@"
             <h2>Welcome to LeaveFlow!</h2>

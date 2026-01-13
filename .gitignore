@@ -41,3 +41,5 @@ coverage/
 # Build
 dist/
 build/
+backend/publish/
+backend/src/LeaveFlow.Api/publish/

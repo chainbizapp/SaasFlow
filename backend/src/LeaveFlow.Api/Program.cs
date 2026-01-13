@@ -70,7 +70,7 @@ builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins("http://localhost:4200", "https://leave.bizapp.co.th", "https://www.leave.bizapp.co.th")
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials()
@@ -111,8 +111,17 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles(); // Serve uploaded logos
-app.UseStaticFiles(); // Serve uploaded logos
+// Ensure uploads directory exists
+var uploadsPath = Path.Combine(app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"), "uploads", "logos");
+Directory.CreateDirectory(uploadsPath);
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider
+    {
+        Mappings = { [".webp"] = "image/webp" }
+    }
+});
 
 // Secure Headers
 app.Use(async (context, next) =>

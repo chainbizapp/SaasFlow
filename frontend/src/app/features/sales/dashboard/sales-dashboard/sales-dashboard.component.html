@@ -1,0 +1,131 @@
+<div class="container mx-auto px-4 py-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Sales Dashboard</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                Overview of sales performance and activities
+            </p>
+        </div>
+
+        <!-- Date Range Filters -->
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
+                <label class="text-sm text-gray-600 dark:text-gray-400">From:</label>
+                <input type="date" [ngModel]="fromDate()" (ngModelChange)="fromDate.set($event); onDateChange()"
+                    class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="flex items-center gap-2">
+                <label class="text-sm text-gray-600 dark:text-gray-400">To:</label>
+                <input type="date" [ngModel]="toDate()" (ngModelChange)="toDate.set($event); onDateChange()"
+                    class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    @if (isLoading()) {
+    <div class="py-12 text-center">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent"></div>
+        <p class="mt-4 text-gray-500 dark:text-gray-400">Loading dashboard...</p>
+    </div>
+    }
+
+    <!-- Error State -->
+    @if (error()) {
+    <div class="py-12 text-center bg-red-50 dark:bg-red-900/20 rounded-lg">
+        <svg class="mx-auto h-12 w-12 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <p class="mt-4 text-red-600 dark:text-red-400">{{ error() }}</p>
+        <button (click)="loadDashboard()"
+            class="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+            Try Again
+        </button>
+    </div>
+    }
+
+    <!-- Dashboard Content -->
+    @if (!isLoading() && !error() && dashboard()) {
+    <div class="space-y-6">
+        <!-- Metrics Cards -->
+        <app-metrics-cards [metrics]="dashboard()!.metrics" [trends]="dashboard()!.trends">
+        </app-metrics-cards>
+
+        <!-- Two Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Sales Funnel -->
+            @if (funnel()) {
+            <app-sales-funnel [funnel]="funnel()!"></app-sales-funnel>
+            }
+
+            <!-- Recent Activity -->
+            <app-recent-activity [activities]="dashboard()!.recentActivity"></app-recent-activity>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <a routerLink="/app/sales/customers"
+                class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow flex items-center gap-3">
+                <div class="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
+                    <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Customers</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Manage relationships</p>
+                </div>
+            </a>
+
+            <a routerLink="/app/sales/quotations"
+                class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow flex items-center gap-3">
+                <div class="p-2 rounded-full bg-green-100 dark:bg-green-900/30">
+                    <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Quotations</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Create & manage</p>
+                </div>
+            </a>
+
+            <a routerLink="/app/sales/projects"
+                class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow flex items-center gap-3">
+                <div class="p-2 rounded-full bg-purple-100 dark:bg-purple-900/30">
+                    <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Projects</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Track pipeline</p>
+                </div>
+            </a>
+
+            <a routerLink="/app/sales/catalog"
+                class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow flex items-center gap-3">
+                <div class="p-2 rounded-full bg-orange-100 dark:bg-orange-900/30">
+                    <svg class="w-5 h-5 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white">Catalog</h3>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Products & services</p>
+                </div>
+            </a>
+        </div>
+    </div>
+    }
+</div>

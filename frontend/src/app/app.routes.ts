@@ -4,24 +4,27 @@ import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
 
 export const routes: Routes = [
-    {
-        path: 'register',
-        loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent)
-    },
-    {
-        path: 'invite/register',
-        loadComponent: () => import('./features/auth/invite-signup/invite-signup.component').then(m => m.InviteSignupComponent)
-    },
-    {
-        path: 'login',
-        loadComponent: () => import('./features/auth/login/login.component').then(m => m.LoginComponent)
-    },
-    {
-        path: 'verify-email',
-        loadComponent: () => import('./features/auth/verify-email/verify-email.component').then(m => m.VerifyEmailComponent)
-    },
+    // Landing Page (Public)
     {
         path: '',
+        loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent),
+        pathMatch: 'full'
+    },
+
+    // Identity Feature (Lazy Loaded)
+    // This demonstrates the Shell architecture where features are loaded independently
+    {
+        path: 'auth',
+        loadChildren: () => import('./features/identity/identity.routes').then(m => m.IDENTITY_ROUTES)
+    },
+    // Redirects for backward compatibility
+    { path: 'login', redirectTo: 'auth/login', pathMatch: 'full' },
+    { path: 'register', redirectTo: 'auth/register', pathMatch: 'full' },
+    { path: 'verify-email', redirectTo: 'auth/helper/verify-email', pathMatch: 'full' },
+
+    // Main App Shell
+    {
+        path: 'app',
         component: MainLayoutComponent,
         canActivate: [authGuard],
         children: [
@@ -30,6 +33,13 @@ export const routes: Routes = [
                 redirectTo: 'dashboard',
                 pathMatch: 'full'
             },
+            // Leave Feature (Proposed Future Module)
+            // {
+            //    path: 'leave',
+            //    loadChildren: () => import('./features/leave/leave.routes').then(m => m.LEAVE_ROUTES)
+            // },
+
+            // Current Direct Implementations (To be moved to Leave Feature)
             {
                 path: 'dashboard',
                 loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
@@ -52,7 +62,29 @@ export const routes: Routes = [
                 path: 'reports',
                 loadComponent: () => import('./features/reports/reports.component').then(m => m.ReportsComponent),
                 canActivate: [adminGuard]
+            },
+            // HR Module (Lazy Loaded)
+            {
+                path: 'hr',
+                loadChildren: () => import('./features/hr/hr.routes').then(m => m.HR_ROUTES)
+            },
+            // Sales Module (Lazy Loaded)
+            {
+                path: 'sales',
+                loadChildren: () => import('./features/sales/sales.routes').then(m => m.SALES_ROUTES)
+            },
+            // Finance & Accounting Module (Lazy Loaded)
+            {
+                path: 'finance',
+                loadChildren: () => import('./features/finance/finance.routes').then(m => m.financeRoutes)
             }
         ]
-    }
+    },
+    // Redirect old paths to new /app prefix
+    { path: 'dashboard', redirectTo: 'app/dashboard', pathMatch: 'full' },
+    { path: 'team', redirectTo: 'app/team', pathMatch: 'full' },
+    { path: 'company', redirectTo: 'app/company', pathMatch: 'full' },
+    { path: 'calendar', redirectTo: 'app/calendar', pathMatch: 'full' },
+    { path: 'reports', redirectTo: 'app/reports', pathMatch: 'full' },
 ];
+

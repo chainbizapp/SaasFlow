@@ -7,6 +7,7 @@ import { tap } from 'rxjs/operators';
 export interface CompanyDetails {
     id: number;
     name: string;
+    taxId?: string;
     address?: string;
     contactName?: string;
     phone?: string;
@@ -16,6 +17,7 @@ export interface CompanyDetails {
 
 export interface UpdateCompanyRequest {
     name?: string;
+    taxId?: string;
     address?: string;
     contactName?: string;
     phone?: string;
@@ -75,5 +77,13 @@ export class CompanyService {
     getLogoUrl(logoUrl: string | undefined | null): string | null {
         if (!logoUrl) return null;
         return `${environment.apiUrl.replace('/api', '')}${logoUrl}`;
+    }
+
+    getAvailableCompanies(): Observable<{ id: number, name: string }[]> {
+        return this.http.get<{ id: number, name: string }[]>(`${this.apiUrl}/available`);
+    }
+
+    switchCompany(companyId: number): Observable<any> {
+        return this.http.post<any>(`${this.apiUrl}/switch/${companyId}`, {});
     }
 }

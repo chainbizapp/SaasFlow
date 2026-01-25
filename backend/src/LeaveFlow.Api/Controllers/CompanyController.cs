@@ -1,5 +1,7 @@
 using LeaveFlow.Core.Entities;
+using LeaveFlow.Core.DTOs;
 using LeaveFlow.Infrastructure.Data;
+using LeaveFlow.Infrastructure.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,11 +15,13 @@ public class CompanyController : CompanyScopedController
 {
     private readonly AppDbContext _context;
     private readonly IWebHostEnvironment _env;
+    private readonly IAuthService _authService;
 
-    public CompanyController(AppDbContext context, IWebHostEnvironment env)
+    public CompanyController(AppDbContext context, IWebHostEnvironment env, IAuthService authService)
     {
         _context = context;
         _env = env;
+        _authService = authService;
     }
 
     /// <summary>
@@ -33,12 +37,60 @@ public class CompanyController : CompanyScopedController
         {
             Id = company.Id,
             Name = company.Name,
+            TaxId = company.TaxId,
             Address = company.Address,
             ContactName = company.ContactName,
             Phone = company.Phone,
             Description = company.Description,
             LogoUrl = company.LogoUrl
         });
+    }
+
+    /// <summary>
+    /// Get available companies for current user (by email)
+    /// </summary>
+    [HttpGet("available")]
+    public async Task<ActionResult<IEnumerable<CompanyDto>>> GetAvailableCompanies()
+    {
+        var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+        if (email == null) return Unauthorized();
+
+        var companies = await _authService.GetAvailableCompaniesAsync(email);
+        return Ok(companies);
+    }
+
+    /// <summary>
+    /// Switch to another company context
+    /// </summary>
+    [HttpPost("switch/{companyId}")]
+    public async Task<ActionResult<LoginResponse>> SwitchCompany(int companyId)
+    {
+        var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+        if (email == null) return Unauthorized();
+
+        try
+        {
+            var result = await _authService.SwitchCompanyAsync(email, companyId);
+            SetTokenCookie(result.Token);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    private void SetTokenCookie(string token)
+    {
+        var cookieOptions = new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = false, // Set to false for localhost dev
+            SameSite = SameSiteMode.Lax,
+            Path = "/",
+            Expires = DateTime.UtcNow.AddHours(8)
+        };
+        Response.Cookies.Append("access_token", token, cookieOptions);
     }
 
     /// <summary>
@@ -54,6 +106,7 @@ public class CompanyController : CompanyScopedController
         if (!string.IsNullOrWhiteSpace(request.Name))
             company.Name = request.Name;
 
+        company.TaxId = request.TaxId;
         company.Address = request.Address;
         company.ContactName = request.ContactName;
         company.Phone = request.Phone;
@@ -62,6 +115,8 @@ public class CompanyController : CompanyScopedController
         await _context.SaveChangesAsync();
         return Ok();
     }
+    
+    // ... [UploadedLogo methods omitted for brevity, they are unchanged] ...
 
     /// <summary>
     /// Upload company logo (Admin only)
@@ -143,6 +198,7 @@ public class CompanyDetailsDto
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
+    public string? TaxId { get; set; }
     public string? Address { get; set; }
     public string? ContactName { get; set; }
     public string? Phone { get; set; }
@@ -153,6 +209,7 @@ public class CompanyDetailsDto
 public class UpdateCompanyRequest
 {
     public string? Name { get; set; }
+    public string? TaxId { get; set; }
     public string? Address { get; set; }
     public string? ContactName { get; set; }
     public string? Phone { get; set; }

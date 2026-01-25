@@ -10,6 +10,9 @@ public class Company
     [MaxLength(200)]
     public string Name { get; set; } = string.Empty;
     
+    [MaxLength(50)]
+    public string? TaxId { get; set; }
+
     [MaxLength(500)]
     public string? Address { get; set; }
     
@@ -29,9 +32,24 @@ public class Company
     
     public bool IsActive { get; set; } = true;
     
+    // HR Settings
+    [MaxLength(10)]
+    public string EmployeeIdPrefix { get; set; } = "EMP";
+    
+    public int LastEmployeeNumber { get; set; } = 0;
+    
+    [MaxLength(50)]
+    public string Timezone { get; set; } = "Asia/Bangkok";  // IANA timezone
+    
+    // Navigation - Existing
     public ICollection<User> Users { get; set; } = new List<User>();
     public ICollection<Invitation> Invitations { get; set; } = new List<Invitation>();
     public ICollection<LeaveTypeDefinition> LeaveTypes { get; set; } = new List<LeaveTypeDefinition>();
+    
+    // Navigation - HR
+    public ICollection<Department> Departments { get; set; } = new List<Department>();
+    public ICollection<Employee> Employees { get; set; } = new List<Employee>();
+    public ICollection<WorkSchedule> WorkSchedules { get; set; } = new List<WorkSchedule>();
 }
 
 public class User
@@ -75,6 +93,10 @@ public class User
 
     public int? ApproverId { get; set; }
     public User? Approver { get; set; }
+    
+    // HR Employee link (1:1)
+    public int? EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
 }
 
 public class LeaveBalance

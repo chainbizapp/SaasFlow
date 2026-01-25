@@ -14,7 +14,7 @@ export const adminGuard: CanActivateFn = (route, state) => {
 
     // Redirect to dashboard if authenticated but not admin
     if (authService.isAuthenticated()) {
-        return router.createUrlTree(['/dashboard']);
+        return router.createUrlTree(['/app/dashboard']);
     }
 
     // Redirect to login if not authenticated

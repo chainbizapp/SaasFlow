@@ -1,0 +1,214 @@
+openapi: 3.0.3
+info:
+  title: Sales - Catalog API
+  version: 1.0.0
+  description: Product/Service catalog endpoints for Sales Department module
+
+servers:
+  - url: /api/sales
+
+paths:
+  /catalog:
+    get:
+      summary: List catalog items
+      operationId: getCatalogItems
+      tags: [Catalog]
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+            default: true
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: List of catalog items
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogListResponse'
+
+    post:
+      summary: Create catalog item
+      operationId: createCatalogItem
+      tags: [Catalog]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogItemRequest'
+      responses:
+        '201':
+          description: Catalog item created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogItem'
+        '400':
+          description: Validation error
+
+  /catalog/{id}:
+    get:
+      summary: Get catalog item
+      operationId: getCatalogItem
+      tags: [Catalog]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Catalog item details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogItem'
+        '404':
+          description: Not found
+
+    put:
+      summary: Update catalog item
+      operationId: updateCatalogItem
+      tags: [Catalog]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CatalogItemRequest'
+      responses:
+        '200':
+          description: Catalog item updated
+        '400':
+          description: Validation error
+        '404':
+          description: Not found
+
+    delete:
+      summary: Deactivate catalog item
+      operationId: deactivateCatalogItem
+      tags: [Catalog]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Catalog item deactivated
+        '404':
+          description: Not found
+
+  /catalog/categories:
+    get:
+      summary: Get distinct categories
+      operationId: getCategories
+      tags: [Catalog]
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+components:
+  schemas:
+    CatalogItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        sku:
+          type: string
+        description:
+          type: string
+        unitPrice:
+          type: number
+        unit:
+          type: string
+        category:
+          type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CatalogItemRequest:
+      type: object
+      required:
+        - name
+        - description
+        - unitPrice
+        - unit
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        sku:
+          type: string
+          maxLength: 50
+        description:
+          type: string
+          maxLength: 2000
+        unitPrice:
+          type: number
+          minimum: 0
+        unit:
+          type: string
+          maxLength: 50
+        category:
+          type: string
+          maxLength: 100
+        isActive:
+          type: boolean
+          default: true
+
+    CatalogListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogItem'
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer

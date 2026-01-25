@@ -7,6 +7,7 @@ import { BalanceCardComponent } from './components/balance-card/balance-card.com
 import { RequestFormComponent } from './components/request-form/request-form.component';
 import { RecentRequestsComponent } from './components/recent-requests/recent-requests.component';
 import { ApprovalsWidgetComponent } from './components/approvals-widget/approvals-widget.component';
+import { AttendanceWidgetComponent } from './components/attendance-widget/attendance-widget.component';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -17,7 +18,8 @@ import { AuthService } from '../../core/services/auth.service';
     BalanceCardComponent,
     RequestFormComponent,
     RecentRequestsComponent,
-    ApprovalsWidgetComponent
+    ApprovalsWidgetComponent,
+    AttendanceWidgetComponent
   ],
   template: `
     <div class="space-y-8">
@@ -48,6 +50,9 @@ import { AuthService } from '../../core/services/auth.service';
             <app-approvals-widget></app-approvals-widget>
          </div>
          <div class="space-y-8">
+            <!-- Attendance Widget -->
+            <app-attendance-widget></app-attendance-widget>
+
             <!-- Request Form (US3) ✅ -->
             <app-request-form (requestCreated)="recentRequests.refresh()"></app-request-form>
          </div>
@@ -69,3 +74,4 @@ export class DashboardComponent implements OnInit {
     return user?.role === 'Admin' || user?.role === 'CompanyAdmin'; // Check for both just in case
   }
 }
+

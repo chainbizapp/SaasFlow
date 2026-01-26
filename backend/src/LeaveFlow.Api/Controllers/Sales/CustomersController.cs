@@ -1,4 +1,5 @@
 using LeaveFlow.Core.Entities.Sales;
+using LeaveFlow.Core.Enums;
 using LeaveFlow.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,6 +31,7 @@ public class CustomersController : ControllerBase
     public async Task<ActionResult<CustomerListResponse>> GetCustomers(
         [FromQuery] string? search,
         [FromQuery] string? tags,
+        [FromQuery] CustomerStage? stage,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         [FromQuery] string? sortBy = null,
@@ -37,7 +39,7 @@ public class CustomersController : ControllerBase
     {
         var companyId = GetCompanyId();
         var (items, totalCount) = await _customerService.GetListAsync(
-            companyId, search, tags, page, pageSize, sortBy, sortDescending);
+            companyId, search, tags, stage, page, pageSize, sortBy, sortDescending);
 
         return Ok(new CustomerListResponse
         {
@@ -231,8 +233,9 @@ public class CustomersController : ControllerBase
         Address = c.Address,
         ContactName = c.ContactName,
         ContactPosition = c.ContactPosition,
-        ContactPhone = c.ContactPhone,
         ContactEmail = c.ContactEmail,
+        Stage = c.Stage,
+        Industry = c.Industry,
         Tags = c.Tags,
         Notes = c.Notes,
         CreatedAt = c.CreatedAt,
@@ -265,6 +268,8 @@ public class CustomerDto
     public string? ContactPosition { get; set; }
     public string ContactPhone { get; set; } = string.Empty;
     public string ContactEmail { get; set; } = string.Empty;
+    public CustomerStage Stage { get; set; }
+    public CustomerIndustry Industry { get; set; }
     public string? Tags { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; }

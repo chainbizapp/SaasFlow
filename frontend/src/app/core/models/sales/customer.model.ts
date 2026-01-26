@@ -11,6 +11,8 @@ export interface Customer {
     contactEmail: string;
     tags?: string;
     notes?: string;
+    stage: CustomerStage;
+    industry: CustomerIndustry;
     createdAt: string;
     createdByName?: string;
     updatedAt?: string;
@@ -27,7 +29,47 @@ export interface CustomerCreateRequest {
     contactEmail: string;
     tags?: string;
     notes?: string;
+    stage: CustomerStage;
+    industry: CustomerIndustry;
 }
+
+export enum CustomerStage {
+    Prospect = 0,
+    Contacted = 1,
+    Engagement = 2,
+    Active = 3,
+    Inactive = 4
+}
+
+export enum CustomerIndustry {
+    Other = 0,
+    BankingFinancial = 1,
+    ERPPartner = 2,
+    Insurance = 3,
+    Logistics = 4,
+    Lending = 5,
+    ITServices = 6,
+    FinTech = 7
+}
+
+export const CUSTOMER_STAGE_LABELS: Record<CustomerStage, string> = {
+    [CustomerStage.Prospect]: 'Prospect (Start)',
+    [CustomerStage.Contacted]: 'Contacted (Pending)',
+    [CustomerStage.Engagement]: 'Engagement (Discussion)',
+    [CustomerStage.Active]: 'Active (Customer)',
+    [CustomerStage.Inactive]: 'Inactive/Lost'
+};
+
+export const CUSTOMER_INDUSTRY_LABELS: Record<CustomerIndustry, string> = {
+    [CustomerIndustry.Other]: 'Other',
+    [CustomerIndustry.BankingFinancial]: 'Banking & Financial',
+    [CustomerIndustry.ERPPartner]: 'ERP Partner',
+    [CustomerIndustry.Insurance]: 'Insurance',
+    [CustomerIndustry.Logistics]: 'Logistics',
+    [CustomerIndustry.Lending]: 'Lending',
+    [CustomerIndustry.ITServices]: 'Information Technology & Services',
+    [CustomerIndustry.FinTech]: 'Financial Technology'
+};
 
 export interface CustomerUpdateRequest extends CustomerCreateRequest { }
 

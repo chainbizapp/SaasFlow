@@ -5,7 +5,7 @@ namespace LeaveFlow.Core.Entities.Finance;
 
 /// <summary>
 /// Tracks document numbering sequences per company, document type, and year.
-/// Format: PREFIX-YYYY-NNNN (e.g., INV-2026-0001)
+/// Format: PREFIXYYYY-NNNN (e.g., INV2026-0001)
 /// </summary>
 public class DocumentSequence
 {
@@ -42,6 +42,6 @@ public class DocumentSequence
     public string GetNextNumber()
     {
         LastNumber++;
-        return $"{Prefix}-{Year}-{LastNumber:D4}";
+        return $"{Prefix}{Year}-{LastNumber:D4}";
     }
 }

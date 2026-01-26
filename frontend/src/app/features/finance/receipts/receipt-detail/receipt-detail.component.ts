@@ -24,6 +24,7 @@ import { DocumentStatusBadgeComponent } from '../../shared/components/document-s
         
         <div class="flex gap-2">
            <button routerLink="../" class="px-3 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50 text-sm">Back</button>
+           <button (click)="preview()" class="px-3 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50 text-sm">Preview</button>
            <button (click)="print()" class="px-3 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50 text-sm">Print</button>
         </div>
       </div>
@@ -92,6 +93,12 @@ export class ReceiptDetailComponent {
       const r = this.receipt();
       if (r) {
          this.financeService.downloadReceiptPdf(r.id, r.receiptNumber);
+      }
+   }
+   preview() {
+      const r = this.receipt();
+      if (r) {
+         this.financeService.previewReceiptPdf(r.id, r.receiptNumber);
       }
    }
 }

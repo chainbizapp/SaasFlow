@@ -31,7 +31,7 @@ public class ReceiptPdfService : IReceiptPdfService
 
                 page.Header().Element(c => ComposeHeader(c, receipt));
                 page.Content().Element(c => ComposeContent(c, receipt));
-                page.Footer().Element(c => ComposeFooter(c));
+                // page.Footer().Element(c => ComposeFooter(c)); // Optional, matching Invoice (commented out footer or minimal)
             });
         });
 
@@ -42,50 +42,68 @@ public class ReceiptPdfService : IReceiptPdfService
     {
         container.Row(row =>
         {
-            // Company Info (Left)
-            row.RelativeItem().Column(column =>
+            // Left: Company Info & Logo
+            row.RelativeItem().Row(companyRow => 
             {
-                // In a real scenario, we'd fetch Company details to show here
-                // For now using placeholder or if we extend DTO to include Company Snapshot
-                column.Item().Text("Company Name").FontSize(16).Bold().FontColor(Colors.Blue.Darken2);
-                column.Item().Text("123 Business Rd, Bangkok 10110").FontSize(9);
-                column.Item().Text("Tax ID: 0105555555555").FontSize(9);
+                // Logo
+                if (!string.IsNullOrEmpty(receipt.Company?.LogoUrl))
+                {
+                    try 
+                    {
+                        var fullLogoPath = Path.Combine(_webRootPath, receipt.Company.LogoUrl.TrimStart('/'));
+                        if (File.Exists(fullLogoPath))
+                        {
+                            companyRow.ConstantItem(60).Height(50).Image(fullLogoPath).FitArea();
+                        }
+                    }
+                    catch { /* Ignore */ }
+                }
+
+                // Text details
+                companyRow.RelativeItem().PaddingLeft(2).Column(column =>
+                {
+                    column.Item().Text(receipt.Company?.Name ?? "Company Name").FontSize(16).Bold().FontColor(Colors.Blue.Darken2);
+                    column.Item().Text("(Head Office)").FontSize(10).Bold().FontColor(Colors.Blue.Darken2);
+                    
+                    if (!string.IsNullOrEmpty(receipt.Company?.Address))
+                        column.Item().Text(receipt.Company.Address).FontSize(9);
+                    
+                    if (!string.IsNullOrEmpty(receipt.Company?.TaxId))
+                         column.Item().Text($"Tax ID: {receipt.Company.TaxId}").FontSize(9);
+                    
+                     if (!string.IsNullOrEmpty(receipt.Company?.Phone))
+                        column.Item().Text($"Phone: {receipt.Company.Phone}").FontSize(9);
+                });
             });
 
-            // Receipt Info (Right)
+            // Right: Receipt Details
             row.ConstantItem(200).Column(column =>
             {
                 column.Item().AlignRight().Text("RECEIPT").FontSize(24).Bold().FontColor(Colors.Blue.Darken2);
-                column.Item().AlignRight().Text($"No: {receipt.ReceiptNumber}").FontSize(11).Bold();
+                column.Item().AlignRight().Text($"No: {receipt.ReceiptNumber}").FontSize(10).Bold();
                 var rDate = receipt.ReceiptDate.ToLocalTime();
-                column.Item().AlignRight().Text($"Date: {rDate:d MMMM yyyy}").FontSize(10);
+                
+                column.Item().AlignRight().Text($"Date: {rDate.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}").FontSize(9);
+                column.Item().AlignRight().Text($"Status: {receipt.Status}").FontSize(9).Bold();
             });
         });
     }
 
     private void ComposeContent(IContainer container, ReceiptDto receipt)
     {
-        container.PaddingVertical(20).Column(column =>
+        container.Column(column =>
         {
-            // Info Row
-            column.Item().Row(row => 
-            {
-                row.RelativeItem().Column(col => 
-                {
-                    col.Item().Text("Received From:").Bold();
-                    // Just showing allocation invoice numbers for now as we don't have Customer Name in DTO explicitly
-                    // (It's in the Invoice, but DTO is flat). 
-                    // MVP Tradeoff: "See attached invoices"
-                    col.Item().Text($"Reference: {receipt.ReferenceNo}"); 
-                });
-                
-                row.RelativeItem().AlignRight().Column(col => 
-                {
-                    col.Item().Text($"Payment Method: {GetPaymentMethodName(receipt.PaymentMethod)}");
-                });
-            });
+            column.Spacing(15);
+            column.Item().Height(5);
             
-            column.Item().Height(20);
+            // Customer Info (Received From)
+            column.Item().Element(c => ComposeCustomerInfo(c, receipt));
+
+            // Reference Info
+            if (!string.IsNullOrEmpty(receipt.ReferenceNo))
+            {
+                column.Item().Element(c => ComposeReferenceInfo(c, receipt));
+            }
 
             // Table
             column.Item().Element(c => ComposeTable(c, receipt));
@@ -93,10 +111,60 @@ public class ReceiptPdfService : IReceiptPdfService
             // Totals
             column.Item().Element(c => ComposeTotals(c, receipt));
             
-            column.Item().Height(30);
+            // Notes
+            column.Item().Element(c => ComposeNotes(c, receipt));
             
             // Signatures
             column.Item().Element(c => ComposeSignatures(c));
+        });
+    }
+
+    private void ComposeCustomerInfo(IContainer container, ReceiptDto receipt)
+    {
+        container.Background(Colors.Grey.Lighten4).Padding(10).Column(column =>
+        {
+            column.Item().Text("Received From").Bold().FontSize(11).FontColor(Colors.Blue.Darken2);
+            
+            column.Item().Row(row =>
+            {
+                row.RelativeItem().Column(subColumn =>
+                {
+                    if (receipt.Customer != null)
+                    {
+                        subColumn.Item().Text(receipt.Customer.ContactName).FontSize(9);
+                        subColumn.Item().Text(receipt.Customer.CompanyName).Bold();
+                        subColumn.Item().Text(receipt.Customer.Address ?? "").FontSize(9);
+                        if (!string.IsNullOrEmpty(receipt.Customer.TaxId))
+                            subColumn.Item().Text($"Tax ID: {receipt.Customer.TaxId}").FontSize(9);
+                        
+                        if (!string.IsNullOrEmpty(receipt.Customer.ContactPhone) || !string.IsNullOrEmpty(receipt.Customer.ContactEmail))
+                        {
+                            var contactText = string.Join(" | ", new[] { receipt.Customer.ContactPhone, receipt.Customer.ContactEmail }.Where(s => !string.IsNullOrEmpty(s)));
+                            subColumn.Item().Text(contactText).FontSize(9);
+                        }
+                    }
+                    else
+                    {
+                        subColumn.Item().Text("General Customer").Italic();
+                    }
+                });
+                
+                // Payment Method on the right (like "Contact Sales" in invoice, but meaningful here)
+                row.RelativeItem().AlignRight().Column(subColumn => 
+                {
+                    subColumn.Item().Text("Payment Method").Bold().FontSize(9);
+                    subColumn.Item().Text(receipt.PaymentMethod.ToString()).FontSize(9);
+                });
+            });
+        });
+    }
+
+    private void ComposeReferenceInfo(IContainer container, ReceiptDto receipt)
+    {
+        container.Background(Colors.Blue.Lighten5).Padding(10).Row(row =>
+        {
+            row.ConstantItem(100).Text("Reference").Bold().FontSize(11);
+            row.RelativeItem().Text(receipt.ReferenceNo);
         });
     }
 
@@ -106,104 +174,114 @@ public class ReceiptPdfService : IReceiptPdfService
         {
             table.ColumnsDefinition(columns =>
             {
-                columns.ConstantColumn(30);
-                columns.RelativeColumn();
-                columns.ConstantColumn(100);
+                columns.ConstantColumn(30);   // No.
+                columns.RelativeColumn(3);    // Description / Invoice
+                columns.ConstantColumn(80);   // WHT Deducted
+                columns.ConstantColumn(80);   // Amount Paid
             });
 
+            // Header matching Invoice style
             table.Header(header =>
             {
-                header.Cell().Element(CellStyle).Text("#");
-                header.Cell().Element(CellStyle).Text("Description / Invoice No.");
-                header.Cell().Element(CellStyle).AlignRight().Text("Amount");
-
-                static IContainer CellStyle(IContainer container)
-                {
-                    return container.Background(Colors.Blue.Darken2).Padding(5); // Fixed styling method usage
-                }
+                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("No.").FontColor(Colors.White).FontSize(9);
+                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Description / Invoice No.").FontColor(Colors.White).FontSize(9);
+                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("WHT Deducted").FontColor(Colors.White).FontSize(9).AlignRight();
+                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Amount Paid").FontColor(Colors.White).FontSize(9).AlignRight();
             });
 
-            int index = 1;
+            var index = 1;
             foreach (var item in receipt.Allocations)
             {
-                var currentIndex = index++;
-                table.Cell().Element(CellStyle).Text(currentIndex.ToString());
-                table.Cell().Element(CellStyle).Text($"Payment for Invoice No: {item.InvoiceNumber}");
-                table.Cell().Element(CellStyle).AlignRight().Text($"{item.AllocatedAmount:N2}");
-
-                static IContainer CellStyle(IContainer container)
+                var bgColor = index % 2 == 0 ? Colors.Grey.Lighten5 : Colors.White;
+                
+                table.Cell().Background(bgColor).Padding(5).Text(index.ToString()).FontSize(9);
+                table.Cell().Background(bgColor).Padding(5).Column(col => 
                 {
-                    return container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5);
-                }
+                    col.Item().Text($"Invoice #{item.InvoiceNumber}").FontSize(9).Bold();
+                    if (!string.IsNullOrEmpty(item.InvoiceDescription))
+                    {
+                         col.Item().Text(item.InvoiceDescription).FontSize(8).FontColor(Colors.Grey.Darken1);
+                    }
+                });
+                table.Cell().Background(bgColor).Padding(5).Text(item.WhtDeductedAmount > 0 ? item.WhtDeductedAmount.ToString("N2") : "-").FontSize(9).AlignRight();
+                table.Cell().Background(bgColor).Padding(5).Text(item.AllocatedAmount.ToString("N2")).FontSize(9).AlignRight();
+                
+                index++;
             }
         });
     }
 
     private void ComposeTotals(IContainer container, ReceiptDto receipt)
     {
-        container.PaddingTop(10).Row(row =>
+        container.Row(row =>
         {
-            // Left: Word Amount
-            row.RelativeItem().Column(col => 
+            // Amount in words
+            row.RelativeItem(2).Column(column =>
             {
-                col.Item().Text("Amount in Words:").Bold().FontSize(8);
-                col.Item().Text(_numberToWords.ConvertToEnglish(receipt.TotalReceivedAmount, "THB")).FontSize(8); 
+                column.Item().Text("Amount in Words:").Bold().FontSize(10);
+                column.Item().Text(_numberToWords.ConvertToEnglish(receipt.TotalReceivedAmount, "THB")).FontSize(7);
+                column.Item().Text(_numberToWords.ConvertToThai(receipt.TotalReceivedAmount, "THB")).FontSize(7);
             });
 
-            // Right: Figures
-            row.ConstantItem(200).Column(column =>
+            // Totals table
+            row.RelativeItem(1).AlignRight().Table(table =>
             {
-                column.Item().Row(r => {
-                    r.RelativeItem().Text("Total Received:").Bold().AlignRight();
-                    r.RelativeItem().Text($"{receipt.TotalReceivedAmount:N2}").Bold().AlignRight();
+                table.ColumnsDefinition(columns =>
+                {
+                    columns.RelativeColumn();
+                    columns.ConstantColumn(100);
                 });
-                
+
                 var totalWht = receipt.Allocations.Sum(a => a.WhtDeductedAmount);
+
                 if (totalWht > 0)
                 {
-                    column.Item().PaddingTop(2).Row(r => {
-                        r.RelativeItem().Text("(WHT Deducted):").FontSize(8).AlignRight();
-                        r.RelativeItem().Text($"{totalWht:N2}").FontSize(8).AlignRight();
-                    });
+                     table.Cell().Padding(3).Text("Total WHT:").AlignRight();
+                     table.Cell().Padding(3).Text($"{totalWht:N2}").AlignRight();
                 }
+
+                table.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Total Received:").Bold().FontColor(Colors.White).AlignRight();
+                table.Cell().Background(Colors.Blue.Darken2).Padding(5).Text($"{receipt.TotalReceivedAmount:N2} THB").Bold().FontColor(Colors.White).AlignRight();
             });
         });
+    }
+
+    private void ComposeNotes(IContainer container, ReceiptDto receipt)
+    {
+        if (!string.IsNullOrEmpty(receipt.Notes))
+        {
+            container.Column(column =>
+            {
+                column.Item().Text("Notes").Bold().FontSize(10);
+                column.Item().Height(5);
+                column.Item().Text(receipt.Notes).FontSize(8);
+            });
+        }
     }
 
     private void ComposeSignatures(IContainer container)
     {
-        container.Row(row =>
+        container.PaddingTop(30).Row(row =>
         {
             row.RelativeItem().Column(column =>
             {
-                column.Item().Text("Collector").AlignCenter();
-                column.Item().Height(40);
+                column.Item().Text("Collector").Bold().FontSize(11);
+                column.Item().Height(50);
                 column.Item().LineHorizontal(1);
+                column.Item().Text("Authorized Signature").FontSize(10);
+                column.Item().Text("Date: ________________________").FontSize(9);
             });
-            
-            row.ConstantItem(50);
-            
-            row.RelativeItem().Column(column =>
-            {
-                column.Item().Text("Authorized Signature").AlignCenter();
-                column.Item().Height(40);
-                column.Item().LineHorizontal(1);
-            });
-        });
-    }
-    
-    private void ComposeFooter(IContainer container)
-    {
-        container.AlignCenter().Text(x =>
-        {
-            x.CurrentPageNumber();
-            x.Span(" / ");
-            x.TotalPages();
-        });
-    }
 
-    private string GetPaymentMethodName(LeaveFlow.Core.Enums.PaymentMethod method)
-    {
-        return method.ToString();
+            row.ConstantItem(50);
+
+            row.RelativeItem().Column(column =>
+            {
+                column.Item().Text("Receiver (Company)").Bold().FontSize(11);
+                column.Item().Height(50);
+                column.Item().LineHorizontal(1);
+                column.Item().Text("Authorized Signature").FontSize(10);
+                column.Item().Text("Date: ________________________").FontSize(9);
+            });
+        });
     }
 }

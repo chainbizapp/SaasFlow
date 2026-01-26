@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using LeaveFlow.Core.Entities;
 using LeaveFlow.Core.Interfaces;
+using LeaveFlow.Core.Enums;
 
 namespace LeaveFlow.Core.Entities.Sales;
 
@@ -25,6 +26,12 @@ public class Customer : IAuditableEntity, ISoftDeletable
     [Required]
     [MaxLength(500)]
     public string Address { get; set; } = string.Empty;
+
+    /// <summary>Customer Relationship Stage</summary>
+    public CustomerStage Stage { get; set; } = CustomerStage.Prospect;
+
+    /// <summary>Industry Sector</summary>
+    public CustomerIndustry Industry { get; set; } = CustomerIndustry.Other;
     
     // Contact Person (Attention To)
     [Required]

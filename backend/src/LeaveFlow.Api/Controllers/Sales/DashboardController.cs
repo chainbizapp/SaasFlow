@@ -131,6 +131,17 @@ public class DashboardController : ControllerBase
             }).ToList()
         });
     }
+    /// <summary>
+    /// Get new customer acquisition stats per month
+    /// </summary>
+    [HttpGet("acquisition")]
+    public async Task<ActionResult<AcquisitionStatsData>> GetAcquisitionStats([FromQuery] int? year)
+    {
+        var companyId = GetCompanyId();
+        var targetYear = year ?? DateTime.UtcNow.Year;
+        var data = await _dashboardService.GetAcquisitionStatsAsync(companyId, targetYear);
+        return Ok(data);
+    }
 }
 
 // Response DTOs

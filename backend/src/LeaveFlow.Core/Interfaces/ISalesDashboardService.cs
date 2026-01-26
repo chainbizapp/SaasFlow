@@ -19,7 +19,25 @@ public interface ISalesDashboardService
     /// Get team performance metrics
     /// </summary>
     Task<TeamPerformanceData> GetTeamPerformanceAsync(int companyId, DateTime? fromDate = null, DateTime? toDate = null);
+    
+    /// <summary>
+    /// Get new customers acquisition stats per month
+    /// </summary>
+    Task<AcquisitionStatsData> GetAcquisitionStatsAsync(int companyId, int year);
 }
+
+public record AcquisitionStatsData(
+    int Year,
+    IEnumerable<MonthlyAcquisitionStats> MonthlyStats
+);
+
+public record MonthlyAcquisitionStats(
+    int Month,
+    string MonthName,
+    int ContactedCount,
+    int FeedbackCount,
+    int UnlikelyCount
+);
 
 // DTOs for dashboard data
 

@@ -1,4 +1,5 @@
 using LeaveFlow.Core.Entities.Sales;
+using LeaveFlow.Core.Enums;
 
 namespace LeaveFlow.Core.Interfaces;
 
@@ -13,6 +14,7 @@ public interface ICustomerService
         int companyId, 
         string? search = null,
         string? tags = null,
+        CustomerStage? stage = null,
         int page = 1, 
         int pageSize = 20,
         string? sortBy = null,

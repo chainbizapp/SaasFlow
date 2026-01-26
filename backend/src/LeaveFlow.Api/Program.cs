@@ -123,7 +123,7 @@ try
     builder.Services.AddScoped<IDocumentRequirementService, DocumentRequirementService>();
 
     // Register Sales Services
-    builder.Services.AddScoped<IQuotationNumberGenerator, LeaveFlow.Infrastructure.Services.Sales.QuotationNumberGenerator>();
+
     builder.Services.AddScoped<INumberToWordsService, LeaveFlow.Infrastructure.Services.Sales.NumberToWordsService>();
     builder.Services.AddScoped<ICustomerService, LeaveFlow.Infrastructure.Services.Sales.CustomerService>();
     builder.Services.AddScoped<IQuotationPdfService>(sp => 

@@ -4,10 +4,10 @@ import { DashboardMetrics, DashboardTrends } from '../../../../core/models/sales
 import { DashboardService } from '../../../../core/services/sales/dashboard.service';
 
 @Component({
-    selector: 'app-metrics-cards',
-    standalone: true,
-    imports: [CommonModule],
-    template: `
+  selector: 'app-metrics-cards',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <!-- Pipeline Value -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5">
@@ -46,22 +46,7 @@ import { DashboardService } from '../../../../core/services/sales/dashboard.serv
         <p class="text-sm text-gray-500 dark:text-gray-400">Quotations This Period</p>
       </div>
 
-      <!-- Conversion Rate -->
-      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5">
-        <div class="flex items-center justify-between">
-          <div class="p-2 rounded-full bg-purple-100 dark:bg-purple-900/30">
-            <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-            </svg>
-          </div>
-          <span class="text-xs font-medium px-2 py-1 rounded-full"
-                [ngClass]="getTrendClass(trends.conversionChange)">
-            {{ formatTrend(trends.conversionChange) }}
-          </span>
-        </div>
-        <p class="mt-3 text-2xl font-bold text-gray-900 dark:text-white">{{ metrics.conversionRate }}%</p>
-        <p class="text-sm text-gray-500 dark:text-gray-400">Conversion Rate</p>
-      </div>
+
 
       <!-- Projects -->
       <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5">
@@ -105,25 +90,25 @@ import { DashboardService } from '../../../../core/services/sales/dashboard.serv
   `
 })
 export class MetricsCardsComponent {
-    @Input() metrics!: DashboardMetrics;
-    @Input() trends!: DashboardTrends;
+  @Input() metrics!: DashboardMetrics;
+  @Input() trends!: DashboardTrends;
 
-    private dashboardService = inject(DashboardService);
+  private dashboardService = inject(DashboardService);
 
-    formatCurrency(amount: number): string {
-        return this.dashboardService.formatCurrency(amount);
+  formatCurrency(amount: number): string {
+    return this.dashboardService.formatCurrency(amount);
+  }
+
+  formatTrend(value: number): string {
+    return this.dashboardService.formatPercentage(value);
+  }
+
+  getTrendClass(value: number): string {
+    if (value > 0) {
+      return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
+    } else if (value < 0) {
+      return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
     }
-
-    formatTrend(value: number): string {
-        return this.dashboardService.formatPercentage(value);
-    }
-
-    getTrendClass(value: number): string {
-        if (value > 0) {
-            return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
-        } else if (value < 0) {
-            return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
-        }
-        return 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400';
-    }
+    return 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400';
+  }
 }

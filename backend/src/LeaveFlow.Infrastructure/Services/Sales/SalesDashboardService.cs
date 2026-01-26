@@ -239,6 +239,38 @@ public class SalesDashboardService : ISalesDashboardService
         return new TeamPerformanceData(period, members);
     }
 
+    public async Task<AcquisitionStatsData> GetAcquisitionStatsAsync(int companyId, int year)
+    {
+        var fromDate = new DateTime(year, 1, 1);
+        var toDate = new DateTime(year, 12, 31, 23, 59, 59);
+
+        var customers = await _context.Customers
+            .Where(c => c.CompanyId == companyId && c.CreatedAt >= fromDate && c.CreatedAt <= toDate)
+            .Select(c => new { c.CreatedAt.Month, c.Stage })
+            .ToListAsync();
+
+        var monthlyStats = new List<MonthlyAcquisitionStats>();
+        
+        for (int month = 1; month <= 12; month++)
+        {
+            var monthCustomers = customers.Where(c => c.Month == month).ToList();
+            
+            // "Started Contacting" -> Prospect & Contacted
+            var contacted = monthCustomers.Count(c => c.Stage == CustomerStage.Prospect || c.Stage == CustomerStage.Contacted);
+            
+            // "Received Feedback" -> Engagement & Active
+            var feedback = monthCustomers.Count(c => c.Stage == CustomerStage.Engagement || c.Stage == CustomerStage.Active);
+            
+            // "Unlikely" -> Inactive
+            var unlikely = monthCustomers.Count(c => c.Stage == CustomerStage.Inactive);
+            
+            var monthName = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
+            monthlyStats.Add(new MonthlyAcquisitionStats(month, monthName, contacted, feedback, unlikely));
+        }
+
+        return new AcquisitionStatsData(year, monthlyStats);
+    }
+
     private async Task<IEnumerable<ActivityItem>> GetRecentActivityAsync(int companyId, int limit)
     {
         var activities = new List<ActivityItem>();

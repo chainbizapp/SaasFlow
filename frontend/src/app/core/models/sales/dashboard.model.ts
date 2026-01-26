@@ -80,3 +80,16 @@ export interface DashboardFilters {
     fromDate?: string;
     toDate?: string;
 }
+
+export interface AcquisitionStatsResponse {
+    year: number;
+    monthlyStats: MonthlyAcquisitionStats[];
+}
+
+export interface MonthlyAcquisitionStats {
+    month: number;
+    monthName: string;
+    contactedCount: number;
+    feedbackCount: number;
+    unlikelyCount: number;
+}

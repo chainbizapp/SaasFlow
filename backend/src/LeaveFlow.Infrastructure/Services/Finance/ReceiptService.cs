@@ -4,6 +4,8 @@ using LeaveFlow.Core.Enums;
 using LeaveFlow.Core.Interfaces;
 using LeaveFlow.Core.Interfaces.Finance;
 using LeaveFlow.Infrastructure.Data;
+using LeaveFlow.Core.Entities.Sales;
+using LeaveFlow.Core.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeaveFlow.Infrastructure.Services.Finance;
@@ -121,8 +123,13 @@ public class ReceiptService : IReceiptService
         var companyId = _companyAccessor.CompanyId;
         
         var receipt = await _context.Receipts
+            .Include(r => r.Company)
             .Include(r => r.Allocations)
             .ThenInclude(a => a.Invoice)
+            .ThenInclude(i => i.Customer)
+            .Include(r => r.Allocations)
+            .ThenInclude(a => a.Invoice)
+            .ThenInclude(i => i.LineItems)
             .FirstOrDefaultAsync(r => r.Id == id && r.CompanyId == companyId);
 
         if (receipt == null) return null;
@@ -135,8 +142,13 @@ public class ReceiptService : IReceiptService
         var companyId = _companyAccessor.CompanyId;
         
         var receipts = await _context.Receipts
+            .Include(r => r.Company)
             .Include(r => r.Allocations)
             .ThenInclude(a => a.Invoice)
+            .ThenInclude(i => i.Customer)
+            .Include(r => r.Allocations)
+            .ThenInclude(a => a.Invoice)
+            .ThenInclude(i => i.LineItems)
             .Where(r => r.CompanyId == companyId)
             .OrderByDescending(r => r.ReceiptDate)
             .ThenByDescending(r => r.ReceiptNumber)
@@ -147,6 +159,9 @@ public class ReceiptService : IReceiptService
 
     private static ReceiptDto MapToDto(Receipt r)
     {
+        var firstInvoice = r.Allocations.FirstOrDefault()?.Invoice;
+        var customer = firstInvoice?.Customer;
+
         return new ReceiptDto
         {
             Id = r.Id,
@@ -157,10 +172,30 @@ public class ReceiptService : IReceiptService
             Notes = r.Notes,
             TotalReceivedAmount = r.TotalReceivedAmount,
             Status = r.Status,
+            Company = r.Company != null ? new ReceiptCompanyDto
+            {
+                Name = r.Company.Name,
+                Address = r.Company.Address,
+                TaxId = r.Company.TaxId,
+                Phone = r.Company.Phone,
+                LogoUrl = r.Company.LogoUrl
+            } : null,
+            Customer = customer != null ? new ReceiptCustomerDto
+            {
+                ContactName = customer.ContactName,
+                CompanyName = customer.CompanyName,
+                Address = customer.Address,
+                TaxId = customer.TaxId,
+                ContactPhone = customer.ContactPhone,
+                ContactEmail = customer.ContactEmail
+            } : null,
             Allocations = r.Allocations.Select(a => new ReceiptAllocationDto
             {
                 InvoiceId = a.InvoiceId,
-                InvoiceNumber = a.Invoice.InvoiceNumber,
+                InvoiceNumber = a.Invoice?.InvoiceNumber ?? "",
+                InvoiceDescription = a.Invoice != null && a.Invoice.LineItems.Any() 
+                    ? string.Join(", ", a.Invoice.LineItems.Select(li => li.Description)) 
+                    : "",
                 AllocatedAmount = a.AllocatedAmount,
                 WhtDeductedAmount = a.WhtDeductedAmount
             }).ToList()

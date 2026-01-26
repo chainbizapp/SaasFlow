@@ -47,7 +47,9 @@ export class CompanyComponent implements OnInit {
                     address: company.address || '',
                     contactName: company.contactName || '',
                     phone: company.phone || '',
-                    description: company.description || ''
+                    description: company.description || '',
+                    defaultInvoiceNotes: company.defaultInvoiceNotes || '',
+                    defaultQuotationTerms: company.defaultQuotationTerms || ''
                 };
                 this.loading = false;
             },
@@ -71,7 +73,9 @@ export class CompanyComponent implements OnInit {
                 address: this.company.address || '',
                 contactName: this.company.contactName || '',
                 phone: this.company.phone || '',
-                description: this.company.description || ''
+                description: this.company.description || '',
+                defaultInvoiceNotes: this.company.defaultInvoiceNotes || '',
+                defaultQuotationTerms: this.company.defaultQuotationTerms || ''
             };
         }
         this.selectedFile = null;

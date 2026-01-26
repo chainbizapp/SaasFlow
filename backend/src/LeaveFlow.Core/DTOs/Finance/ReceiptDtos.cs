@@ -12,13 +12,37 @@ public class ReceiptDto
     public string? Notes { get; set; }
     public decimal TotalReceivedAmount { get; set; }
     public DocumentStatus Status { get; set; }
+    
+    public ReceiptCompanyDto? Company { get; set; }
+    public ReceiptCustomerDto? Customer { get; set; }
+    
     public List<ReceiptAllocationDto> Allocations { get; set; } = new();
+}
+
+public class ReceiptCompanyDto 
+{
+    public string Name { get; set; } = string.Empty;
+    public string? Address { get; set; }
+    public string? TaxId { get; set; }
+    public string? Phone { get; set; }
+    public string? LogoUrl { get; set; }
+}
+
+public class ReceiptCustomerDto
+{
+    public string ContactName { get; set; } = string.Empty;
+    public string CompanyName { get; set; } = string.Empty;
+    public string? Address { get; set; }
+    public string? TaxId { get; set; }
+    public string? ContactPhone { get; set; }
+    public string? ContactEmail { get; set; }
 }
 
 public class ReceiptAllocationDto
 {
     public int InvoiceId { get; set; }
     public string InvoiceNumber { get; set; } = string.Empty;
+    public string InvoiceDescription { get; set; } = string.Empty;
     public decimal AllocatedAmount { get; set; }
     public decimal WhtDeductedAmount { get; set; }
 }

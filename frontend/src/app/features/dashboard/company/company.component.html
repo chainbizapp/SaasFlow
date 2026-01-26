@@ -152,6 +152,26 @@
                         placeholder="Describe your company..."
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"></textarea>
                 </div>
+
+                <!-- Default Invoice Notes -->
+                <div class="sm:col-span-2">
+                    <dt class="text-sm font-medium text-gray-500">Default Invoice Notes</dt>
+                    <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line" *ngIf="!isEditing">{{
+                        company.defaultInvoiceNotes || 'Not defined' }}</dd>
+                    <textarea *ngIf="isEditing" [(ngModel)]="form.defaultInvoiceNotes" rows="3"
+                        placeholder="Default notes for new invoices..."
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"></textarea>
+                </div>
+
+                <!-- Default Quotation Terms -->
+                <div class="sm:col-span-2">
+                    <dt class="text-sm font-medium text-gray-500">Default Quotation Terms & Conditions</dt>
+                    <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line" *ngIf="!isEditing">{{
+                        company.defaultQuotationTerms || 'Not defined' }}</dd>
+                    <textarea *ngIf="isEditing" [(ngModel)]="form.defaultQuotationTerms" rows="3"
+                        placeholder="Default terms for new quotations..."
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"></textarea>
+                </div>
             </dl>
         </div>
 

@@ -4,6 +4,7 @@ using LeaveFlow.Core.Interfaces;
 using LeaveFlow.Core.Interfaces.Finance;
 using LeaveFlow.Infrastructure.Auth;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeaveFlow.Api.Controllers.Finance;
@@ -101,7 +102,10 @@ public class FinanceInvoicesController : ControllerBase
 
         var pdfBytes = await _pdfService.GenerateAsync(invoice);
         var filename = $"Invoice_{invoice.InvoiceNumber}.pdf";
-        return File(pdfBytes, "application/pdf", filename);
+        
+        // Set Content-Disposition to inline so it opens in the browser
+        Response.Headers.Append("Content-Disposition", $"inline; filename=\"{filename}\"");
+        return File(pdfBytes, "application/pdf");
     }
 
     [HttpGet]
@@ -178,6 +182,24 @@ public class FinanceInvoicesController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        try
+        {
+             await _invoiceService.DeleteAsync(id);
+             return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (InvalidOperationException ex)
+        {
+             return BadRequest(ex.Message);
         }
     }
 

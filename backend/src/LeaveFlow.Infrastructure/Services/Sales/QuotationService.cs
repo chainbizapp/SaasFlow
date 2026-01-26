@@ -1,6 +1,7 @@
 using LeaveFlow.Core.Entities.Sales;
 using LeaveFlow.Core.Enums;
 using LeaveFlow.Core.Interfaces;
+using LeaveFlow.Core.Interfaces.Finance;
 using LeaveFlow.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,16 +13,16 @@ namespace LeaveFlow.Infrastructure.Services.Sales;
 public class QuotationService : IQuotationService
 {
     private readonly AppDbContext _context;
-    private readonly IQuotationNumberGenerator _numberGenerator;
+    private readonly IDocumentSequenceService _sequenceService;
     private readonly IQuotationPdfService? _pdfService;
 
     public QuotationService(
         AppDbContext context, 
-        IQuotationNumberGenerator numberGenerator,
+        IDocumentSequenceService sequenceService,
         IQuotationPdfService? pdfService = null)
     {
         _context = context;
-        _numberGenerator = numberGenerator;
+        _sequenceService = sequenceService;
         _pdfService = pdfService;
     }
 
@@ -105,8 +106,14 @@ public class QuotationService : IQuotationService
 
     public async Task<Quotation> CreateAsync(Quotation quotation)
     {
+        // Set default dates if not provided
+        if (quotation.IssueDate == default)
+            quotation.IssueDate = DateTime.UtcNow.Date;
+        if (quotation.ValidUntilDate == default)
+            quotation.ValidUntilDate = DateTime.UtcNow.Date.AddDays(30);
+
         // Generate quotation number
-        quotation.QuotationNo = await _numberGenerator.GenerateAsync(quotation.CompanyId);
+        quotation.QuotationNo = await _sequenceService.GetNextNumberAsync(quotation.CompanyId, FinanceDocumentType.Quotation, quotation.IssueDate);
         quotation.CreatedAt = DateTime.UtcNow;
         quotation.Status = QuotationStatus.Draft;
         
@@ -128,11 +135,7 @@ public class QuotationService : IQuotationService
             }
         }
         
-        // Set default dates if not provided
-        if (quotation.IssueDate == default)
-            quotation.IssueDate = DateTime.UtcNow.Date;
-        if (quotation.ValidUntilDate == default)
-            quotation.ValidUntilDate = DateTime.UtcNow.Date.AddDays(30);
+
 
         RecalculateTotals(quotation);
 

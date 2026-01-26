@@ -62,12 +62,15 @@ public class FinanceInvoiceService : IFinanceInvoiceService
 
         if (quotation == null) throw new KeyNotFoundException("Quotation not found");
 
+        var company = await _context.Companies.FindAsync(quotation.CompanyId);
+        var defaultNotes = company?.DefaultInvoiceNotes;
+
         var invoice = new FinanceInvoice
         {
             CompanyId = quotation.CompanyId,
             CustomerId = quotation.CustomerId,
             QuotationId = quotation.Id,
-            ReferenceNo = quotation.QuotationNo + '-' + quotation.ProjectName,
+            ReferenceNo = "(" + quotation.QuotationNo + ") " + quotation.ProjectName,
             ContactName = quotation.SalesPersonName ?? quotation.SupplierAuthorizedName,
             ContactEmail = quotation.SalesPersonEmail ?? quotation.CreatedBy?.Email,
             ContactPhone = quotation.SalesPersonPhone,
@@ -75,7 +78,7 @@ public class FinanceInvoiceService : IFinanceInvoiceService
             CreatedById = creatorId,
             CreatedAt = DateTime.UtcNow,
             Status = DocumentStatus.Draft,
-            TermsAndConditions = quotation.TermsAndConditions,
+            TermsAndConditions = quotation.TermsAndConditions, // Keep Quotation T&C as per business logic usually, or override? Usually Quotation T&C prevails for that deal.
             VatRate = quotation.VatRate * 100, // Quotation uses 0.07, Finance uses 7.00
             VatMode = VatMode.Exclusive, 
             WhtRate = (quotation.WithholdingTaxRate ?? 0) * 100 
@@ -88,7 +91,15 @@ public class FinanceInvoiceService : IFinanceInvoiceService
             var milestone = quotation.PaymentMilestones.FirstOrDefault(m => m.Id == milestoneId.Value);
             if (milestone == null) throw new KeyNotFoundException("Milestone not found");
 
-            invoice.Notes = $"Invoice for milestone: {milestone.MilestoneCode} - {milestone.Description} (Ref: {quotation.QuotationNo})";
+            // var notePrefix = !string.IsNullOrEmpty(defaultNotes) ? defaultNotes + "\n\n" : "";
+            if (!string.IsNullOrEmpty(defaultNotes))
+            {
+                invoice.Notes = $"{defaultNotes}";
+            }
+            else
+            {
+                invoice.Notes = $"Invoice for milestone: {milestone.MilestoneCode} - {milestone.Description}";
+            }
             invoice.DueDate = milestone.TargetDate ?? DateTime.UtcNow.AddDays(30);
             
             var milestoneAmount = quotation.Subtotal * (milestone.PaymentPercentage / 100m);
@@ -111,7 +122,8 @@ public class FinanceInvoiceService : IFinanceInvoiceService
         else
         {
             // Full Invoice
-            invoice.Notes = "Invoice from Quotation: " + quotation.QuotationNo;
+            var notePrefix = !string.IsNullOrEmpty(defaultNotes) ? defaultNotes + "\n\n" : "";
+            invoice.Notes = $"{notePrefix}Invoice from Quotation: {quotation.QuotationNo}";
             invoice.DueDate = DateTime.UtcNow.AddDays(7);
 
             foreach (var qItem in quotation.LineItems)
@@ -159,7 +171,7 @@ public class FinanceInvoiceService : IFinanceInvoiceService
             query = query.Where(i => i.CustomerId == customerId.Value);
         }
         
-        return await query.OrderByDescending(i => i.IssueDate).ThenByDescending(i => i.InvoiceNumber).ToListAsync();
+        return await query.OrderByDescending(i => i.InvoiceNumber).ToListAsync();
     }
 
     public async Task<FinanceInvoice> UpdateAsync(FinanceInvoice invoice)

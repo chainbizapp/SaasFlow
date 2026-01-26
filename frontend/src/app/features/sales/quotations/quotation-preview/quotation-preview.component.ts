@@ -77,6 +77,12 @@ export class QuotationPreviewComponent implements OnInit {
       this.quotationService.downloadPdf(q.id, q.quotationNo);
     }
   }
+  printPdf(): void {
+    const q = this.quotation();
+    if (q) {
+      this.quotationService.printPdf(q.id, q.quotationNo);
+    }
+  }
 
   editQuotation(): void {
     const q = this.quotation();

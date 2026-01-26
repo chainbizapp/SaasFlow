@@ -10,7 +10,8 @@ import {
     CustomerSearchResult,
     CustomerHistory,
     FollowUpReminder,
-    FollowUpCreateRequest
+    FollowUpCreateRequest,
+    CustomerStage
 } from '../../models/sales/customer.model';
 
 @Injectable({
@@ -28,6 +29,7 @@ export class CustomerService {
         pageSize = 20,
         search?: string,
         tags?: string,
+        stage?: CustomerStage,
         sortBy?: string,
         sortDescending = false
     ): Observable<CustomerListResponse> {
@@ -38,6 +40,7 @@ export class CustomerService {
 
         if (search) params = params.set('search', search);
         if (tags) params = params.set('tags', tags);
+        if (stage !== undefined && stage !== null) params = params.set('stage', stage.toString());
         if (sortBy) params = params.set('sortBy', sortBy);
 
         return this.http.get<CustomerListResponse>(this.baseUrl, { params });

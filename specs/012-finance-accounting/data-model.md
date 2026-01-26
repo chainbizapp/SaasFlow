@@ -139,7 +139,7 @@
 | ------------------ | ------------- | -------- | --------------------------------------------------------------------------------- |
 | Id                 | int           | No       | Primary key                                                                       |
 | CompanyId          | int           | No       | FK to Company                                                                     |
-| InvoiceNumber      | string(20)    | No       | e.g., "INV-2026-0001"                                                             |
+| InvoiceNumber      | string(20)    | No       | e.g., "INV2026-0001"                                                              |
 | CustomerId         | int           | No       | FK to Sales.Customer                                                              |
 | SalesQuotationId   | int           | Yes      | FK to Sales.Quotation (optional origin)                                           |
 | InvoiceDate        | date          | No       | Document date                                                                     |

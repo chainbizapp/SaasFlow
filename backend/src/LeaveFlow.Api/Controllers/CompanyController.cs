@@ -27,6 +27,9 @@ public class CompanyController : CompanyScopedController
     /// <summary>
     /// Get current company details
     /// </summary>
+    /// <summary>
+    /// Get current company details
+    /// </summary>
     [HttpGet]
     public async Task<ActionResult<CompanyDetailsDto>> GetCompanyDetails()
     {
@@ -42,7 +45,9 @@ public class CompanyController : CompanyScopedController
             ContactName = company.ContactName,
             Phone = company.Phone,
             Description = company.Description,
-            LogoUrl = company.LogoUrl
+            LogoUrl = company.LogoUrl,
+            DefaultInvoiceNotes = company.DefaultInvoiceNotes,
+            DefaultQuotationTerms = company.DefaultQuotationTerms
         });
     }
 
@@ -111,6 +116,8 @@ public class CompanyController : CompanyScopedController
         company.ContactName = request.ContactName;
         company.Phone = request.Phone;
         company.Description = request.Description;
+        company.DefaultInvoiceNotes = request.DefaultInvoiceNotes;
+        company.DefaultQuotationTerms = request.DefaultQuotationTerms;
 
         await _context.SaveChangesAsync();
         return Ok();
@@ -204,6 +211,8 @@ public class CompanyDetailsDto
     public string? Phone { get; set; }
     public string? Description { get; set; }
     public string? LogoUrl { get; set; }
+    public string? DefaultInvoiceNotes { get; set; }
+    public string? DefaultQuotationTerms { get; set; }
 }
 
 public class UpdateCompanyRequest
@@ -214,6 +223,8 @@ public class UpdateCompanyRequest
     public string? ContactName { get; set; }
     public string? Phone { get; set; }
     public string? Description { get; set; }
+    public string? DefaultInvoiceNotes { get; set; }
+    public string? DefaultQuotationTerms { get; set; }
 }
 
 public class UploadLogoResponse

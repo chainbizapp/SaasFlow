@@ -38,7 +38,7 @@ public class AppDbContext : DbContext
     public DbSet<WFHRequest> WFHRequests { get; set; } = null!;
 
     // Sales Entities
-    public DbSet<LeaveFlow.Infrastructure.Services.Sales.QuotationSequence> QuotationSequences { get; set; } = null!;
+
     public DbSet<Customer> Customers { get; set; } = null!;
     public DbSet<FollowUpReminder> FollowUpReminders { get; set; } = null!;
     public DbSet<Quotation> Quotations { get; set; } = null!;
@@ -353,10 +353,7 @@ public class AppDbContext : DbContext
 
         // ========== Sales Entity Configurations ==========
 
-        // QuotationSequence configuration
-        modelBuilder.Entity<LeaveFlow.Infrastructure.Services.Sales.QuotationSequence>()
-            .HasIndex(qs => new { qs.CompanyId, qs.Year })
-            .IsUnique();
+
 
         // Customer configuration
         modelBuilder.Entity<Customer>()

@@ -3,10 +3,11 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DashboardService } from '../../../../core/services/sales/dashboard.service';
-import { DashboardResponse, FunnelResponse, DashboardFilters } from '../../../../core/models/sales/dashboard.model';
+import { DashboardResponse, FunnelResponse, DashboardFilters, AcquisitionStatsResponse } from '../../../../core/models/sales/dashboard.model';
 import { MetricsCardsComponent } from '../metrics-cards/metrics-cards.component';
 import { SalesFunnelComponent } from '../sales-funnel/sales-funnel.component';
 import { RecentActivityComponent } from '../recent-activity/recent-activity.component';
+import { CustomerAcquisitionComponent } from '../customer-acquisition/customer-acquisition.component';
 
 @Component({
   selector: 'app-sales-dashboard',
@@ -17,7 +18,8 @@ import { RecentActivityComponent } from '../recent-activity/recent-activity.comp
     FormsModule,
     MetricsCardsComponent,
     SalesFunnelComponent,
-    RecentActivityComponent
+    RecentActivityComponent,
+    CustomerAcquisitionComponent
   ],
   templateUrl: './sales-dashboard.component.html',
   styleUrls: ['./sales-dashboard.component.css']
@@ -27,14 +29,24 @@ export class SalesDashboardComponent implements OnInit {
 
   dashboard = signal<DashboardResponse | null>(null);
   funnel = signal<FunnelResponse | null>(null);
+  acquisitionStats = signal<AcquisitionStatsResponse | null>(null);
   isLoading = signal(true);
   error = signal<string | null>(null);
 
   // Date range filters
   fromDate = signal<string>(this.getFirstOfMonth());
   toDate = signal<string>(this.getToday());
+  selectedYear = signal<number>(new Date().getFullYear());
+
+  availableYears: number[] = [];
 
   ngOnInit(): void {
+    // Generate last 5 years
+    const currentYear = new Date().getFullYear();
+    for (let i = 0; i < 5; i++) {
+      this.availableYears.push(currentYear - i);
+    }
+
     this.loadDashboard();
   }
 
@@ -65,6 +77,19 @@ export class SalesDashboardComponent implements OnInit {
       next: (data) => this.funnel.set(data),
       error: (err) => console.error('Failed to load funnel', err)
     });
+
+    this.loadAcquisitionStats();
+  }
+
+  loadAcquisitionStats(): void {
+    this.dashboardService.getAcquisitionStats(this.selectedYear()).subscribe({
+      next: (data) => this.acquisitionStats.set(data),
+      error: (err) => console.error('Failed to load acquisition stats', err)
+    });
+  }
+
+  onYearChange(): void {
+    this.loadAcquisitionStats();
   }
 
   onDateChange(): void {

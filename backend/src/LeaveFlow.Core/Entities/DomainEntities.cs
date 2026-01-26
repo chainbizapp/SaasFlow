@@ -27,6 +27,12 @@ public class Company
     
     [MaxLength(500)]
     public string? LogoUrl { get; set; }
+
+    [MaxLength(2000)]
+    public string? DefaultInvoiceNotes { get; set; }
+
+    [MaxLength(2000)]
+    public string? DefaultQuotationTerms { get; set; }
     
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     

@@ -82,7 +82,45 @@ public enum NotificationType
     
     /// <summary>Quotation is about to expire</summary>
     QuotationExpiry = 1,
-    
-    /// <summary>Project milestone approaching</summary>
+
+    /// <summary>
+    /// Project milestone approaching
+    /// </summary>
     ProjectMilestone = 2
+}
+
+/// <summary>
+/// Industry type for customer classification
+/// </summary>
+public enum CustomerIndustry
+{
+    Other = 0,
+    BankingFinancial = 1,
+    ERPPartner = 2, // "ERP partner"
+    Insurance = 3,
+    Logistics = 4,
+    Lending = 5,
+    ITServices = 6, // "Information Technology & Services"
+    FinTech = 7 // "Financial Technology"
+}
+
+/// <summary>
+/// Status/Stage of a customer in the sales pipeline
+/// </summary>
+public enum CustomerStage
+{
+    /// <summary>New prospect (Start)</summary>
+    Prospect = 0,
+    
+    /// <summary>Contacted, Intro sent (Pending Response)</summary>
+    Contacted = 1,
+    
+    /// <summary>In discussions/negotiation (Engagement)</summary>
+    Engagement = 2,
+    
+    /// <summary>Active customer with transactions</summary>
+    Active = 3,
+    
+    /// <summary>Inactive or lost customer</summary>
+    Inactive = 4
 }

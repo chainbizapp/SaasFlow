@@ -1,4 +1,5 @@
 using LeaveFlow.Core.Entities.Sales;
+using LeaveFlow.Core.Enums;
 using LeaveFlow.Core.Interfaces;
 using LeaveFlow.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,7 @@ public class CustomerService : ICustomerService
         int companyId,
         string? search = null,
         string? tags = null,
+        CustomerStage? stage = null,
         int page = 1,
         int pageSize = 20,
         string? sortBy = null,
@@ -52,6 +54,12 @@ public class CustomerService : ICustomerService
         if (!string.IsNullOrWhiteSpace(tags))
         {
             query = query.Where(c => c.Tags != null && c.Tags.Contains(tags));
+        }
+
+        // Stage filter
+        if (stage.HasValue)
+        {
+            query = query.Where(c => c.Stage == stage.Value);
         }
 
         var totalCount = await query.CountAsync();

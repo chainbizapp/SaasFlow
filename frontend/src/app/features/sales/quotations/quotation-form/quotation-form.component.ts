@@ -4,6 +4,7 @@ import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { QuotationService } from '../../../../core/services/sales/quotation.service';
 import { CustomerService } from '../../../../core/services/sales/customer.service';
+import { CompanyService } from '../../../../core/services/company.service';
 import { Quotation, QuotationCreateRequest, QuotationUpdateRequest, LineItemRequest, PaymentMilestoneRequest } from '../../../../core/models/sales/quotation.model';
 import { Customer } from '../../../../core/models/sales/customer.model';
 import { QuotationStatus } from '../../../../core/models/sales/enums';
@@ -29,6 +30,7 @@ export class QuotationFormComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly quotationService = inject(QuotationService);
   private readonly customerService = inject(CustomerService);
+  private readonly companyService = inject(CompanyService);
 
   // State
   quotation = signal<Quotation | null>(null);
@@ -62,6 +64,14 @@ export class QuotationFormComponent implements OnInit {
       this.quotationId.set(parseInt(id, 10));
       this.isEditMode.set(true);
       this.loadQuotation(parseInt(id, 10));
+    } else {
+      // New Quotation - Load Company Defaults
+      this.companyService.getCompanyDetails().subscribe(c => {
+        if (c) {
+          const defaultTerms = c.defaultQuotationTerms || `1. This quotation is valid for the period specified.\n2. Prices are subject to change after validity period.\n3. Standard terms and conditions of ${c.name} apply.`;
+          this.form.patchValue({ termsAndConditions: defaultTerms });
+        }
+      });
     }
   }
 

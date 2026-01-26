@@ -15,7 +15,7 @@ public class FinanceInvoice
     
     public int CompanyId { get; set; }
     
-    /// <summary>Invoice Number (e.g. INV-2026-0001)</summary>
+    /// <summary>Invoice Number (e.g. INV2026-0001)</summary>
     [MaxLength(20)]
     public string InvoiceNumber { get; set; } = string.Empty;
     

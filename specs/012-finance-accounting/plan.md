@@ -247,7 +247,7 @@ public class CustomerFinanceInfo
 
 ### 2. Document Numbering
 
-Format: `PREFIX-YYYY-NNNN` (e.g., `INV-2026-0001`)
+Format: `PREFIXYYYY-NNNN` (e.g., `2026-0001`)
 - Separate sequence per document type per company per year
 - Reset annually
 - `DocumentSequence` entity tracks current numbers

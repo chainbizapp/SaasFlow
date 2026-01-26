@@ -11,7 +11,7 @@ public interface IDocumentSequenceService
     /// <param name="companyId">Company ID</param>
     /// <param name="type">Type of document</param>
     /// <param name="transactionDate">Date of document to determine sequence year</param>
-    /// <returns>Formatted document number (e.g. INV-2026-0001)</returns>
+    /// <returns>Formatted document number (e.g. INV2026-0001)</returns>
     Task<string> GetNextNumberAsync(int companyId, FinanceDocumentType type, DateTime transactionDate);
     
     /// <summary>

@@ -43,6 +43,7 @@ export class CompanyComponent implements OnInit {
                 this.company = company;
                 this.form = {
                     name: company.name,
+                    taxId: company.taxId || '',
                     address: company.address || '',
                     contactName: company.contactName || '',
                     phone: company.phone || '',
@@ -66,6 +67,7 @@ export class CompanyComponent implements OnInit {
         if (this.company) {
             this.form = {
                 name: this.company.name,
+                taxId: this.company.taxId || '',
                 address: this.company.address || '',
                 contactName: this.company.contactName || '',
                 phone: this.company.phone || '',

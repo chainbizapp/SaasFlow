@@ -1,0 +1,771 @@
+openapi: 3.0.3
+info:
+  title: Sales - Quotations API
+  version: 1.0.0
+  description: Quotation management endpoints for Sales Department module
+
+servers:
+  - url: /api/sales
+
+paths:
+  /quotations:
+    get:
+      summary: List quotations
+      operationId: getQuotations
+      tags: [Quotations]
+      parameters:
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Draft, Issued, Accepted, Rejected, Expired]
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search by quotation number or customer name
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated list of quotations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationListResponse'
+
+    post:
+      summary: Create quotation
+      operationId: createQuotation
+      tags: [Quotations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuotationCreateRequest'
+      responses:
+        '201':
+          description: Quotation created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quotation'
+        '400':
+          description: Validation error
+
+  /quotations/{id}:
+    get:
+      summary: Get quotation details
+      operationId: getQuotation
+      tags: [Quotations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Full quotation with line items
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuotationDetail'
+        '404':
+          description: Quotation not found
+
+    put:
+      summary: Update quotation
+      operationId: updateQuotation
+      tags: [Quotations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuotationUpdateRequest'
+      responses:
+        '200':
+          description: Quotation updated
+        '400':
+          description: Validation error
+        '404':
+          description: Quotation not found
+        '409':
+          description: Cannot update - quotation is not in Draft status
+
+    delete:
+      summary: Delete quotation
+      operationId: deleteQuotation
+      tags: [Quotations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Quotation deleted
+        '404':
+          description: Quotation not found
+        '409':
+          description: Cannot delete - quotation is not in Draft status
+
+  /quotations/{id}/issue:
+    post:
+      summary: Issue quotation (change status to Issued)
+      operationId: issueQuotation
+      tags: [Quotations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Quotation issued
+        '409':
+          description: Cannot issue - quotation is not in Draft status
+
+  /quotations/{id}/accept:
+    post:
+      summary: Mark quotation as accepted
+      operationId: acceptQuotation
+      tags: [Quotations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customerSignedDate:
+                  type: string
+                  format: date
+                notes:
+                  type: string
+      responses:
+        '200':
+          description: Quotation accepted
+        '409':
+          description: Cannot accept - quotation is not in Issued status
+
+  /quotations/{id}/reject:
+    post:
+      summary: Mark quotation as rejected
+      operationId: rejectQuotation
+      tags: [Quotations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Quotation rejected
+        '409':
+          description: Cannot reject - quotation is not in Issued status
+
+  /quotations/{id}/extend:
+    post:
+      summary: Extend quotation validity
+      operationId: extendQuotation
+      tags: [Quotations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - newValidUntilDate
+              properties:
+                newValidUntilDate:
+                  type: string
+                  format: date
+      responses:
+        '200':
+          description: Quotation validity extended
+        '409':
+          description: Cannot extend - quotation is not in Expired or Issued status
+
+  /quotations/{id}/duplicate:
+    post:
+      summary: Duplicate quotation as new draft
+      operationId: duplicateQuotation
+      tags: [Quotations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: New quotation created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quotation'
+
+  /quotations/{id}/convert-to-project:
+    post:
+      summary: Convert accepted quotation to project
+      operationId: convertToProject
+      tags: [Quotations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                projectName:
+                  type: string
+                  description: Override project name (defaults to quotation project name)
+                startDate:
+                  type: string
+                  format: date
+                expectedEndDate:
+                  type: string
+                  format: date
+      responses:
+        '201':
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectCreatedResponse'
+        '409':
+          description: Cannot convert - quotation is not Accepted or already has project
+
+  /quotations/{id}/pdf:
+    get:
+      summary: Generate PDF quotation
+      operationId: generateQuotationPdf
+      tags: [Quotations]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: PDF file
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Quotation not found
+
+  /quotations/next-number:
+    get:
+      summary: Get next quotation number (preview)
+      operationId: getNextQuotationNumber
+      tags: [Quotations]
+      responses:
+        '200':
+          description: Next available quotation number
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nextNumber:
+                    type: string
+                    example: "QT2026-00042"
+
+components:
+  schemas:
+    Quotation:
+      type: object
+      properties:
+        id:
+          type: integer
+        quotationNo:
+          type: string
+        version:
+          type: integer
+        status:
+          type: string
+          enum: [Draft, Issued, Accepted, Rejected, Expired]
+        customerId:
+          type: integer
+        customerCompanyName:
+          type: string
+        issueDate:
+          type: string
+          format: date
+        validUntilDate:
+          type: string
+          format: date
+        currency:
+          type: string
+        grandTotal:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+        createdByName:
+          type: string
+
+    QuotationDetail:
+      allOf:
+        - $ref: '#/components/schemas/Quotation'
+        - type: object
+          properties:
+            # Document Header
+            templateCode:
+              type: string
+            projectName:
+              type: string
+            projectCode:
+              type: string
+            referenceDocument:
+              type: string
+            
+            # Customer snapshot
+            customerAddress:
+              type: string
+            customerTaxId:
+              type: string
+            customerContactName:
+              type: string
+            customerContactPosition:
+              type: string
+            customerContactPhone:
+              type: string
+            customerContactEmail:
+              type: string
+            
+            # Commercial
+            vatRate:
+              type: number
+            withholdingTaxRate:
+              type: number
+            warrantyMonths:
+              type: integer
+            
+            # Payment
+            paymentTermDescription:
+              type: string
+            deliveryTimeline:
+              type: string
+            serviceStartDate:
+              type: string
+              format: date
+            serviceEndDate:
+              type: string
+              format: date
+            paymentMilestones:
+              type: array
+              items:
+                $ref: '#/components/schemas/PaymentMilestone'
+            
+            # Line items
+            lineItems:
+              type: array
+              items:
+                $ref: '#/components/schemas/QuotationLineItem'
+            
+            # Discounts
+            specialDiscountName:
+              type: string
+            specialDiscountType:
+              type: string
+              enum: [Percentage, Amount]
+            specialDiscountValue:
+              type: number
+            promotionName:
+              type: string
+            promotionAmount:
+              type: number
+            
+            # Summary
+            subtotal:
+              type: number
+            totalDiscount:
+              type: number
+            totalBeforeVat:
+              type: number
+            vatAmount:
+              type: number
+            amountInWordsTh:
+              type: string
+            amountInWordsEn:
+              type: string
+            
+            # MA
+            maIncluded:
+              type: boolean
+            maFreeMonths:
+              type: integer
+            maRate:
+              type: number
+            maAmount:
+              type: number
+            maCoverageDescription:
+              type: string
+            maStartDate:
+              type: string
+              format: date
+            maEndDate:
+              type: string
+              format: date
+            
+            # Warranty
+            warrantyIncluded:
+              type: boolean
+            warrantyDurationMonths:
+              type: integer
+            warrantyCoverageDescription:
+              type: string
+            warrantyStartCondition:
+              type: string
+            
+            # T&C
+            termsAndConditions:
+              type: object
+              additionalProperties:
+                type: string
+            
+            # Signatures
+            supplierAuthorizedName:
+              type: string
+            supplierPosition:
+              type: string
+            supplierSignatureDate:
+              type: string
+              format: date
+            customerAuthorizedName:
+              type: string
+            customerPosition:
+              type: string
+            customerSignatureDate:
+              type: string
+              format: date
+            companySealRequired:
+              type: boolean
+            
+            # Footer
+            confidentialityNotice:
+              type: string
+            contactReminder:
+              type: string
+            
+            # Lifecycle
+            sentDate:
+              type: string
+              format: date-time
+            acceptedDate:
+              type: string
+              format: date-time
+            rejectedDate:
+              type: string
+              format: date-time
+            rejectionReason:
+              type: string
+            approvedByName:
+              type: string
+            approvedDate:
+              type: string
+              format: date-time
+
+    QuotationLineItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        itemNo:
+          type: integer
+        itemType:
+          type: string
+          enum: [Service, Product, Discount, Adjustment]
+        isSectionHeader:
+          type: boolean
+        description:
+          type: string
+        phaseName:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        unitPrice:
+          type: number
+        lineDiscountType:
+          type: string
+          enum: [None, Percentage, Amount]
+        lineDiscountValue:
+          type: number
+        lineAmount:
+          type: number
+        catalogItemId:
+          type: integer
+
+    PaymentMilestone:
+      type: object
+      properties:
+        id:
+          type: integer
+        milestoneCode:
+          type: string
+        description:
+          type: string
+        paymentPercentage:
+          type: number
+        displayOrder:
+          type: integer
+
+    QuotationCreateRequest:
+      type: object
+      required:
+        - customerId
+        - issueDate
+        - validUntilDate
+      properties:
+        # Customer
+        customerId:
+          type: integer
+        
+        # Header
+        templateCode:
+          type: string
+        issueDate:
+          type: string
+          format: date
+        validUntilDate:
+          type: string
+          format: date
+        projectName:
+          type: string
+        projectCode:
+          type: string
+        referenceDocument:
+          type: string
+        
+        # Commercial
+        currency:
+          type: string
+          default: THB
+        vatRate:
+          type: number
+          default: 0.07
+        withholdingTaxRate:
+          type: number
+        warrantyMonths:
+          type: integer
+        
+        # Payment
+        paymentTermDescription:
+          type: string
+        deliveryTimeline:
+          type: string
+        serviceStartDate:
+          type: string
+          format: date
+        serviceEndDate:
+          type: string
+          format: date
+        paymentMilestones:
+          type: array
+          items:
+            type: object
+            required:
+              - milestoneCode
+              - description
+              - paymentPercentage
+            properties:
+              milestoneCode:
+                type: string
+              description:
+                type: string
+              paymentPercentage:
+                type: number
+        
+        # Line items
+        lineItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineItemRequest'
+        
+        # Discounts
+        specialDiscountName:
+          type: string
+        specialDiscountType:
+          type: string
+          enum: [Percentage, Amount]
+        specialDiscountValue:
+          type: number
+        promotionName:
+          type: string
+        promotionAmount:
+          type: number
+        
+        # MA
+        maIncluded:
+          type: boolean
+        maFreeMonths:
+          type: integer
+        maRate:
+          type: number
+        maCoverageDescription:
+          type: string
+        maStartDate:
+          type: string
+          format: date
+        maEndDate:
+          type: string
+          format: date
+        
+        # Warranty
+        warrantyIncluded:
+          type: boolean
+        warrantyDurationMonths:
+          type: integer
+        warrantyCoverageDescription:
+          type: string
+        warrantyStartCondition:
+          type: string
+        
+        # T&C
+        termsAndConditions:
+          type: object
+          additionalProperties:
+            type: string
+        
+        # Signatures
+        supplierAuthorizedName:
+          type: string
+        supplierPosition:
+          type: string
+        companySealRequired:
+          type: boolean
+        
+        # Footer
+        confidentialityNotice:
+          type: string
+        contactReminder:
+          type: string
+
+    QuotationUpdateRequest:
+      $ref: '#/components/schemas/QuotationCreateRequest'
+
+    LineItemRequest:
+      type: object
+      required:
+        - itemType
+        - description
+      properties:
+        itemNo:
+          type: integer
+        itemType:
+          type: string
+          enum: [Service, Product, Discount, Adjustment]
+        isSectionHeader:
+          type: boolean
+        description:
+          type: string
+        phaseName:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        unitPrice:
+          type: number
+        lineDiscountType:
+          type: string
+          enum: [None, Percentage, Amount]
+        lineDiscountValue:
+          type: number
+        catalogItemId:
+          type: integer
+
+    QuotationListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Quotation'
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalPages:
+          type: integer
+
+    ProjectCreatedResponse:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        projectName:
+          type: string
+        message:
+          type: string

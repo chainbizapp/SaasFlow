@@ -1,0 +1,649 @@
+openapi: 3.0.3
+info:
+  title: LeaveFlow HR - Employees API
+  description: API for managing employee records in the HR System
+  version: 1.0.0
+  
+servers:
+  - url: /api/hr
+
+tags:
+  - name: Employees
+    description: Employee management operations
+
+paths:
+  /employees:
+    get:
+      tags: [Employees]
+      summary: List employees
+      description: Get paginated list of employees with optional filters
+      operationId: listEmployees
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 25
+            maximum: 100
+        - name: search
+          in: query
+          description: Search by name, email, or employee code
+          schema:
+            type: string
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Active, OnLeave, Probation, Suspended, Inactive]
+        - name: sortBy
+          in: query
+          schema:
+            type: string
+            enum: [name, employeeCode, hireDate, department]
+            default: name
+        - name: sortDir
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+        - name: includeInactive
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Paginated list of employees
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    
+    post:
+      tags: [Employees]
+      summary: Create new employee
+      description: Onboard a new employee (creates linked User account)
+      operationId: createEmployee
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEmployeeRequest'
+      responses:
+        '201':
+          description: Employee created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Employee code already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /employees/next-code:
+    get:
+      tags: [Employees]
+      summary: Get next available employee code
+      description: Returns the next sequential employee code for the company
+      operationId: getNextEmployeeCode
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Next employee code
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  nextCode:
+                    type: string
+                    example: "EMP-0042"
+
+  /employees/{id}:
+    get:
+      tags: [Employees]
+      summary: Get employee by ID
+      operationId: getEmployee
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Employee details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags: [Employees]
+      summary: Update employee
+      operationId: updateEmployee
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEmployeeRequest'
+      responses:
+        '200':
+          description: Employee updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /employees/{id}/offboard:
+    post:
+      tags: [Employees]
+      summary: Initiate employee offboarding
+      operationId: offboardEmployee
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OffboardRequest'
+      responses:
+        '200':
+          description: Offboarding initiated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /employees/{id}/documents:
+    get:
+      tags: [Employees]
+      summary: List employee documents
+      operationId: listEmployeeDocuments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentResponse'
+    
+    post:
+      tags: [Employees]
+      summary: Upload employee document
+      operationId: uploadEmployeeDocument
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, documentType]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                documentType:
+                  type: string
+                  enum: [NationalId, Passport, Contract, Certificate, Photo, Other]
+                expiryDate:
+                  type: string
+                  format: date
+                notes:
+                  type: string
+      responses:
+        '201':
+          description: Document uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentResponse'
+        '400':
+          description: Invalid file or size exceeded
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /employees/{id}/emergency-contacts:
+    get:
+      tags: [Employees]
+      summary: List emergency contacts
+      operationId: listEmergencyContacts
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EmergencyContactResponse'
+    
+    post:
+      tags: [Employees]
+      summary: Add emergency contact
+      operationId: addEmergencyContact
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmergencyContactRequest'
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyContactResponse'
+        '400':
+          description: Maximum contacts (3) reached
+
+  /employees/{id}/history:
+    get:
+      tags: [Employees]
+      summary: Get employment history
+      operationId: getEmploymentHistory
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EmploymentHistoryResponse'
+
+  /employees/export:
+    get:
+      tags: [Employees]
+      summary: Export employees to Excel
+      operationId: exportEmployees
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Excel file
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Unauthorized:
+      description: Not authenticated
+    Forbidden:
+      description: Not authorized (requires HRAdmin or Admin role)
+    NotFound:
+      description: Resource not found
+    BadRequest:
+      description: Invalid request data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    EmployeeListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmployeeSummary'
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalPages:
+          type: integer
+
+    EmployeeSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeCode:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+        department:
+          type: string
+        jobTitle:
+          type: string
+        status:
+          type: string
+        hireDate:
+          type: string
+          format: date
+        profilePhotoUrl:
+          type: string
+
+    CreateEmployeeRequest:
+      type: object
+      required: [fullName, email, hireDate, employmentType]
+      properties:
+        employeeCode:
+          type: string
+          description: Optional, auto-generated if not provided
+        fullName:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        gender:
+          type: string
+          enum: [Male, Female, Other]
+        address:
+          type: string
+        departmentId:
+          type: integer
+        jobTitle:
+          type: string
+        jobGrade:
+          type: string
+        hireDate:
+          type: string
+          format: date
+        employmentType:
+          type: string
+          enum: [FullTime, PartTime, Contract, Intern]
+        managerId:
+          type: integer
+        workScheduleId:
+          type: integer
+
+    UpdateEmployeeRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+        dateOfBirth:
+          type: string
+          format: date
+        gender:
+          type: string
+        address:
+          type: string
+        departmentId:
+          type: integer
+        jobTitle:
+          type: string
+        jobGrade:
+          type: string
+        employmentType:
+          type: string
+        status:
+          type: string
+        managerId:
+          type: integer
+        workScheduleId:
+          type: integer
+
+    OffboardRequest:
+      type: object
+      required: [separationType, lastWorkingDay]
+      properties:
+        separationType:
+          type: string
+          enum: [Resignation, Termination, Retirement, EndOfContract, Other]
+        lastWorkingDay:
+          type: string
+          format: date
+        notes:
+          type: string
+
+    EmployeeResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeCode:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+
+    EmployeeDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/EmployeeSummary'
+        - type: object
+          properties:
+            phone:
+              type: string
+            dateOfBirth:
+              type: string
+              format: date
+            gender:
+              type: string
+            address:
+              type: string
+            jobGrade:
+              type: string
+            employmentType:
+              type: string
+            managerId:
+              type: integer
+            managerName:
+              type: string
+            workScheduleId:
+              type: integer
+            workScheduleName:
+              type: string
+            terminationDate:
+              type: string
+              format: date
+            emergencyContacts:
+              type: array
+              items:
+                $ref: '#/components/schemas/EmergencyContactResponse'
+
+    DocumentResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        documentType:
+          type: string
+        fileName:
+          type: string
+        downloadUrl:
+          type: string
+        expiryDate:
+          type: string
+          format: date
+        uploadedAt:
+          type: string
+          format: date-time
+
+    EmergencyContactRequest:
+      type: object
+      required: [name, relationship, phone]
+      properties:
+        name:
+          type: string
+        relationship:
+          type: string
+        phone:
+          type: string
+        alternatePhone:
+          type: string
+        isPrimary:
+          type: boolean
+
+    EmergencyContactResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        relationship:
+          type: string
+        phone:
+          type: string
+        alternatePhone:
+          type: string
+        isPrimary:
+          type: boolean
+
+    EmploymentHistoryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        changeType:
+          type: string
+        effectiveDate:
+          type: string
+          format: date
+        previousDepartment:
+          type: string
+        newDepartment:
+          type: string
+        previousJobTitle:
+          type: string
+        newJobTitle:
+          type: string
+        previousStatus:
+          type: string
+        newStatus:
+          type: string
+        notes:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: array
+          items:
+            type: string

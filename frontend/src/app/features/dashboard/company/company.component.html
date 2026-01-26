@@ -105,6 +105,15 @@
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" />
                 </div>
 
+                <!-- Tax ID -->
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Tax ID</dt>
+                    <dd class="mt-1 text-sm text-gray-900" *ngIf="!isEditing">{{ company.taxId || 'Not specified' }}
+                    </dd>
+                    <input *ngIf="isEditing" type="text" [(ngModel)]="form.taxId" placeholder="e.g., 1234567890"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" />
+                </div>
+
                 <!-- Phone -->
                 <div class="sm:col-span-1">
                     <dt class="text-sm font-medium text-gray-500">Phone</dt>

@@ -1,0 +1,121 @@
+openapi: 3.0.1
+info:
+  title: HR Document Requirements API
+  version: 1.0.0
+paths:
+  /api/document-requirements:
+    get:
+      tags: [DocumentRequirements]
+      summary: List requirements
+      parameters:
+        - name: stage
+          in: query
+          schema:
+            type: string
+            enum: [Onboarding, Offboarding]
+        - name: includeInactive
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        200:
+          description: List of requirements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentRequirementDto'
+    post:
+      tags: [DocumentRequirements]
+      summary: Create requirement with optional template
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string }
+                stage: { type: string, enum: [Onboarding, Offboarding] }
+                isMandatory: { type: boolean }
+                file: { type: string, format: binary }
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentRequirementDto'
+
+  /api/document-requirements/{id}:
+    put:
+      tags: [DocumentRequirements]
+      summary: Update requirement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                description: { type: string }
+                stage: { type: string, enum: [Onboarding, Offboarding] }
+                isMandatory: { type: boolean }
+                file: { type: string, format: binary, description: "Upload to replace existing template" }
+                removeTemplate: { type: boolean }
+      responses:
+        200:
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentRequirementDto'
+    delete:
+      tags: [DocumentRequirements]
+      summary: Delete requirement (soft or hard depending on usage)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        204:
+          description: Deleted
+
+  /api/document-requirements/{id}/template:
+    get:
+      tags: [DocumentRequirements]
+      summary: Download template file
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        200:
+          description: File content
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+components:
+  schemas:
+    DocumentRequirementDto:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        stage: { type: string, enum: [Onboarding, Offboarding] }
+        isMandatory: { type: boolean }
+        hasTemplate: { type: boolean }
+        templateFileName: { type: string }

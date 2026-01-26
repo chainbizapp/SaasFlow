@@ -2,11 +2,13 @@ import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { SidebarComponent } from '../sidebar/sidebar.component';
+import { NotificationBadgeComponent } from '../../features/sales/notifications/notification-badge/notification-badge.component';
+import { CompanySwitcherComponent } from '../../features/finance/shared/components/company-switcher/company-switcher.component';
 
 @Component({
    selector: 'app-main-layout',
    standalone: true,
-   imports: [RouterOutlet, CommonModule, SidebarComponent],
+   imports: [RouterOutlet, CommonModule, SidebarComponent, NotificationBadgeComponent, CompanySwitcherComponent],
    template: `
     <div class="flex h-screen bg-gray-50">
       <!-- Desktop Sidebar -->
@@ -45,6 +47,12 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
               </button>
               <h1 class="text-xl font-semibold text-gray-900">Dashboard</h1>
            </div>
+           <!-- Header Actions -->
+           <div class="flex items-center gap-4">
+              <app-company-switcher></app-company-switcher>
+              <div class="h-6 w-px bg-gray-200"></div>
+              <app-notification-badge></app-notification-badge>
+           </div>
         </header>
 
         <main class="flex-1 overflow-auto p-6">
@@ -61,3 +69,4 @@ export class MainLayoutComponent {
       this.isMobileMenuOpen = !this.isMobileMenuOpen;
    }
 }
+

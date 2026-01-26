@@ -3,6 +3,13 @@
 Auto-generated from all feature plans. Last updated: 2026-01-12
 
 ## Active Technologies
+- .NET 10 (C#), Angular 18+ + Entity Framework Core, Npgsql, Angular Material/CDK (for org chart) (008-hr-system)
+- PostgreSQL (existing) (008-hr-system)
+- C# (.NET 10), TypeScript (Angular 18+) + Entity Framework Core, Npgsql, Angular Reactive Forms (010-hr-document-requirements)
+- PostgreSQL (Data), Local File System (Templates/Documents) (010-hr-document-requirements)
+- .NET 10 (C#) for Backend, Angular 18+ (TypeScript) for Frontend (011-sales-department)
+- PostgreSQL (using EF Core migrations) (011-sales-department)
+- .NET 10 (C#) + Angular 18 + Entity Framework Core, Npgsql, QuestPDF (PDF generation), ClosedXML (Excel export) (012-finance-accounting)
 
 - .NET 10 (C#) / Angular (Latest Stable) / TypeScript 5.x (003-user-auth-company)
 
@@ -22,8 +29,10 @@ npm test && npm run lint
 .NET 10 (C#) / Angular (Latest Stable) / TypeScript 5.x: Follow standard conventions
 
 ## Recent Changes
+- 012-finance-accounting: Added .NET 10 (C#) + Angular 18 + Entity Framework Core, Npgsql, QuestPDF (PDF generation), ClosedXML (Excel export)
+- 011-sales-department: Added .NET 10 (C#) for Backend, Angular 18+ (TypeScript) for Frontend
+- 010-hr-document-requirements: Added C# (.NET 10), TypeScript (Angular 18+) + Entity Framework Core, Npgsql, Angular Reactive Forms
 
-- 003-user-auth-company: Added .NET 10 (C#) / Angular (Latest Stable) / TypeScript 5.x
 
 <!-- MANUAL ADDITIONS START -->
 <!-- MANUAL ADDITIONS END -->

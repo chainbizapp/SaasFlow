@@ -71,6 +71,10 @@ export class AuthService {
         });
     }
 
+    public updateSession(response: LoginResponse) {
+        this.handleAuth(response);
+    }
+
     private handleAuth(response: LoginResponse) {
         if (response && response.user) {
             localStorage.setItem(this.userKey, JSON.stringify(response.user));

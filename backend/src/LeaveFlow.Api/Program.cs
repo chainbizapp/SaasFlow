@@ -11,124 +11,254 @@ using LeaveFlow.Core.Settings;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 
-var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+using Serilog;
 
-// Rate Limiting
-builder.Services.AddRateLimiter(options =>
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
+
+try
 {
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    Log.Information("Starting web application");
 
-    options.AddPolicy("LoginPolicy", context =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            factory: partition => new FixedWindowRateLimiterOptions
-            {
-                AutoReplenishment = true,
-                PermitLimit = 5,
-                QueueLimit = 0,
-                Window = TimeSpan.FromMinutes(1)
-            }));
-});
+    AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+    var builder = WebApplication.CreateBuilder(args);
+    builder.Host.UseSerilog((context, services, configuration) => configuration
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext()
+        .Enrich.WithProperty("Application", "LeaveFlow.Api"));
 
-// JWT Authentication
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+    // Add services to the container.
+    builder.Services.AddControllers()
+        .AddJsonOptions(options =>
+        {
+            options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+            options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+        });
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen();
+
+    // Rate Limiting
+    builder.Services.AddRateLimiter(options =>
     {
-        options.UseSecurityTokenValidators = true;
-        options.RequireHttpsMetadata = false;
-        options.SaveToken = true;
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
-        };
-        options.Events = new JwtBearerEvents
-        {
-            OnMessageReceived = context =>
-            {
-                if (context.Request.Cookies.TryGetValue("access_token", out var token))
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+        options.AddPolicy("LoginPolicy", context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: partition => new FixedWindowRateLimiterOptions
                 {
-                    context.Token = token;
+                    AutoReplenishment = true,
+                    PermitLimit = 5,
+                    QueueLimit = 0,
+                    Window = TimeSpan.FromMinutes(1)
+                }));
+    });
+
+    // JWT Authentication
+    builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            options.UseSecurityTokenValidators = true;
+            options.RequireHttpsMetadata = false;
+            options.SaveToken = true;
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                ValidAudience = builder.Configuration["Jwt:Audience"],
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+            };
+            options.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context =>
+                {
+                    if (context.Request.Cookies.TryGetValue("access_token", out var token))
+                    {
+                        context.Token = token;
+                    }
+                    return Task.CompletedTask;
                 }
-                return Task.CompletedTask;
-            }
-        };
-    });
+            };
+        });
 
-// Configure CORS to allow Angular frontend
-builder.Services.AddCors(options =>
-{
-    options.AddDefaultPolicy(policy =>
+    // Configure CORS to allow Angular frontend
+    builder.Services.AddCors(options =>
     {
-        policy.WithOrigins("http://localhost:4200")
-              .AllowAnyMethod()
-              .AllowAnyHeader()
-              .AllowCredentials()
-              .WithExposedHeaders("Content-Disposition");
+        options.AddDefaultPolicy(policy =>
+        {
+            policy.WithOrigins("http://localhost:4200", "https://leave.bizapp.co.th", "https://www.leave.bizapp.co.th")
+                  .AllowAnyMethod()
+                  .AllowAnyHeader()
+                  .AllowCredentials()
+                  .WithExposedHeaders("Content-Disposition");
+        });
     });
-});
 
-// Database Configuration
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    // Database Configuration
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    builder.Services.AddDbContext<AppDbContext>(options =>
+        options.UseNpgsql(connectionString));
 
-// Register Services
-builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IInvitationService, InvitationService>();
-builder.Services.AddScoped<PasswordHasher>();
-builder.Services.AddScoped<JwtService>();
-builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
-builder.Services.AddScoped<IEmailService, EmailService>();
-builder.Services.AddScoped<IReportService, ExcelReportService>();
+    // Register Services
+    builder.Services.AddScoped<IAuthService, AuthService>();
+    builder.Services.AddScoped<IInvitationService, InvitationService>();
+    builder.Services.AddScoped<PasswordHasher>();
+    builder.Services.AddScoped<JwtService>();
+    builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("EmailSettings"));
+    builder.Services.AddScoped<IEmailService, EmailService>();
+    builder.Services.AddScoped<IReportService, ExcelReportService>();
 
-var app = builder.Build();
+    // Register HR Services
+    builder.Services.AddScoped<IDepartmentService, DepartmentService>();
+    builder.Services.AddScoped<IWorkScheduleService, WorkScheduleService>();
+    builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+    builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+    builder.Services.AddScoped<IHRRequestService, HRRequestService>();
+    builder.Services.AddScoped<IDocumentRequirementService, DocumentRequirementService>();
 
-// Seed database
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
-    await context.Database.MigrateAsync();
-    await DbSeeder.SeedAsync(context, config);
+    // Register Sales Services
+    builder.Services.AddScoped<IQuotationNumberGenerator, LeaveFlow.Infrastructure.Services.Sales.QuotationNumberGenerator>();
+    builder.Services.AddScoped<INumberToWordsService, LeaveFlow.Infrastructure.Services.Sales.NumberToWordsService>();
+    builder.Services.AddScoped<ICustomerService, LeaveFlow.Infrastructure.Services.Sales.CustomerService>();
+    builder.Services.AddScoped<IQuotationPdfService>(sp => 
+        new LeaveFlow.Infrastructure.Services.Sales.QuotationPdfService(
+            sp.GetRequiredService<INumberToWordsService>(), 
+            builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot")));
+    builder.Services.AddScoped<IQuotationService, LeaveFlow.Infrastructure.Services.Sales.QuotationService>();
+    builder.Services.AddScoped<IProjectService, LeaveFlow.Infrastructure.Services.Sales.ProjectService>();
+    builder.Services.AddScoped<ISalesNotificationService, LeaveFlow.Infrastructure.Services.Sales.SalesNotificationService>();
+    builder.Services.AddHostedService<LeaveFlow.Infrastructure.Services.Sales.NotificationSchedulerService>();
+    builder.Services.AddScoped<ICatalogService, LeaveFlow.Infrastructure.Services.Sales.CatalogService>();
+    builder.Services.AddScoped<ISalesDashboardService, LeaveFlow.Infrastructure.Services.Sales.SalesDashboardService>();
+
+    // Register Finance Services
+    builder.Services.AddHttpContextAccessor(); // Required for CurrentUserService
+    builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.ICurrentCompanyAccessor, LeaveFlow.Infrastructure.Services.Finance.CurrentCompanyAccessor>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IDocumentSequenceService, LeaveFlow.Infrastructure.Services.Finance.DocumentSequenceService>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.ITaxCalculationService, LeaveFlow.Infrastructure.Services.Finance.TaxCalculationService>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IFinanceInvoiceService, LeaveFlow.Infrastructure.Services.Finance.FinanceInvoiceService>();
+    
+    // Fix PDF Service Registrations to pass WebRootPath
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IFinanceInvoicePdfService>(sp => 
+        new LeaveFlow.Infrastructure.Services.Finance.FinanceInvoicePdfService(
+            sp.GetRequiredService<INumberToWordsService>(), 
+            builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot")));
+
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IReceiptService, LeaveFlow.Infrastructure.Services.Finance.ReceiptService>();
+    
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IReceiptPdfService>(sp => 
+        new LeaveFlow.Infrastructure.Services.Finance.ReceiptPdfService(
+            sp.GetRequiredService<INumberToWordsService>(), 
+            builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot")));
+
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.ICustomerFinanceInfoService, LeaveFlow.Infrastructure.Services.Finance.CustomerFinanceInfoService>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IFinanceReportService, LeaveFlow.Infrastructure.Services.Finance.FinanceReportService>();
+    
+    // Register Accounts Payable Services
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IVendorService, LeaveFlow.Infrastructure.Services.Finance.VendorService>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IBillService, LeaveFlow.Infrastructure.Services.Finance.BillService>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IPaymentVoucherService, LeaveFlow.Infrastructure.Services.Finance.PaymentVoucherService>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IPaymentVoucherPdfService>(sp => 
+        new LeaveFlow.Infrastructure.Services.Finance.PaymentVoucherPdfService(
+            sp.GetRequiredService<INumberToWordsService>(), 
+            builder.Environment.WebRootPath ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot")));
+
+    // Register GL Services
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IAccountService, LeaveFlow.Infrastructure.Services.Finance.AccountService>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IJournalEntryService, LeaveFlow.Infrastructure.Services.Finance.JournalEntryService>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IAccountingPeriodService, LeaveFlow.Infrastructure.Services.Finance.AccountingPeriodService>();
+
+    // Register Report Export Services
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IReportExportService, LeaveFlow.Infrastructure.Services.Finance.ReportExportService>();
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IReportPdfService, LeaveFlow.Infrastructure.Services.Finance.ReportPdfService>();
+
+    // Register Approval Services
+    builder.Services.AddScoped<LeaveFlow.Core.Interfaces.Finance.IApprovalService, LeaveFlow.Infrastructure.Services.Finance.ApprovalService>();
+
+    // Authorization Policies
+    builder.Services.AddAuthorization(options =>
+    {
+        // HRAdmin policy: allows Admin, CompanyAdmin, or HRAdmin roles
+        options.AddPolicy("HRAdmin", policy =>
+            policy.RequireRole("Admin", "CompanyAdmin", "HRAdmin"));
+        
+        // Manager policy: allows Admin, HRAdmin, or Manager roles
+        options.AddPolicy("Manager", policy =>
+            policy.RequireRole("Admin", "CompanyAdmin", "HRAdmin", "Manager"));
+    });
+
+    var app = builder.Build();
+
+    app.UseSerilogRequestLogging();
+
+    // Seed database
+    using (var scope = app.Services.CreateScope())
+    {
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+        try
+        {
+            await context.Database.MigrateAsync();
+            await DbSeeder.SeedAsync(context, config);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "An error occurred while migrating or seeding the database.");
+            // Also keep using the standard logger if needed, but Log.Error covers it.
+        }
+    }
+
+    // Configure the HTTP request pipeline.
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI();
+    }
+
+    app.UseHttpsRedirection();
+    // Ensure uploads directory exists
+    var uploadsPath = Path.Combine(app.Environment.WebRootPath ?? Path.Combine(app.Environment.ContentRootPath, "wwwroot"), "uploads", "logos");
+    Directory.CreateDirectory(uploadsPath);
+
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        ContentTypeProvider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider
+        {
+            Mappings = { [".webp"] = "image/webp" }
+        }
+    });
+
+    // Secure Headers
+    app.Use(async (context, next) =>
+    {
+        context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
+        context.Response.Headers.Append("X-Frame-Options", "DENY");
+        context.Response.Headers.Append("X-XSS-Protection", "1; mode=block");
+        context.Response.Headers.Append("Referrer-Policy", "strict-origin-when-cross-origin");
+        context.Response.Headers.Append("Content-Security-Policy", "default-src 'self';");
+        await next();
+    });
+
+    app.UseCors();
+    app.UseRateLimiter();
+    app.UseAuthentication();
+    app.UseAuthorization();
+    app.MapControllers();
+
+    app.Run();
 }
-
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+catch (Exception ex)
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    Log.Fatal(ex, "Application terminated unexpectedly");
 }
-
-app.UseHttpsRedirection();
-app.UseStaticFiles(); // Serve uploaded logos
-app.UseStaticFiles(); // Serve uploaded logos
-
-// Secure Headers
-app.Use(async (context, next) =>
+finally
 {
-    context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
-    context.Response.Headers.Append("X-Frame-Options", "DENY");
-    context.Response.Headers.Append("X-XSS-Protection", "1; mode=block");
-    context.Response.Headers.Append("Referrer-Policy", "strict-origin-when-cross-origin");
-    context.Response.Headers.Append("Content-Security-Policy", "default-src 'self';");
-    await next();
-});
-
-app.UseCors();
-app.UseRateLimiter();
-app.UseAuthentication();
-app.UseAuthorization();
-app.MapControllers();
-
-app.Run();
+    Log.CloseAndFlush();
+}

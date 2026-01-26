@@ -1,0 +1,16 @@
+.notification-card {
+  border-left: 3px solid transparent;
+}
+
+.notification-card.unread {
+  border-left-color: #3b82f6;
+  background-color: rgba(59, 130, 246, 0.02);
+}
+
+.dark .notification-card.unread {
+  background-color: rgba(59, 130, 246, 0.05);
+}
+
+.notification-card:hover {
+  transform: translateY(-1px);
+}

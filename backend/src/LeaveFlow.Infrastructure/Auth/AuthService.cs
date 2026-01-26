@@ -18,6 +18,8 @@ public interface IAuthService
     Task<bool> ResendVerificationEmailAsync(string email);
     Task<LoginResponse?> GetMeAsync(string email);
     Task<bool> ChangePasswordAsync(int userId, string currentPassword, string newPassword);
+    Task<IEnumerable<CompanyDto>> GetAvailableCompaniesAsync(string email);
+    Task<LoginResponse> SwitchCompanyAsync(string email, int targetCompanyId);
 }
 
 public class RegisterCompanyResponse
@@ -235,8 +237,8 @@ public class AuthService : IAuthService
 
     private async Task SendVerificationEmailAsync(User user, string token)
     {
-        var domain = _configuration["AppSettings:Domain"] ?? "localhost:4200";
-        var verificationUrl = $"http://{domain}/verify-email?token={token}";
+        var domain = _configuration["EmailSettings:BaseUrl"] ?? "localhost:4200";
+        var verificationUrl = $"{domain}/verify-email?token={token}";
 
         var emailBody = $@"
             <h2>Welcome to LeaveFlow!</h2>
@@ -302,5 +304,31 @@ public class AuthService : IAuthService
         await _context.SaveChangesAsync();
 
         return true;
+    }
+
+    public async Task<IEnumerable<CompanyDto>> GetAvailableCompaniesAsync(string email)
+    {
+        return await _context.Users
+            .Where(u => u.Email == email)
+            .Include(u => u.Company)
+            .Select(u => new CompanyDto 
+            {
+                Id = u.Company.Id,
+                Name = u.Company.Name
+            })
+            .ToListAsync();
+    }
+
+    public async Task<LoginResponse> SwitchCompanyAsync(string email, int targetCompanyId)
+    {
+        var user = await _context.Users
+            .Include(u => u.Company)
+            .Include(u => u.Approver)
+            .FirstOrDefaultAsync(u => u.Email == email && u.CompanyId == targetCompanyId);
+
+        if (user == null)
+            throw new InvalidOperationException("User does not have access to this company");
+
+        return CreateLoginResponse(user, user.Company!);
     }
 }

@@ -1,0 +1,216 @@
+openapi: 3.0.3
+info:
+  title: Sales - Dashboard API
+  version: 1.0.0
+  description: Sales dashboard and analytics endpoints
+
+servers:
+  - url: /api/sales
+
+paths:
+  /dashboard:
+    get:
+      summary: Get sales dashboard data
+      operationId: getDashboard
+      tags: [Dashboard]
+      parameters:
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: Start of period (default: first of current month)
+        - name: toDate
+          in: query
+          schema:
+            type: string
+            format: date
+          description: End of period (default: today)
+      responses:
+        '200':
+          description: Dashboard metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+
+  /dashboard/funnel:
+    get:
+      summary: Get sales funnel data
+      operationId: getSalesFunnel
+      tags: [Dashboard]
+      parameters:
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Sales funnel stages
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FunnelResponse'
+
+  /dashboard/team-performance:
+    get:
+      summary: Get team performance metrics (managers only)
+      operationId: getTeamPerformance
+      tags: [Dashboard]
+      parameters:
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Team performance data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamPerformanceResponse'
+        '403':
+          description: Not authorized (requires manager role)
+
+components:
+  schemas:
+    DashboardResponse:
+      type: object
+      properties:
+        period:
+          type: object
+          properties:
+            fromDate:
+              type: string
+              format: date
+            toDate:
+              type: string
+              format: date
+        metrics:
+          type: object
+          properties:
+            totalPipelineValue:
+              type: number
+            quotationsThisMonth:
+              type: integer
+            acceptedQuotations:
+              type: integer
+            conversionRate:
+              type: number
+              description: Percentage (0-100)
+            activeProjects:
+              type: integer
+            overdueProjects:
+              type: integer
+            totalCustomers:
+              type: integer
+            newCustomersThisMonth:
+              type: integer
+        trends:
+          type: object
+          properties:
+            quotationsChange:
+              type: number
+              description: % change from previous period
+            conversionChange:
+              type: number
+            pipelineChange:
+              type: number
+        recentActivity:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityItem'
+
+    ActivityItem:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [QuotationCreated, QuotationAccepted, ProjectCompleted, CustomerAdded]
+        entityType:
+          type: string
+        entityId:
+          type: integer
+        entityName:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        userName:
+          type: string
+
+    FunnelResponse:
+      type: object
+      properties:
+        stages:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              count:
+                type: integer
+              value:
+                type: number
+              percentage:
+                type: number
+        funnelData:
+          type: object
+          properties:
+            totalQuotations:
+              type: integer
+            issuedQuotations:
+              type: integer
+            acceptedQuotations:
+              type: integer
+            activeProjects:
+              type: integer
+            completedProjects:
+              type: integer
+
+    TeamPerformanceResponse:
+      type: object
+      properties:
+        period:
+          type: object
+          properties:
+            fromDate:
+              type: string
+              format: date
+            toDate:
+              type: string
+              format: date
+        members:
+          type: array
+          items:
+            type: object
+            properties:
+              userId:
+                type: integer
+              userName:
+                type: string
+              quotationsCreated:
+                type: integer
+              quotationsAccepted:
+                type: integer
+              conversionRate:
+                type: number
+              totalValue:
+                type: number
+              projectsWon:
+                type: integer
+              projectsCompleted:
+                type: integer

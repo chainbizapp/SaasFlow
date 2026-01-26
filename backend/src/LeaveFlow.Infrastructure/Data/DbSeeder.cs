@@ -2,6 +2,7 @@ using LeaveFlow.Core.Entities;
 using LeaveFlow.Infrastructure.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace LeaveFlow.Infrastructure.Data;
 
@@ -24,6 +25,22 @@ public static class DbSeeder
             };
             context.Companies.Add(defaultCompany);
             await context.SaveChangesAsync(); 
+        }
+
+        // 1.1 Ensure Default Company has a logo (for PDF testing)
+        if (string.IsNullOrEmpty(defaultCompany.LogoUrl))
+        {
+            // Pick an existing logo from the uploads folder if available
+            var logosPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "logos");
+            if (Directory.Exists(logosPath))
+            {
+                var logoFile = Directory.GetFiles(logosPath, "*.png").FirstOrDefault();
+                if (logoFile != null)
+                {
+                    defaultCompany.LogoUrl = $"/uploads/logos/{Path.GetFileName(logoFile)}";
+                    await context.SaveChangesAsync();
+                }
+            }
         }
 
         // 2. Ensure default leave types for company
@@ -122,6 +139,47 @@ public static class DbSeeder
             context.LeaveRequests.AddRange(requests);
             
             await context.SaveChangesAsync();
+        }
+
+        // 5. Ensure default work schedules for all companies
+        var companiesWithoutSchedules = await context.Companies
+            .Where(c => !context.WorkSchedules.Any(ws => ws.CompanyId == c.Id))
+            .ToListAsync();
+
+        foreach (var company in companiesWithoutSchedules)
+        {
+            var defaultSchedule = new WorkSchedule
+            {
+                CompanyId = company.Id,
+                Name = "Standard 9-6",
+                StartTime = new TimeOnly(9, 0),
+                EndTime = new TimeOnly(18, 0),
+                BreakDurationMinutes = 60,
+                GracePeriodMinutes = 15,
+                WorkingDays = "Mon,Tue,Wed,Thu,Fri",
+                IsNightShift = false,
+                IsDefault = true,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow
+            };
+            context.WorkSchedules.Add(defaultSchedule);
+        }
+
+        if (companiesWithoutSchedules.Any())
+        {
+            await context.SaveChangesAsync();
+        }
+
+        // 6. Seed Chart of Accounts (Finance)
+        // We use a simple logger factory or null logger since we are in a static seeder context
+        using var loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
+        var logger = loggerFactory.CreateLogger<Seeders.ChartOfAccountsSeeder>();
+        var coaSeeder = new Seeders.ChartOfAccountsSeeder(context, logger);
+        
+        var allCompanies = await context.Companies.ToListAsync();
+        foreach (var company in allCompanies)
+        {
+            await coaSeeder.SeedAsync(company.Id);
         }
     }
 }

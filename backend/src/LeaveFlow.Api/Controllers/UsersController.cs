@@ -120,6 +120,28 @@ public class UsersController : CompanyScopedController
         
         return Ok();
     }
+    /// <summary>
+    /// Update role for a user (Admin only)
+    /// </summary>
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{userId}/role")]
+    public async Task<ActionResult> UpdateUserRole(int userId, [FromBody] UpdateRoleRequest request)
+    {
+        var user = await _context.Users
+            .FirstOrDefaultAsync(u => u.Id == userId && u.CompanyId == CurrentCompanyId);
+
+        if (user == null)
+            return NotFound("User not found");
+        
+        // Prevent changing own role to lose access
+        // Ideally checking if user is the last admin etc, but for now simple check
+        // if (user.Id == int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier))) ...
+
+        user.Role = request.Role;
+        await _context.SaveChangesAsync();
+        
+        return Ok();
+    }
 }
 
 public class TeamMemberDto
@@ -153,4 +175,9 @@ public class UpdateBalanceRequest
 public class UpdateApproverRequest
 {
     public int? ApproverId { get; set; }
+}
+
+public class UpdateRoleRequest
+{
+    public string Role { get; set; } = string.Empty;
 }

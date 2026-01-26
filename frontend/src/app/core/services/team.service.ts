@@ -66,6 +66,10 @@ export class TeamService {
         return this.http.put<void>(`${this.usersUrl}/${userId}/approver`, { approverId });
     }
 
+    updateUserRole(userId: number, role: string): Observable<void> {
+        return this.http.put<void>(`${this.usersUrl}/${userId}/role`, { role });
+    }
+
     // Leave Types endpoints
     getLeaveTypes(): Observable<LeaveType[]> {
         return this.http.get<LeaveType[]>(this.leaveTypesUrl);

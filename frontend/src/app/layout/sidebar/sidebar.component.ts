@@ -186,7 +186,13 @@ export class SidebarComponent implements OnInit {
     });
 
     const currentUser = this.user();
-    if (currentUser?.role === 'Admin') {
+    const role = currentUser?.role || 'Employee';
+    const canAccessAdmin = ['Admin', 'CompanyAdmin'].includes(role);
+    const canAccessHR = ['Admin', 'CompanyAdmin', 'HRAdmin'].includes(role);
+    const canAccessSales = ['Admin', 'CompanyAdmin', 'Sales', 'SalesManager'].includes(role);
+    const canAccessFinance = ['Admin', 'CompanyAdmin', 'Finance', 'FinanceManager'].includes(role);
+
+    if (canAccessAdmin) {
       // Admin section
       sections.push({
         title: 'Administration',
@@ -196,7 +202,9 @@ export class SidebarComponent implements OnInit {
           { label: 'Reports', route: '/app/reports', icon: '📊' }
         ]
       });
+    }
 
+    if (canAccessHR) {
       // HR Module
       sections.push({
         title: 'HR Management',
@@ -210,7 +218,9 @@ export class SidebarComponent implements OnInit {
           { label: 'Org Chart', route: '/app/hr/org-chart', icon: '🌳' }
         ]
       });
+    }
 
+    if (canAccessSales) {
       // Sales Module
       sections.push({
         title: 'Sales',
@@ -223,7 +233,9 @@ export class SidebarComponent implements OnInit {
           { label: 'Notifications', route: '/app/sales/notifications', icon: '🔔' }
         ]
       });
+    }
 
+    if (canAccessFinance) {
       // Finance Module
       sections.push({
         title: 'Finance',

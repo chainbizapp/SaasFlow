@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LeaveFlow.Api.Controllers.Finance;
 
-[Authorize]
+[Authorize(Policy = "Finance")]
 [ApiController]
 [Route("api/finance/reports")]
 public class FinanceReportsController : ControllerBase

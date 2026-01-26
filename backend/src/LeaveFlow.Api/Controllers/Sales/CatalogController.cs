@@ -11,7 +11,7 @@ namespace LeaveFlow.Api.Controllers.Sales;
 /// </summary>
 [ApiController]
 [Route("api/sales/catalog")]
-[Authorize]
+[Authorize(Policy = "Sales")]
 public class CatalogController : ControllerBase
 {
     private readonly ICatalogService _catalogService;

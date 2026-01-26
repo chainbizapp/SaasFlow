@@ -10,7 +10,7 @@ namespace LeaveFlow.Api.Controllers.Sales;
 /// </summary>
 [ApiController]
 [Route("api/sales/dashboard")]
-[Authorize]
+[Authorize(Policy = "Sales")]
 public class DashboardController : ControllerBase
 {
     private readonly ISalesDashboardService _dashboardService;

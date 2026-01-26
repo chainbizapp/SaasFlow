@@ -160,6 +160,40 @@ export class TeamComponent implements OnInit {
         this.editingApprover = { memberId: member.id, approverId: member.approverId || null };
     }
 
+    // Role management
+    editingRole: { memberId: number; role: string } | null = null;
+    availableRoles = ['Admin', 'CompanyAdmin', 'HRAdmin', 'Sales', 'SalesManager', 'Finance', 'FinanceManager', 'Employee', 'Manager'];
+
+    startEditRole(member: TeamMember) {
+        this.editingRole = { memberId: member.id, role: member.role };
+    }
+
+    saveRole() {
+        if (!this.editingRole) return;
+
+        this.loading = true;
+        this.teamService.updateUserRole(
+            this.editingRole.memberId,
+            this.editingRole.role
+        ).subscribe({
+            next: () => {
+                this.loadMembers();
+                this.editingRole = null;
+                this.loading = false;
+                this.success = 'Role updated successfully!';
+                setTimeout(() => this.success = null, 3000);
+            },
+            error: () => {
+                this.error = 'Failed to update role. Please try again.';
+                this.loading = false;
+            }
+        });
+    }
+
+    cancelEditRole() {
+        this.editingRole = null;
+    }
+
     saveApprover() {
         if (!this.editingApprover) return;
 

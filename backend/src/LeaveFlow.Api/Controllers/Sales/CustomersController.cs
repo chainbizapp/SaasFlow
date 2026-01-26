@@ -9,7 +9,7 @@ namespace LeaveFlow.Api.Controllers.Sales;
 
 [ApiController]
 [Route("api/sales/customers")]
-[Authorize]
+[Authorize(Policy = "Sales")]
 public class CustomersController : ControllerBase
 {
     private readonly ICustomerService _customerService;

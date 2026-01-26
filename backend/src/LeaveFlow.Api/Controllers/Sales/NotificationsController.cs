@@ -12,7 +12,7 @@ namespace LeaveFlow.Api.Controllers.Sales;
 /// </summary>
 [ApiController]
 [Route("api/sales/notifications")]
-[Authorize]
+[Authorize(Policy = "Sales")]
 public class NotificationsController : ControllerBase
 {
     private readonly ISalesNotificationService _notificationService;

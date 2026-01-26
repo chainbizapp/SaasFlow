@@ -192,6 +192,14 @@ try
         // Manager policy: allows Admin, HRAdmin, or Manager roles
         options.AddPolicy("Manager", policy =>
             policy.RequireRole("Admin", "CompanyAdmin", "HRAdmin", "Manager"));
+
+        // Sales policy: allows Admin, CompanyAdmin, Sales roles
+        options.AddPolicy("Sales", policy =>
+            policy.RequireRole("Admin", "CompanyAdmin", "Sales", "SalesManager"));
+
+        // Finance policy: allows Admin, CompanyAdmin, Finance roles
+        options.AddPolicy("Finance", policy =>
+            policy.RequireRole("Admin", "CompanyAdmin", "Finance", "FinanceManager"));
     });
 
     var app = builder.Build();

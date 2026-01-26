@@ -9,7 +9,7 @@ namespace LeaveFlow.Api.Controllers.Sales;
 
 [ApiController]
 [Route("api/sales/quotations")]
-[Authorize]
+[Authorize(Policy = "Sales")]
 public class QuotationsController : ControllerBase
 {
     private readonly IQuotationService _quotationService;

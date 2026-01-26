@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LeaveFlow.Api.Controllers.Finance;
 
-[Authorize]
+[Authorize(Policy = "Finance")]
 [ApiController]
 [Route("api/finance/bills")]
 public class BillsController : ControllerBase

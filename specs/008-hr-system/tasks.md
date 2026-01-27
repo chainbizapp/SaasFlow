@@ -15,7 +15,7 @@
 
 ## Path Conventions
 
-- **Backend**: `backend/src/LeaveFlow.Api/`, `backend/src/LeaveFlow.Core/`, `backend/src/LeaveFlow.Infrastructure/`
+- **Backend**: `backend/src/SaasFlow.Api/`, `backend/src/SaasFlow.Core/`, `backend/src/SaasFlow.Infrastructure/`
 - **Frontend**: `frontend/src/app/`
 
 ---
@@ -24,10 +24,10 @@
 
 **Purpose**: Project initialization and HR module structure
 
-- [x] T001 Create HR entities file in `backend/src/LeaveFlow.Core/Entities/HREntities.cs` with all 9 new entities (Department, Employee, EmergencyContact, EmployeeDocument, EmploymentHistory, WorkSchedule, Attendance, OvertimeRequest, WFHRequest)
-- [x] T002 [P] Add EmployeeId to User entity and HR settings to Company entity in `backend/src/LeaveFlow.Core/Entities/DomainEntities.cs`
-- [x] T003 [P] Create HR service interfaces in `backend/src/LeaveFlow.Core/Interfaces/IHRServices.cs` (IEmployeeService, IDepartmentService, IAttendanceService, IWorkScheduleService, IHRRequestService)
-- [x] T004 Add DbSets for all HR entities in `backend/src/LeaveFlow.Infrastructure/Data/AppDbContext.cs`
+- [x] T001 Create HR entities file in `backend/src/SaasFlow.Core/Entities/HREntities.cs` with all 9 new entities (Department, Employee, EmergencyContact, EmployeeDocument, EmploymentHistory, WorkSchedule, Attendance, OvertimeRequest, WFHRequest)
+- [x] T002 [P] Add EmployeeId to User entity and HR settings to Company entity in `backend/src/SaasFlow.Core/Entities/DomainEntities.cs`
+- [x] T003 [P] Create HR service interfaces in `backend/src/SaasFlow.Core/Interfaces/IHRServices.cs` (IEmployeeService, IDepartmentService, IAttendanceService, IWorkScheduleService, IHRRequestService)
+- [x] T004 Add DbSets for all HR entities in `backend/src/SaasFlow.Infrastructure/Data/AppDbContext.cs`
 - [x] T005 Configure entity relationships and indexes in AppDbContext OnModelCreating
 - [x] T006 Generate database migration for HR entities: `dotnet ef migrations add AddHREntities`
 - [x] T007 Apply database migration: `dotnet ef database update`
@@ -44,11 +44,11 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [x] T012 Add "HRAdmin" role to authorization in `backend/src/LeaveFlow.Api/Program.cs` and create HRAdmin policy
-- [x] T013 Implement DepartmentService in `backend/src/LeaveFlow.Infrastructure/Services/DepartmentService.cs` (CRUD, hierarchy path management)
-- [x] T014 Implement DepartmentsController in `backend/src/LeaveFlow.Api/Controllers/DepartmentsController.cs` with [Authorize(Policy = "HRAdmin")]
-- [x] T015 Implement WorkScheduleService in `backend/src/LeaveFlow.Infrastructure/Services/WorkScheduleService.cs` (CRUD, default schedule creation)
-- [x] T016 Implement WorkSchedulesController in `backend/src/LeaveFlow.Api/Controllers/WorkSchedulesController.cs`
+- [x] T012 Add "HRAdmin" role to authorization in `backend/src/SaasFlow.Api/Program.cs` and create HRAdmin policy
+- [x] T013 Implement DepartmentService in `backend/src/SaasFlow.Infrastructure/Services/DepartmentService.cs` (CRUD, hierarchy path management)
+- [x] T014 Implement DepartmentsController in `backend/src/SaasFlow.Api/Controllers/DepartmentsController.cs` with [Authorize(Policy = "HRAdmin")]
+- [x] T015 Implement WorkScheduleService in `backend/src/SaasFlow.Infrastructure/Services/WorkScheduleService.cs` (CRUD, default schedule creation)
+- [x] T016 Implement WorkSchedulesController in `backend/src/SaasFlow.Api/Controllers/WorkSchedulesController.cs`
 - [x] T017 [P] Create department management components in frontend: `frontend/src/app/features/hr/departments/department-list/` and `department-form/`
 - [x] T018 [P] Create schedule management components in frontend: `frontend/src/app/features/hr/schedules/schedule-list/` and `schedule-form/`
 - [x] T019 Seed default work schedule (9-6 Mon-Fri) for existing companies via migration or startup
@@ -65,10 +65,10 @@
 
 ### Implementation for User Story 1
 
-- [x] T020 [US1] Implement EmployeeService.CreateAsync in `backend/src/LeaveFlow.Infrastructure/Services/EmployeeService.cs` with auto User creation and employee code generation
-- [x] T021 [US1] Implement EmployeeService.GetNextEmployeeCode in `backend/src/LeaveFlow.Infrastructure/Services/EmployeeService.cs`
-- [x] T022 [US1] Implement EmployeeService.UploadDocument in `backend/src/LeaveFlow.Infrastructure/Services/EmployeeService.cs` with file validation
-- [x] T023 [US1] Implement EmployeesController POST /employees in `backend/src/LeaveFlow.Api/Controllers/EmployeesController.cs`
+- [x] T020 [US1] Implement EmployeeService.CreateAsync in `backend/src/SaasFlow.Infrastructure/Services/EmployeeService.cs` with auto User creation and employee code generation
+- [x] T021 [US1] Implement EmployeeService.GetNextEmployeeCode in `backend/src/SaasFlow.Infrastructure/Services/EmployeeService.cs`
+- [x] T022 [US1] Implement EmployeeService.UploadDocument in `backend/src/SaasFlow.Infrastructure/Services/EmployeeService.cs` with file validation
+- [x] T023 [US1] Implement EmployeesController POST /employees in `backend/src/SaasFlow.Api/Controllers/EmployeesController.cs`
 - [x] T024 [US1] Implement EmployeesController GET /employees/next-code endpoint
 - [x] T025 [US1] Implement EmployeesController POST /employees/{id}/documents endpoint with multipart file upload
 - [x] T026 [P] [US1] Create employee-form component in `frontend/src/app/features/hr/employees/employee-form/` with stepper for Personal Info → Employment → Documents
@@ -88,10 +88,10 @@
 
 ### Implementation for User Story 2
 
-- [x] T030 [US2] Implement EmployeeService.GetByIdAsync with full profile loading in `backend/src/LeaveFlow.Infrastructure/Services/EmployeeService.cs`
-- [x] T031 [US2] Implement EmployeeService.UpdateAsync with change tracking in `backend/src/LeaveFlow.Infrastructure/Services/EmployeeService.cs`
+- [x] T030 [US2] Implement EmployeeService.GetByIdAsync with full profile loading in `backend/src/SaasFlow.Infrastructure/Services/EmployeeService.cs`
+- [x] T031 [US2] Implement EmployeeService.UpdateAsync with change tracking in `backend/src/SaasFlow.Infrastructure/Services/EmployeeService.cs`
 - [x] T032 [US2] Implement EmployeeService emergency contact CRUD methods (Add, Update, Delete)
-- [x] T033 [US2] Implement EmployeesController GET /employees/{id} in `backend/src/LeaveFlow.Api/Controllers/EmployeesController.cs`
+- [x] T033 [US2] Implement EmployeesController GET /employees/{id} in `backend/src/SaasFlow.Api/Controllers/EmployeesController.cs`
 - [x] T034 [US2] Implement EmployeesController PUT /employees/{id} endpoint
 - [x] T035 [US2] Implement EmployeesController emergency contact endpoints (GET, POST, PUT, DELETE)
 - [x] T036 [P] [US2] Create employee-profile component in `frontend/src/app/features/hr/employees/employee-profile/` with tabbed sections (Personal, Employment, Emergency Contacts, Documents, History)
@@ -110,8 +110,8 @@
 
 ### Implementation for User Story 3
 
-- [x] T039 [US3] Implement EmployeeService.UpdateEmploymentDetails with automatic EmploymentHistory creation in `backend/src/LeaveFlow.Infrastructure/Services/EmployeeService.cs`
-- [x] T040 [US3] Implement EmployeesController GET /employees/{id}/history endpoint in `backend/src/LeaveFlow.Api/Controllers/EmployeesController.cs`
+- [x] T039 [US3] Implement EmployeeService.UpdateEmploymentDetails with automatic EmploymentHistory creation in `backend/src/SaasFlow.Infrastructure/Services/EmployeeService.cs`
+- [x] T040 [US3] Implement EmployeesController GET /employees/{id}/history endpoint in `backend/src/SaasFlow.Api/Controllers/EmployeesController.cs`
 - [x] T041 [P] [US3] Add employment details edit form in employee-profile with effective date picker
 - [x] T042 [P] [US3] Add employment history timeline view in employee-profile component
 - [x] T043 [US3] Implement department filter in employee-list to show employees by department
@@ -128,11 +128,11 @@
 
 ### Implementation for User Story 6
 
-- [x] T044 [US6] Implement AttendanceService.CheckIn in `backend/src/LeaveFlow.Infrastructure/Services/AttendanceService.cs` with duplicate prevention
-- [x] T045 [US6] Implement AttendanceService.CheckOut with hours calculation in `backend/src/LeaveFlow.Infrastructure/Services/AttendanceService.cs`
+- [x] T044 [US6] Implement AttendanceService.CheckIn in `backend/src/SaasFlow.Infrastructure/Services/AttendanceService.cs` with duplicate prevention
+- [x] T045 [US6] Implement AttendanceService.CheckOut with hours calculation in `backend/src/SaasFlow.Infrastructure/Services/AttendanceService.cs`
 - [x] T046 [US6] Implement AttendanceService.GetTodayAttendance for current user
 - [x] T047 [US6] Implement AttendanceService.GetMyHistory with date range filter
-- [x] T048 [US6] Implement AttendanceController POST /attendance/check-in in `backend/src/LeaveFlow.Api/Controllers/AttendanceController.cs`
+- [x] T048 [US6] Implement AttendanceController POST /attendance/check-in in `backend/src/SaasFlow.Api/Controllers/AttendanceController.cs`
 - [x] T049 [US6] Implement AttendanceController POST /attendance/check-out endpoint
 - [x] T050 [US6] Implement AttendanceController GET /attendance/today and GET /attendance/my-history endpoints
 - [x] T051 [P] [US6] Create check-in component in `frontend/src/app/features/hr/attendance/check-in/` with large check-in/out buttons and current status display
@@ -151,12 +151,12 @@
 
 ### Implementation for User Story 7
 
-- [x] T054 [US7] Implement AttendanceService.GetAllAsync with filters (date range, department, employee, status) in `backend/src/LeaveFlow.Infrastructure/Services/AttendanceService.cs`
+- [x] T054 [US7] Implement AttendanceService.GetAllAsync with filters (date range, department, employee, status) in `backend/src/SaasFlow.Infrastructure/Services/AttendanceService.cs`
 - [x] T055 [US7] Implement AttendanceService.UpdateAsync for HR corrections with audit trail
 - [x] T056 [US7] Implement AttendanceService.CreateManualEntry for HR to add attendance records
 - [x] T057 [US7] Implement AttendanceService.GetSummary for attendance statistics
 - [x] T058 [US7] Implement AttendanceService.ExportToExcel using ClosedXML
-- [x] T059 [US7] Implement AttendanceController GET /attendance with pagination and filters in `backend/src/LeaveFlow.Api/Controllers/AttendanceController.cs`
+- [x] T059 [US7] Implement AttendanceController GET /attendance with pagination and filters in `backend/src/SaasFlow.Api/Controllers/AttendanceController.cs`
 - [x] T060 [US7] Implement AttendanceController PUT /attendance/{id} for HR corrections
 - [x] T061 [US7] Implement AttendanceController POST /attendance/employee/{employeeId} for manual entries
 - [x] T062 [US7] Implement AttendanceController GET /attendance/summary and GET /attendance/export endpoints
@@ -176,8 +176,8 @@
 
 ### Implementation for User Story 4
 
-- [x] T066 [US4] Implement DepartmentService.GetOrgTree returning hierarchical structure in `backend/src/LeaveFlow.Infrastructure/Services/DepartmentService.cs`
-- [x] T067 [US4] Implement DepartmentsController GET /departments/tree endpoint in `backend/src/LeaveFlow.Api/Controllers/DepartmentsController.cs`
+- [x] T066 [US4] Implement DepartmentService.GetOrgTree returning hierarchical structure in `backend/src/SaasFlow.Infrastructure/Services/DepartmentService.cs`
+- [x] T067 [US4] Implement DepartmentsController GET /departments/tree endpoint in `backend/src/SaasFlow.Api/Controllers/DepartmentsController.cs`
 - [x] T068 [P] [US4] Create org-chart component in `frontend/src/app/features/hr/employees/org-chart/` using Angular CDK Tree or D3.js
 - [x] T069 [P] [US4] Implement org chart node expansion/collapse and zoom/pan functionality
 - [x] T070 [US4] Add employee quick-view popup on org chart node click with link to full profile
@@ -194,8 +194,8 @@
 
 ### Implementation for User Story 5
 
-- [x] T071 [US5] Implement EmployeeService.Offboard in `backend/src/LeaveFlow.Infrastructure/Services/EmployeeService.cs` with status change and EmploymentHistory (Terminated)
-- [x] T072 [US5] Implement EmployeesController POST /employees/{id}/offboard in `backend/src/LeaveFlow.Api/Controllers/EmployeesController.cs`
+- [x] T071 [US5] Implement EmployeeService.Offboard in `backend/src/SaasFlow.Infrastructure/Services/EmployeeService.cs` with status change and EmploymentHistory (Terminated)
+- [x] T072 [US5] Implement EmployeesController POST /employees/{id}/offboard in `backend/src/SaasFlow.Api/Controllers/EmployeesController.cs`
 - [x] T073 [P] [US5] Create offboarding dialog/form in `frontend/src/app/features/hr/employees/` with separation type, last day, and notes
 - [x] T074 [US5] Add "Include Inactive" toggle to employee-list filter and show inactive with visual distinction
 - [x] T075 [US5] Disable edit actions for inactive employees, show read-only profile
@@ -212,10 +212,10 @@
 
 ### Implementation for User Story 8
 
-- [x] T076 [US8] Implement HRRequestService.SubmitOvertimeRequest in `backend/src/LeaveFlow.Infrastructure/Services/HRRequestService.cs`
+- [x] T076 [US8] Implement HRRequestService.SubmitOvertimeRequest in `backend/src/SaasFlow.Infrastructure/Services/HRRequestService.cs`
 - [x] T077 [US8] Implement HRRequestService.GetPendingOTRequests for managers (filter by direct reports)
 - [x] T078 [US8] Implement HRRequestService.ApproveOTRequest and RejectOTRequest with notification
-- [x] T079 [US8] Implement HRRequestsController overtime endpoints in `backend/src/LeaveFlow.Api/Controllers/HRRequestsController.cs` (GET, POST, POST approve/reject)
+- [x] T079 [US8] Implement HRRequestsController overtime endpoints in `backend/src/SaasFlow.Api/Controllers/HRRequestsController.cs` (GET, POST, POST approve/reject)
 - [x] T080 [P] [US8] Create ot-request component in `frontend/src/app/features/hr/requests/ot-request/` with form for date, hours, reason
 - [x] T081 [P] [US8] Create request-approval component in `frontend/src/app/features/hr/requests/request-approval/` with pending requests list
 - [x] T082 [US8] Add approval/reject actions to request-approval with comments dialog
@@ -232,10 +232,10 @@
 
 ### Implementation for User Story 9
 
-- [x] T083 [US9] Implement WorkScheduleService.AssignEmployees in `backend/src/LeaveFlow.Infrastructure/Services/WorkScheduleService.cs`
+- [x] T083 [US9] Implement WorkScheduleService.AssignEmployees in `backend/src/SaasFlow.Infrastructure/Services/WorkScheduleService.cs`
 - [x] T084 [US9] Implement WorkScheduleService.SetDefault for company default schedule
 - [x] T085 [US9] Update AttendanceService to use employee's assigned WorkSchedule for anomaly detection (late, early departure flags)
-- [x] T086 [US9] Implement WorkSchedulesController POST /schedules/{id}/assign and POST /schedules/{id}/set-default in `backend/src/LeaveFlow.Api/Controllers/WorkSchedulesController.cs`
+- [x] T086 [US9] Implement WorkSchedulesController POST /schedules/{id}/assign and POST /schedules/{id}/set-default in `backend/src/SaasFlow.Api/Controllers/WorkSchedulesController.cs`
 - [x] T087 [P] [US9] Add employee assignment dialog to schedule-form component
 - [x] T088 [US9] Show assigned schedule in employee-profile and highlight attendance anomalies based on schedule
 
@@ -251,10 +251,10 @@
 
 ### Implementation for User Story 10
 
-- [x] T089 [US10] Implement HRRequestService.SubmitWFHRequest in `backend/src/LeaveFlow.Infrastructure/Services/HRRequestService.cs`
+- [x] T089 [US10] Implement HRRequestService.SubmitWFHRequest in `backend/src/SaasFlow.Infrastructure/Services/HRRequestService.cs`
 - [x] T090 [US10] Implement HRRequestService.GetPendingWFHRequests and approval methods
 - [x] T091 [US10] Update AttendanceService to set status="WFH" when approved WFH exists for date
-- [x] T092 [US10] Implement HRRequestsController WFH endpoints in `backend/src/LeaveFlow.Api/Controllers/HRRequestsController.cs`
+- [x] T092 [US10] Implement HRRequestsController WFH endpoints in `backend/src/SaasFlow.Api/Controllers/HRRequestsController.cs`
 - [x] T093 [P] [US10] Create wfh-request component in `frontend/src/app/features/hr/requests/wfh-request/` with date picker and reason
 - [x] T094 [US10] Add WFH requests to request-approval component alongside OT requests
 - [x] T095 [US10] Style WFH days distinctly in attendance-list and my-attendance components

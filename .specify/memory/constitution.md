@@ -20,8 +20,8 @@ Templates Checked:
 Follow-up Items:
 - None.
 -->
-# LeaveFlow Constitution
-<!-- LeaveFlow Application Governance and Engineering Standards -->
+# SaasFlow Constitution
+<!-- SaasFlow Application Governance and Engineering Standards -->
 
 ## Core Principles
 
@@ -76,7 +76,7 @@ As a leave management system, data privacy is paramount.
 ## Governance
 <!-- Constitution Management -->
 
-This Constitution serves as the primary source of engineering truth for LeaveFlow.
+This Constitution serves as the primary source of engineering truth for SaasFlow.
 - **Amendments**: Changes to this document require a Pull Request with a clear rationale and must be ratified by the project owner.
 - **Compliance**: All architecture designs and implementation plans must explicitly state their adherence to these principles ("Constitution Check").
 - **Versioning**: Semantic Versioning (MAJOR.MINOR.PATCH) applies to this document.

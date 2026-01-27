@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: LeaveFlow HR - Departments API
+  title: SaasFlow HR - Departments API
   description: API for managing departments and organization structure
   version: 1.0.0
   

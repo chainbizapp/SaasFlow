@@ -9,7 +9,7 @@
 - .NET 10 SDK installed
 - Angular CLI installed
 - Backend and frontend running:
-  - Backend: `dotnet run --project backend/src/LeaveFlow.Api/LeaveFlow.Api.csproj`
+  - Backend: `dotnet run --project backend/src/SaasFlow.Api/SaasFlow.Api.csproj`
   - Frontend: `cd frontend && ng serve`
 
 ## Quick Test Flows

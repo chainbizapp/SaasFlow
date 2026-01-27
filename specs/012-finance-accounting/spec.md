@@ -9,7 +9,7 @@
 
 ## Overview
 
-This specification defines an MVP Finance & Accounting module for the LeaveFlow SaaS platform. The module provides essential financial management capabilities including invoicing (Quotation → Invoice → Receipt), Accounts Receivable (AR), Accounts Payable (AP), basic General Ledger (GL), financial reports, and approval workflows. The system supports multi-company operations within a single tenant and complies with Thai tax regulations (VAT 7%, WHT 3%/5%).
+This specification defines an MVP Finance & Accounting module for the SaasFlow SaaS platform. The module provides essential financial management capabilities including invoicing (Quotation → Invoice → Receipt), Accounts Receivable (AR), Accounts Payable (AP), basic General Ledger (GL), financial reports, and approval workflows. The system supports multi-company operations within a single tenant and complies with Thai tax regulations (VAT 7%, WHT 3%/5%).
 
 ---
 
@@ -325,7 +325,7 @@ An Owner needs to manage multiple companies within their tenant, switching betwe
 5. **Fiscal Year**: Supports standard calendar year (Jan-Dec) and Thai fiscal year (Oct-Sep) configurations.
 6. **Document Storage**: Documents (PDF) stored within platform. External document management integration is out of scope.
 7. **Notifications**: Email notifications for approvals. SMS/Push notifications out of scope.
-8. **Authentication**: Uses existing LeaveFlow authentication system and tenant structure.
+8. **Authentication**: Uses existing SaasFlow authentication system and tenant structure.
 
 ---
 

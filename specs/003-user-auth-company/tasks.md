@@ -11,8 +11,8 @@ Implementation tasks for multi-tenant authentication system with company registr
 
 > **Goal**: Initialize project dependencies and configuration for authentication
 
-- [X] T001 Install BCrypt.Net-Next NuGet package to `LeaveFlow.Infrastructure`
-- [X] T002 Add Microsoft.IdentityModel.Tokens NuGet package to `LeaveFlow.Infrastructure` (if not already present)
+- [X] T001 Install BCrypt.Net-Next NuGet package to `SaasFlow.Infrastructure`
+- [X] T002 Add Microsoft.IdentityModel.Tokens NuGet package to `SaasFlow.Infrastructure` (if not already present)
 - [X] T003 Update `appsettings.Development.json` to include BCrypt work factor configuration (WorkFactor: 12)
 - [X] T004 Create `frontend/src/environments/environment.ts` file with JWT configuration if not exists
 - [X] T005 Install Angular router dependencies (verify `@angular/router` is in package.json)
@@ -21,17 +21,17 @@ Implementation tasks for multi-tenant authentication system with company registr
 
 > **Goal**: Create core entities and migrations that all user stories depend on
 
-- [X] T006 [P] Create `Company` entity in `backend/src/LeaveFlow.Core/Entities/DomainEntities.cs` (Id, Name, CreatedAt, IsActive)
-- [X] T007 [P] Create `Invitation` entity in `backend/src/LeaveFlow.Core/Entities/Invitation.cs` (Id, Token, CompanyId, CreatedByUserId, CreatedAt, ExpiresAt, IsUsed, UsedByUserId, UsedAt)
-- [X] T008 Extend `User` entity in `backend/src/LeaveFlow.Core/Entities/DomainEntities.cs` to add Email, PasswordHash, CompanyId, Role fields
-- [X] T009 Update `AppDbContext.cs` in `backend/src/LeaveFlow.Infrastructure/Data/AppDbContext.cs` to add Company and Invitation DbSets
+- [X] T006 [P] Create `Company` entity in `backend/src/SaasFlow.Core/Entities/DomainEntities.cs` (Id, Name, CreatedAt, IsActive)
+- [X] T007 [P] Create `Invitation` entity in `backend/src/SaasFlow.Core/Entities/Invitation.cs` (Id, Token, CompanyId, CreatedByUserId, CreatedAt, ExpiresAt, IsUsed, UsedByUserId, UsedAt)
+- [X] T008 Extend `User` entity in `backend/src/SaasFlow.Core/Entities/DomainEntities.cs` to add Email, PasswordHash, CompanyId, Role fields
+- [X] T009 Update `AppDbContext.cs` in `backend/src/SaasFlow.Infrastructure/Data/AppDbContext.cs` to add Company and Invitation DbSets
 - [X] T010 Configure entity relationships in `AppDbContext.cs` OnModelCreating method (Company 1:N User, Company 1:N Invitation, User FK for Invitation)
 - [X] T011 Add unique index on User.Email and indexes on User.CompanyId, Invitation.Token, Invitation.CompanyId in `AppDbContext.cs`
-- [X] T012 Create EF Core migration for authentication schema: `dotnet ef migrations add AddAuthenticationSchema --project backend/src/LeaveFlow.Infrastructure --startup-project backend/src/LeaveFlow.Api`
-- [X] T013 Review generated migration in `backend/src/LeaveFlow.Infrastructure/Migrations/` and apply with `dotnet ef database update`
-- [X] T014 [P] Create `PasswordHasher.cs` service in `backend/src/LeaveFlow.Infrastructure/Auth/PasswordHasher.cs` with HashPassword and VerifyPassword methods using BCrypt
-- [X] T015 [P] Create `JwtService.cs` in `backend/src/LeaveFlow.Infrastructure/Auth/JwtService.cs` with GenerateToken method (include userId, email, companyId, role claims)
-- [X] T016 Update `DbSeeder.cs` in `backend/src/LeaveFlow.Infrastructure/Data/DbSeeder.cs` to create default company and migrate existing users
+- [X] T012 Create EF Core migration for authentication schema: `dotnet ef migrations add AddAuthenticationSchema --project backend/src/SaasFlow.Infrastructure --startup-project backend/src/SaasFlow.Api`
+- [X] T013 Review generated migration in `backend/src/SaasFlow.Infrastructure/Migrations/` and apply with `dotnet ef database update`
+- [X] T014 [P] Create `PasswordHasher.cs` service in `backend/src/SaasFlow.Infrastructure/Auth/PasswordHasher.cs` with HashPassword and VerifyPassword methods using BCrypt
+- [X] T015 [P] Create `JwtService.cs` in `backend/src/SaasFlow.Infrastructure/Auth/JwtService.cs` with GenerateToken method (include userId, email, companyId, role claims)
+- [X] T016 Update `DbSeeder.cs` in `backend/src/SaasFlow.Infrastructure/Data/DbSeeder.cs` to create default company and migrate existing users
 
 ## Phase 3: User Story 1 - Company Admin Registration (P1)
 
@@ -39,12 +39,12 @@ Implementation tasks for multi-tenant authentication system with company registr
 > **Why P1**: Entry point for all companies - absolute MVP requirement  
 > **Independent Test**: Visit registration page, fill out company name and admin email, verify new company and admin user created in database
 
-- [X] T017 [P] [US1] Create `CompanyDto` in `backend/src/LeaveFlow.Core/DTOs/AuthDtos.cs`
-- [X] T018 [P] [US1] Create `RegisterRequest` DTO in `backend/src/LeaveFlow.Core/DTOs/AuthDtos.cs` (CompanyName, Email, Password, FullName, JobTitle)
-- [X] T019 [P] [US1] Update `LoginResponse` DTO in `backend/src/LeaveFlow.Core/DTOs/AuthDtos.cs` to include CompanyDto
-- [X] T020 [US1] Extend `AuthService.cs` in `backend/src/LeaveFlow.Infrastructure/Auth/AuthService.cs` to add RegisterCompanyAsync method
+- [X] T017 [P] [US1] Create `CompanyDto` in `backend/src/SaasFlow.Core/DTOs/AuthDtos.cs`
+- [X] T018 [P] [US1] Create `RegisterRequest` DTO in `backend/src/SaasFlow.Core/DTOs/AuthDtos.cs` (CompanyName, Email, Password, FullName, JobTitle)
+- [X] T019 [P] [US1] Update `LoginResponse` DTO in `backend/src/SaasFlow.Core/DTOs/AuthDtos.cs` to include CompanyDto
+- [X] T020 [US1] Extend `AuthService.cs` in `backend/src/SaasFlow.Infrastructure/Auth/AuthService.cs` to add RegisterCompanyAsync method
 - [X] T021 [US1] Implement company uniqueness check, password hashing, and user creation in RegisterCompanyAsync
-- [X] T022 [US1] Extend `AuthController.cs` in `backend/src/LeaveFlow.Api/Controllers/AuthController.cs` to add POST /register endpoint
+- [X] T022 [US1] Extend `AuthController.cs` in `backend/src/SaasFlow.Api/Controllers/AuthController.cs` to add POST /register endpoint
 - [X] T023 [US1] Add input validation to /register endpoint (email format, password complexity, company name length)
 - [X] T024 [P] [US1] Create `register.component.ts` in `frontend/src/app/features/auth/register/register.component.ts`
 - [X] T025 [P] [US1] Create `register.component.html` template with reactive form (companyName, email, password, fullName, jobTitle fields)
@@ -61,7 +61,7 @@ Implementation tasks for multi-tenant authentication system with company registr
 > **Why P1**: Core auth - returning users must access their account  
 > **Independent Test**: Create user, logout, login with credentials, verify access to dashboard
 
-- [X] T032 [US2] Update `AuthService.LoginAsync` in `backend/src/LeaveFlow.Infrastructure/Auth/AuthService.cs` to use email instead of username
+- [X] T032 [US2] Update `AuthService.LoginAsync` in `backend/src/SaasFlow.Infrastructure/Auth/AuthService.cs` to use email instead of username
 - [X] T033 [US2] Implement password verification using PasswordHasher.VerifyPassword in LoginAsync
 - [X] T034 [US2] Update JWT token generation to include companyId and role claims
 - [X] T035 [US2] Update `AuthController.cs` POST /login endpoint to use email-based authentication
@@ -85,12 +85,12 @@ Implementation tasks for multi-tenant authentication system with company registr
 > **Why P2**: Enables multi-user collaboration - secondary to basic auth  
 > **Independent Test**: Admin creates invitation link, shares with new user, verify user joins correct company
 
-- [X] T049 [P] [US3] Create `InvitationDto` and `CreateInvitationResponse` DTOs in `backend/src/LeaveFlow.Core/DTOs/InvitationDtos.cs`
-- [X] T050 [P] [US3] Create `InvitationService.cs` in `backend/src/LeaveFlow.Infrastructure/Services/InvitationService.cs`
+- [X] T049 [P] [US3] Create `InvitationDto` and `CreateInvitationResponse` DTOs in `backend/src/SaasFlow.Core/DTOs/InvitationDtos.cs`
+- [X] T050 [P] [US3] Create `InvitationService.cs` in `backend/src/SaasFlow.Infrastructure/Services/InvitationService.cs`
 - [X] T051 [US3] Implement CreateInvitation method in InvitationService (generate GUID token, set expiration to +7 days)
 - [X] T052 [US3] Implement GetCompanyInvitations method in InvitationService (filter by companyId from JWT)
 - [X] T053 [US3] Implement ValidateInvitation method in InvitationService (check token exists, not expired, not used)
-- [X] T054 [US3] Create `InvitationsController.cs` in `backend/src/LeaveFlow.Api/Controllers/InvitationsController.cs`
+- [X] T054 [US3] Create `InvitationsController.cs` in `backend/src/SaasFlow.Api/Controllers/InvitationsController.cs`
 - [X] T055 [US3] Implement POST /api/invitations endpoint (admin only, creates invitation)
 - [X] T056 [US3] Implement GET /api/invitations endpoint (admin only, lists company invitations)
 - [X] T057 [US3] Implement GET /api/invitations/{token}/validate endpoint (public, validates token)
@@ -111,7 +111,7 @@ Implementation tasks for multi-tenant authentication system with company registr
 > **Why P2**: Completes the team invitation flow  
 > **Independent Test**: Click invitation link, register, verify user added to correct company
 
-- [X] T068 [P] [US3] Create `InviteRegisterRequest` DTO in `backend/src/LeaveFlow.Core/DTOs/AuthDtos.cs` (Token, Email, Password, FullName, JobTitle)
+- [X] T068 [P] [US3] Create `InviteRegisterRequest` DTO in `backend/src/SaasFlow.Core/DTOs/AuthDtos.cs` (Token, Email, Password, FullName, JobTitle)
 - [X] T069 [US3] Extend `AuthService.cs` to add RegisterViaInvitationAsync method
 - [X] T070 [US3] Implement invitation validation, user creation with Employee role, mark invitation as used in RegisterViaInvitationAsync
 - [X] T071 [US3] Extend `AuthController.cs` to add POST /api/auth/register-invite endpoint
@@ -133,7 +133,7 @@ Implementation tasks for multi-tenant authentication system with company registr
 > **Why P2**: Essential for multi-tenancy security - can defer after basic auth works  
 > **Independent Test**: Create two companies, verify Company A users cannot see Company B data
 
-- [X] T083 [US4] Create `CompanyScopedController` base class in `backend/src/LeaveFlow.Api/Controllers/CompanyScopedController.cs`
+- [X] T083 [US4] Create `CompanyScopedController` base class in `backend/src/SaasFlow.Api/Controllers/CompanyScopedController.cs`
 - [X] T084 [US4] Implement CurrentCompanyId property extracting companyId claim from JWT in base controller
 - [X] T085 [US4] Update `LeaveBalancesController.cs` to inherit from CompanyScopedController
 - [X] T086 [US4] Update `LeaveRequestsController.cs` to inherit from CompanyScopedController

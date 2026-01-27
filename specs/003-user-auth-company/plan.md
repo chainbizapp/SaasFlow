@@ -7,7 +7,7 @@
 
 ## Summary
 
-This feature implements a complete multi-tenant authentication system for LeaveFlow, enabling companies to self-register, invite team members, and maintain complete data isolation. The system uses email-based authentication with JWT tokens, company-scoped invitation links that expire after 7 days, and automatic user-to-company association. The implementation extends the existing .NET 10 backend with new entities (Company, Invitation) and creates corresponding Angular pages for registration and login.
+This feature implements a complete multi-tenant authentication system for SaasFlow, enabling companies to self-register, invite team members, and maintain complete data isolation. The system uses email-based authentication with JWT tokens, company-scoped invitation links that expire after 7 days, and automatic user-to-company association. The implementation extends the existing .NET 10 backend with new entities (Company, Invitation) and creates corresponding Angular pages for registration and login.
 
 ## Technical Context
 
@@ -50,9 +50,9 @@ This feature implements a complete multi-tenant authentication system for LeaveF
 
 ### ✅ Principle III: Clean Architecture
 - **Compliance**: 
-  - New entities in `LeaveFlow.Core/Entities`
-  - Authentication logic in `LeaveFlow.Infrastructure/Auth`
-  - API controllers in `LeaveFlow.Api/Controllers`
+  - New entities in `SaasFlow.Core/Entities`
+  - Authentication logic in `SaasFlow.Infrastructure/Auth`
+  - API controllers in `SaasFlow.Api/Controllers`
   - Frontend services in `frontend/src/app/core/services`
 - **Dependency Rule**: Maintained (Core ← Infrastructure ← API)
 
@@ -93,14 +93,14 @@ specs/003-user-auth-company/
 ```text
 backend/
 ├── src/
-│   ├── LeaveFlow.Core/
+│   ├── SaasFlow.Core/
 │   │   ├── Entities/
 │   │   │   ├── DomainEntities.cs      # [EXTEND] Add Company, update User
 │   │   │   └── Invitation.cs          # [NEW] Invitation entity
 │   │   └── DTOs/
 │   │       ├── AuthDtos.cs             # [EXTEND] Add RegisterDto, CompanyDto
 │   │       └── InvitationDtos.cs       # [NEW] Invitation DTOs
-│   ├── LeaveFlow.Infrastructure/
+│   ├── SaasFlow.Infrastructure/
 │   │   ├── Auth/
 │   │   │   ├── AuthService.cs          # [EXTEND] Add registration, real authentication
 │   │   │   ├── PasswordHasher.cs       # [NEW] BCrypt password hashing
@@ -110,7 +110,7 @@ backend/
 │   │   └── Data/
 │   │       ├── AppDbContext.cs         # [EXTEND] Add Company, Invitation DbSets
 │   │       └── Migrations/             # [NEW] Migration for auth schema
-│   └── LeaveFlow.Api/
+│   └── SaasFlow.Api/
 │       ├── Controllers/
 │       │   ├── AuthController.cs       # [EXTEND] Add register, real login
 │       │   └── InvitationsController.cs # [NEW] Invitation management

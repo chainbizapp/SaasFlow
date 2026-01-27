@@ -13,11 +13,11 @@
 ## Key Files to Create/Modify
 
 ### Backend
-- `src/LeaveFlow.Core/Entities/DocumentRequirement.cs` (New)
-- `src/LeaveFlow.Core/Entities/EmployeeDocument.cs` (Modify)
-- `src/LeaveFlow.Infrastructure/Data/AppDbContext.cs` (Modify)
-- `src/LeaveFlow.Infrastructure/Services/DocumentRequirementService.cs` (New)
-- `src/LeaveFlow.Api/Controllers/DocumentRequirementsController.cs` (New)
+- `src/SaasFlow.Core/Entities/DocumentRequirement.cs` (New)
+- `src/SaasFlow.Core/Entities/EmployeeDocument.cs` (Modify)
+- `src/SaasFlow.Infrastructure/Data/AppDbContext.cs` (Modify)
+- `src/SaasFlow.Infrastructure/Services/DocumentRequirementService.cs` (New)
+- `src/SaasFlow.Api/Controllers/DocumentRequirementsController.cs` (New)
 
 ### Frontend
 - `src/app/core/services/document-requirement.service.ts` (New)
@@ -26,4 +26,4 @@
 - `src/app/features/hr/employees/employee-profile/employee-profile.component.ts` (Modify - for Offboarding)
 
 ## Database Migration
-Run: `dotnet ef migrations add AddDocumentRequirements -s src/LeaveFlow.Api -p src/LeaveFlow.Infrastructure`
+Run: `dotnet ef migrations add AddDocumentRequirements -s src/SaasFlow.Api -p src/SaasFlow.Infrastructure`

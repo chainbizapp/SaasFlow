@@ -1,0 +1,124 @@
+openapi: 3.0.0
+info:
+  title: Task Tracking API
+  version: 1.0.0
+paths:
+  /api/boards:
+    get:
+      summary: Get all boards for current company
+      responses:
+        '200':
+          description: List of boards
+  
+  /api/boards/{id}:
+    get:
+      summary: Get board details with columns and tasks
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Board details
+  
+  /api/tasks:
+    post:
+      summary: Create a new task
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [boardId, columnId, objective, definitionOfDone, evidenceType, size]
+              properties:
+                boardId:
+                  type: integer
+                columnId:
+                  type: integer
+                objective:
+                  type: string
+                definitionOfDone:
+                  type: string
+                evidenceType:
+                  type: string
+                  enum: [Link, File, Screenshot]
+                size:
+                  type: string
+                  enum: [S, M]
+                ownerId:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Task created
+
+  /api/tasks/{id}/move:
+    put:
+      summary: Move task to another column
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetColumnId]
+              properties:
+                targetColumnId:
+                  type: integer
+                blockerReason:
+                  type: string
+      responses:
+        '200':
+          description: Task moved
+        '400':
+          description: WIP limit reached or Evidence missing
+
+  /api/tasks/{id}/evidence:
+    post:
+      summary: Upload/Attach evidence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                url:
+                  type: string
+      responses:
+        '200':
+          description: Evidence attached
+
+  /api/daily-updates:
+    get:
+      summary: Get daily updates (filtered by date/team)
+    post:
+      summary: Submit daily async update
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [doneContent, doingContent]
+              properties:
+                doneContent:
+                  type: string
+                doingContent:
+                  type: string
+                blockedContent:
+                  type: string

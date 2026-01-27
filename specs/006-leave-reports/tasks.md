@@ -11,17 +11,17 @@
 
 *Goal: Initialize project for Excel generation.*
 
-- [x] T001 Install ClosedXML package in `backend/src/LeaveFlow.Api/LeaveFlow.Api.csproj`
-- [x] T002 Create directory `backend/src/LeaveFlow.Infrastructure/Reporting`
+- [x] T001 Install ClosedXML package in `backend/src/SaasFlow.Api/SaasFlow.Api.csproj`
+- [x] T002 Create directory `backend/src/SaasFlow.Infrastructure/Reporting`
 - [x] T003 Create directory `frontend/src/app/features/dashboard/components/reports-widget`
 
 ## Phase 2: Foundational
 
 *Goal: Core service definitions.*
 
-- [x] T004 [P] Define `IReportService` interface in `backend/src/LeaveFlow.Infrastructure/Reporting/IReportService.cs`
-- [x] T005 [P] Implement `ExcelReportService` in `backend/src/LeaveFlow.Infrastructure/Reporting/ExcelReportService.cs`
-- [x] T006 Register Report Service in `backend/src/LeaveFlow.Api/Program.cs`
+- [x] T004 [P] Define `IReportService` interface in `backend/src/SaasFlow.Infrastructure/Reporting/IReportService.cs`
+- [x] T005 [P] Implement `ExcelReportService` in `backend/src/SaasFlow.Infrastructure/Reporting/ExcelReportService.cs`
+- [x] T006 Register Report Service in `backend/src/SaasFlow.Api/Program.cs`
 
 ## Phase 3: User Story 1 - Admin Generates Monthly Leave Report
 
@@ -29,7 +29,7 @@
 *Independent Test: Login as Admin -> Dashboard -> Select Date -> Download file -> Open Excel.*
 
 ### Backend
-- [x] T007 [P] [US1] Create `ReportsController` in `backend/src/LeaveFlow.Api/Controllers/ReportsController.cs`
+- [x] T007 [P] [US1] Create `ReportsController` in `backend/src/SaasFlow.Api/Controllers/ReportsController.cs`
 
 ### Frontend
 - [x] T008 [P] [US1] Create `ReportsService` in `frontend/src/app/core/services/reports.service.ts`

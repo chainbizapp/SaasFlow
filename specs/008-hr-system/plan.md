@@ -5,7 +5,7 @@
 
 ## Summary
 
-Implement a comprehensive HR System module for LeaveFlow that enables HR administrators to manage the complete employee lifecycle (onboarding, profile management, employment details, org chart, offboarding) and time & attendance (check-in/out, attendance management, overtime, work schedules, WFH requests). The system extends the existing User entity with Employee-specific data, adds new HR-focused entities, and provides a dedicated HR Admin role with appropriate permissions.
+Implement a comprehensive HR System module for SaasFlow that enables HR administrators to manage the complete employee lifecycle (onboarding, profile management, employment details, org chart, offboarding) and time & attendance (check-in/out, attendance management, overtime, work schedules, WFH requests). The system extends the existing User entity with Employee-specific data, adds new HR-focused entities, and provides a dedicated HR Admin role with appropriate permissions.
 
 ## Technical Context
 
@@ -79,20 +79,20 @@ specs/008-hr-system/
 ```text
 backend/
 ├── src/
-│   ├── LeaveFlow.Api/
+│   ├── SaasFlow.Api/
 │   │   └── Controllers/
 │   │       ├── EmployeesController.cs      # NEW
 │   │       ├── DepartmentsController.cs    # NEW
 │   │       ├── AttendanceController.cs     # NEW
 │   │       ├── WorkSchedulesController.cs  # NEW
 │   │       └── HRRequestsController.cs     # NEW (OT/WFH)
-│   ├── LeaveFlow.Core/
+│   ├── SaasFlow.Core/
 │   │   ├── Entities/
 │   │   │   ├── DomainEntities.cs           # EXTEND User
 │   │   │   └── HREntities.cs               # NEW
 │   │   └── Interfaces/
 │   │       └── IHRServices.cs              # NEW
-│   └── LeaveFlow.Infrastructure/
+│   └── SaasFlow.Infrastructure/
 │       ├── Services/
 │       │   ├── EmployeeService.cs          # NEW
 │       │   ├── DepartmentService.cs        # NEW
@@ -102,7 +102,7 @@ backend/
 │       └── Data/
 │           └── Migrations/                 # NEW migrations
 └── tests/
-    └── LeaveFlow.Tests/
+    └── SaasFlow.Tests/
         ├── EmployeeServiceTests.cs         # NEW
         └── AttendanceServiceTests.cs       # NEW
 

@@ -36,7 +36,7 @@ interface NavSection {
           </div>
           <div class="overflow-hidden flex-1">
             <h1 class="text-base font-bold text-gray-900 dark:text-white truncate">{{ companyName() }}</h1>
-            <p class="text-xs text-gray-500 dark:text-gray-400" *ngIf="companyName() !== 'LeaveFlow'">LeaveFlow</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400" *ngIf="companyName() !== 'SaasFlow'">SaasFlow</p>
           </div>
         </div>
       </div>
@@ -133,7 +133,7 @@ export class SidebarComponent implements OnInit {
   showProfileMenu = signal(false);
   showChangePasswordModal = signal(false);
   user = signal<any>(null);
-  companyName = signal('LeaveFlow');
+  companyName = signal('SaasFlow');
   companyLogoUrl = signal<string | null>(null);
   navSections = signal<NavSection[]>([]);
 
@@ -181,7 +181,8 @@ export class SidebarComponent implements OnInit {
       title: 'Main',
       items: [
         { label: 'Leave Requests', route: '/app/dashboard', icon: '📝', exact: true },
-        { label: 'Calendar', route: '/app/calendar', icon: '📅' }
+        { label: 'Calendar', route: '/app/calendar', icon: '📅' },
+        { label: 'Tasks', route: '/app/tasks', icon: '✅' }
       ]
     });
 

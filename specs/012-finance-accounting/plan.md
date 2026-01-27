@@ -7,7 +7,7 @@
 
 ## Summary
 
-This implementation plan covers the MVP Finance & Accounting module for LeaveFlow SaaS, providing:
+This implementation plan covers the MVP Finance & Accounting module for SaasFlow SaaS, providing:
 - **Invoicing**: Quotation → Invoice → Receipt workflow with Thai tax compliance (VAT 7%, WHT 3%/5%)
 - **AR**: Extends existing Sales Customer with finance fields, payment tracking, aging reports
 - **AP**: Vendor master, bill entry, payment vouchers with WHT tracking
@@ -16,7 +16,7 @@ This implementation plan covers the MVP Finance & Accounting module for LeaveFlo
 - **Approval**: 1-level approval for invoices and payment vouchers with audit trail
 - **Multi-Company**: Company switcher, isolated financial data per company
 
-The module integrates with the existing Sales module (shared Customer entity) and uses the existing LeaveFlow authentication and tenant infrastructure.
+The module integrates with the existing Sales module (shared Customer entity) and uses the existing SaasFlow authentication and tenant infrastructure.
 
 ---
 
@@ -69,7 +69,7 @@ specs/012-finance-accounting/
 ```text
 backend/
 ├── src/
-│   ├── LeaveFlow.Api/
+│   ├── SaasFlow.Api/
 │   │   └── Controllers/
 │   │       └── Finance/
 │   │           ├── VendorsController.cs
@@ -81,7 +81,7 @@ backend/
 │   │           ├── FinanceReportsController.cs
 │   │           └── FinanceApprovalsController.cs
 │   │
-│   ├── LeaveFlow.Core/
+│   ├── SaasFlow.Core/
 │   │   ├── Entities/
 │   │   │   └── Finance/
 │   │   │       ├── Vendor.cs
@@ -111,7 +111,7 @@ backend/
 │   │   └── Enums/
 │   │       └── FinanceEnums.cs
 │   │
-│   └── LeaveFlow.Infrastructure/
+│   └── SaasFlow.Infrastructure/
 │       ├── Data/
 │       │   └── Migrations/
 │       │       └── [Finance migrations]
@@ -186,7 +186,7 @@ frontend/
                     └── approval-actions/
 ```
 
-**Structure Decision**: Web application with Angular frontend and .NET 10 backend following existing LeaveFlow architecture. Finance module placed under `features/finance` (frontend) and `Controllers/Finance`, `Entities/Finance`, `Services/Finance` (backend) to maintain separation from existing modules.
+**Structure Decision**: Web application with Angular frontend and .NET 10 backend following existing SaasFlow architecture. Finance module placed under `features/finance` (frontend) and `Controllers/Finance`, `Entities/Finance`, `Services/Finance` (backend) to maintain separation from existing modules.
 
 ---
 
@@ -200,7 +200,7 @@ frontend/
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│                     LeaveFlow Platform                       │
+│                     SaasFlow Platform                       │
 ├─────────────────────────────────────────────────────────────┤
 │  Identity Module          │  Sales Module (011)              │
 │  ├── Authentication       │  ├── Customer (SHARED)           │

@@ -30,6 +30,7 @@ export class TeamComponent implements OnInit {
     expandedMemberId: number | null = null;
     editingBalance: { memberId: number; leaveTypeId: number; value: number } | null = null;
     editingApprover: { memberId: number; approverId: number | null } | null = null;
+    editingTaskNickName: { memberId: number; taskNickName: string | null } | null = null;
 
     // Leave Types state
     leaveTypes: LeaveType[] = [];
@@ -218,6 +219,36 @@ export class TeamComponent implements OnInit {
 
     cancelEditApprover() {
         this.editingApprover = null;
+    }
+
+    startEditTaskNickName(member: TeamMember) {
+        this.editingTaskNickName = { memberId: member.id, taskNickName: member.taskNickName || '' };
+    }
+
+    saveTaskNickName() {
+        if (!this.editingTaskNickName) return;
+
+        this.loading = true;
+        this.teamService.updateUserTaskNickName(
+            this.editingTaskNickName.memberId,
+            this.editingTaskNickName.taskNickName
+        ).subscribe({
+            next: () => {
+                this.loadMembers();
+                this.editingTaskNickName = null;
+                this.loading = false;
+                this.success = 'Task nickname updated successfully!';
+                setTimeout(() => this.success = null, 3000);
+            },
+            error: () => {
+                this.error = 'Failed to update task nickname.';
+                this.loading = false;
+            }
+        });
+    }
+
+    cancelEditTaskNickName() {
+        this.editingTaskNickName = null;
     }
 
     getPotentialApprovers(currentMemberId: number): TeamMember[] {

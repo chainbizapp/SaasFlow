@@ -19,13 +19,13 @@ description: "Task list for Backend Serilog Integration"
 
 ## Path Conventions
 
-- **Backend**: `backend/src/LeaveFlow.Api/`, `backend/src/LeaveFlow.Infrastructure/`
+- **Backend**: `backend/src/SaasFlow.Api/`, `backend/src/SaasFlow.Infrastructure/`
 
 ## Phase 1: Setup (Shared Infrastructure)
 
 **Purpose**: Project initialization and basic structure
 
-- [x] T001 Install Serilog NuGet packages in backend/src/LeaveFlow.Api/LeaveFlow.Api.csproj
+- [x] T001 Install Serilog NuGet packages in backend/src/SaasFlow.Api/SaasFlow.Api.csproj
 
 ---
 
@@ -35,9 +35,9 @@ description: "Task list for Backend Serilog Integration"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [x] T002 Configure Serilog settings in backend/src/LeaveFlow.Api/appsettings.json
-- [x] T003 Configure Serilog settings in backend/src/LeaveFlow.Api/appsettings.Development.json
-- [x] T004 Modify Program.cs to initialize Serilog bootstrap logger and host configuration in backend/src/LeaveFlow.Api/Program.cs
+- [x] T002 Configure Serilog settings in backend/src/SaasFlow.Api/appsettings.json
+- [x] T003 Configure Serilog settings in backend/src/SaasFlow.Api/appsettings.Development.json
+- [x] T004 Modify Program.cs to initialize Serilog bootstrap logger and host configuration in backend/src/SaasFlow.Api/Program.cs
 
 **Checkpoint**: Foundation ready - Logging infrastructure is configured and initialized.
 
@@ -51,8 +51,8 @@ description: "Task list for Backend Serilog Integration"
 
 ### Implementation for User Story 1
 
-- [x] T005 [P] [US1] Ensure Console sink is configured in appsettings (covered by T002/T003 but verify) in backend/src/LeaveFlow.Api/appsettings.json
-- [x] T006 [US1] Add middleware for request logging in backend/src/LeaveFlow.Api/Program.cs (Part of US3 but foundational logic often added here, effectively enables console observability of requests too)
+- [x] T005 [P] [US1] Ensure Console sink is configured in appsettings (covered by T002/T003 but verify) in backend/src/SaasFlow.Api/appsettings.json
+- [x] T006 [US1] Add middleware for request logging in backend/src/SaasFlow.Api/Program.cs (Part of US3 but foundational logic often added here, effectively enables console observability of requests too)
 
 **Checkpoint**: At this point, User Story 1 should be fully functional and testable independently via `dotnet run`.
 
@@ -66,7 +66,7 @@ description: "Task list for Backend Serilog Integration"
 
 ### Implementation for User Story 2
 
-- [x] T007 [P] [US2] Ensure File sink is configured with rolling interval in appsettings in backend/src/LeaveFlow.Api/appsettings.json
+- [x] T007 [P] [US2] Ensure File sink is configured with rolling interval in appsettings in backend/src/SaasFlow.Api/appsettings.json
 - [x] T008 [US2] Verify log directory creation and write permissions (Implicitly handled by library, but verifying config is key)
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently.
@@ -81,8 +81,8 @@ description: "Task list for Backend Serilog Integration"
 
 ### Implementation for User Story 3
 
-- [x] T009 [US3] Configure RequestLogging options (Enrich diagnostic context if needed) in backend/src/LeaveFlow.Api/Program.cs
-- [x] T010 [US3] Remove default Microsoft.AspNetCore.Hosting/Mvc logs from output via config overrides in backend/src/LeaveFlow.Api/appsettings.json
+- [x] T009 [US3] Configure RequestLogging options (Enrich diagnostic context if needed) in backend/src/SaasFlow.Api/Program.cs
+- [x] T010 [US3] Remove default Microsoft.AspNetCore.Hosting/Mvc logs from output via config overrides in backend/src/SaasFlow.Api/appsettings.json
 
 **Checkpoint**: All user stories should now be independently functional.
 

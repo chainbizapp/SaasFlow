@@ -46,8 +46,8 @@ Use **Microsoft.AspNetCore.Authentication.JwtBearer** with custom claims for use
   "role": "admin",                 // User role (admin or employee)
   "iat": 1673892000,               // Issued at
   "exp": 1673920800,               // Expires (8 hours from issue)
-  "iss": "LeaveFlowApi",           // Issuer
-  "aud": "LeaveFlowClient"         // Audience
+  "iss": "SaasFlowApi",           // Issuer
+  "aud": "SaasFlowClient"         // Audience
 }
 ```
 
@@ -78,7 +78,7 @@ Use **GUID-based tokens** with database-backed expiration tracking.
 ### Pattern
 1. Admin creates invitation → Generate cryptographically secure GUID
 2. Store invitation record with: token, companyId, createdAt, expiresAt (7 days)
-3. Share link: `https://app.leaveflow.com/invite/register?token={guid}`
+3. Share link: `https://app.saasflow.com/invite/register?token={guid}`
 4. New user clicks link → Validate token exists and hasn't expired
 5. After successful registration → Mark invitation as used (optional: delete or soft-delete)
 
@@ -209,4 +209,4 @@ intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> 
 | Frontend Auth | Guards + HttpInterceptor | Declarative, DRY, centralized auth logic |
 | Token Storage | LocalStorage | Cross-tab persistence, acceptable XSS risk with CSP |
 
-All decisions align with LeaveFlow Constitution principles (modern stack, clean architecture, security-first).
+All decisions align with SaasFlow Constitution principles (modern stack, clean architecture, security-first).

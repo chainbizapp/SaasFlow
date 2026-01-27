@@ -20,7 +20,7 @@ src/
 │       ├── Leave.Api/
 │       ├── Leave.Core/
 │       └── Leave.Infrastructure/
-└── LeaveFlow.Api/                  # Host Application (Shell)
+└── SaasFlow.Api/                  # Host Application (Shell)
     ├── appsettings.json
     └── Program.cs
 ```
@@ -198,7 +198,7 @@ export class FeatureFlagService {
     *   Add `TenantId` property to all Leave entities.
     *   Update `LeaveDbContext` to include `TenantId` query filters.
 4.  **Wiring Up**:
-    *   Update `LeaveFlow.Api/Program.cs` to register modules:
+    *   Update `SaasFlow.Api/Program.cs` to register modules:
         *   `builder.Services.AddIdentityModule(Configuration);`
         *   `builder.Services.AddLeaveModule(Configuration);`
 5.  **Database Migration**:

@@ -15,7 +15,7 @@
 
 ## Path Conventions
 
-- **Backend**: `backend/src/LeaveFlow.Api/`, `backend/src/LeaveFlow.Core/`, `backend/src/LeaveFlow.Infrastructure/`
+- **Backend**: `backend/src/SaasFlow.Api/`, `backend/src/SaasFlow.Core/`, `backend/src/SaasFlow.Infrastructure/`
 - **Frontend**: `frontend/src/app/features/finance/`
 
 ---
@@ -24,11 +24,11 @@
 
 **Purpose**: Project initialization and finance module structure
 
-- [x] T001 Create finance module directory structure per implementation plan in `backend/src/LeaveFlow.Core/Entities/Finance/`
-- [x] T002 [P] Create finance interfaces directory in `backend/src/LeaveFlow.Core/Interfaces/Finance/`
-- [x] T003 [P] Create finance services directory in `backend/src/LeaveFlow.Infrastructure/Services/Finance/`
-- [x] T004 [P] Create finance controllers directory in `backend/src/LeaveFlow.Api/Controllers/Finance/`
-- [x] T005 Create FinanceEnums.cs with all enums (AccountType, WhtType, VatMode, DocumentStatus, PaymentMethod, JournalSourceType, ApprovalAction, FinanceDocumentType) in `backend/src/LeaveFlow.Core/Enums/FinanceEnums.cs`
+- [x] T001 Create finance module directory structure per implementation plan in `backend/src/SaasFlow.Core/Entities/Finance/`
+- [x] T002 [P] Create finance interfaces directory in `backend/src/SaasFlow.Core/Interfaces/Finance/`
+- [x] T003 [P] Create finance services directory in `backend/src/SaasFlow.Infrastructure/Services/Finance/`
+- [x] T004 [P] Create finance controllers directory in `backend/src/SaasFlow.Api/Controllers/Finance/`
+- [x] T005 Create FinanceEnums.cs with all enums (AccountType, WhtType, VatMode, DocumentStatus, PaymentMethod, JournalSourceType, ApprovalAction, FinanceDocumentType) in `backend/src/SaasFlow.Core/Enums/FinanceEnums.cs`
 - [x] T006 Create frontend finance module structure in `frontend/src/app/features/finance/`
 - [x] T007 [P] Create finance routes file in `frontend/src/app/features/finance/finance.routes.ts`
 - [x] T008 Register finance routes in main app routes in `frontend/src/app/app.routes.ts`
@@ -43,23 +43,23 @@
 
 ### 2.1 Backend Core Entities
 
-- [x] T009 Create Account entity (Chart of Accounts) in `backend/src/LeaveFlow.Core/Entities/Finance/Account.cs`
-- [x] T010 [P] Create DocumentSequence entity for document numbering in `backend/src/LeaveFlow.Core/Entities/Finance/DocumentSequence.cs`
-- [x] T011 [P] Create ApprovalLog entity for audit trail in `backend/src/LeaveFlow.Core/Entities/Finance/ApprovalLog.cs`
-- [x] T012 [P] Create AccountingPeriod entity for period close in `backend/src/LeaveFlow.Core/Entities/Finance/AccountingPeriod.cs`
+- [x] T009 Create Account entity (Chart of Accounts) in `backend/src/SaasFlow.Core/Entities/Finance/Account.cs`
+- [x] T010 [P] Create DocumentSequence entity for document numbering in `backend/src/SaasFlow.Core/Entities/Finance/DocumentSequence.cs`
+- [x] T011 [P] Create ApprovalLog entity for audit trail in `backend/src/SaasFlow.Core/Entities/Finance/ApprovalLog.cs`
+- [x] T012 [P] Create AccountingPeriod entity for period close in `backend/src/SaasFlow.Core/Entities/Finance/AccountingPeriod.cs`
 
 ### 2.2 Backend Core Services
 
-- [x] T013 Create IDocumentSequenceService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IDocumentSequenceService.cs`
-- [x] T014 Implement DocumentSequenceService (document number generation with PREFIX-YYYY-NNNN format) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/DocumentSequenceService.cs`
-- [x] T015 [P] Create ITaxCalculationService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/ITaxCalculationService.cs`
-- [x] T016 Implement TaxCalculationService (VAT 7% inclusive/exclusive, WHT 3%/5% calculations) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/TaxCalculationService.cs`
+- [x] T013 Create IDocumentSequenceService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IDocumentSequenceService.cs`
+- [x] T014 Implement DocumentSequenceService (document number generation with PREFIX-YYYY-NNNN format) in `backend/src/SaasFlow.Infrastructure/Services/Finance/DocumentSequenceService.cs`
+- [x] T015 [P] Create ITaxCalculationService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/ITaxCalculationService.cs`
+- [x] T016 Implement TaxCalculationService (VAT 7% inclusive/exclusive, WHT 3%/5% calculations) in `backend/src/SaasFlow.Infrastructure/Services/Finance/TaxCalculationService.cs`
 
 ### 2.3 Database Migration
 
-- [x] T017 Register all finance entities in ApplicationDbContext in `backend/src/LeaveFlow.Infrastructure/Data/ApplicationDbContext.cs`
-- [x] T018 Create EF Core migration for finance module schema in `backend/src/LeaveFlow.Infrastructure/Data/Migrations/`
-- [x] T019 Create ChartOfAccountsSeeder for default Thai SME accounts in `backend/src/LeaveFlow.Infrastructure/Data/Seeders/ChartOfAccountsSeeder.cs`
+- [x] T017 Register all finance entities in ApplicationDbContext in `backend/src/SaasFlow.Infrastructure/Data/ApplicationDbContext.cs`
+- [x] T018 Create EF Core migration for finance module schema in `backend/src/SaasFlow.Infrastructure/Data/Migrations/`
+- [x] T019 Create ChartOfAccountsSeeder for default Thai SME accounts in `backend/src/SaasFlow.Infrastructure/Data/Seeders/ChartOfAccountsSeeder.cs`
 - [x] T020 Run database migration and verify schema creation
 
 ### 2.4 Frontend Shared Components
@@ -81,27 +81,27 @@
 
 ### 3.1 Backend - Entities
 
-- [x] T025 [P] [US1] Create FinanceInvoice entity in `backend/src/LeaveFlow.Core/Entities/Finance/FinanceInvoice.cs`
-- [x] T026 [P] [US1] Create FinanceInvoiceLineItem entity in `backend/src/LeaveFlow.Core/Entities/Finance/FinanceInvoiceLineItem.cs`
-- [x] T027 [P] [US1] Create Receipt entity in `backend/src/LeaveFlow.Core/Entities/Finance/Receipt.cs`
-- [x] T028 [P] [US1] Create ReceiptAllocation entity (maps receipt to invoices) in `backend/src/LeaveFlow.Core/Entities/Finance/ReceiptAllocation.cs`
+- [x] T025 [P] [US1] Create FinanceInvoice entity in `backend/src/SaasFlow.Core/Entities/Finance/FinanceInvoice.cs`
+- [x] T026 [P] [US1] Create FinanceInvoiceLineItem entity in `backend/src/SaasFlow.Core/Entities/Finance/FinanceInvoiceLineItem.cs`
+- [x] T027 [P] [US1] Create Receipt entity in `backend/src/SaasFlow.Core/Entities/Finance/Receipt.cs`
+- [x] T028 [P] [US1] Create ReceiptAllocation entity (maps receipt to invoices) in `backend/src/SaasFlow.Core/Entities/Finance/ReceiptAllocation.cs`
 
 ### 3.2 Backend - Interfaces
 
-- [x] T029 [P] [US1] Create IFinanceInvoiceService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IFinanceInvoiceService.cs`
-- [x] T030 [P] [US1] Create IReceiptService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IReceiptService.cs`
-- [x] T031 [P] [US1] Create IFinancePdfService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IFinancePdfService.cs`
+- [x] T029 [P] [US1] Create IFinanceInvoiceService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IFinanceInvoiceService.cs`
+- [x] T030 [P] [US1] Create IReceiptService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IReceiptService.cs`
+- [x] T031 [P] [US1] Create IFinancePdfService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IFinancePdfService.cs`
 
 ### 3.3 Backend - Services
 
-- [x] T032 [US1] Implement FinanceInvoiceService (CRUD, VAT/WHT calculation, status workflow) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/FinanceInvoiceService.cs`
-- [x] T033 [US1] Implement ReceiptService (payment recording, invoice allocation, status update) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/ReceiptService.cs`
-- [x] T034 [US1] Implement FinancePdfService (QuestPDF for Tax Invoice TH/EN, Full and Abbreviated formats) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/FinancePdfService.cs`
+- [x] T032 [US1] Implement FinanceInvoiceService (CRUD, VAT/WHT calculation, status workflow) in `backend/src/SaasFlow.Infrastructure/Services/Finance/FinanceInvoiceService.cs`
+- [x] T033 [US1] Implement ReceiptService (payment recording, invoice allocation, status update) in `backend/src/SaasFlow.Infrastructure/Services/Finance/ReceiptService.cs`
+- [x] T034 [US1] Implement FinancePdfService (QuestPDF for Tax Invoice TH/EN, Full and Abbreviated formats) in `backend/src/SaasFlow.Infrastructure/Services/Finance/FinancePdfService.cs`
 
 ### 3.4 Backend - Controllers
 
-- [x] T035 [US1] Implement FinanceInvoicesController (CRUD, submit, cancel, PDF endpoints) in `backend/src/LeaveFlow.Api/Controllers/Finance/FinanceInvoicesController.cs`
-- [x] T036 [US1] Implement ReceiptsController (create, list, PDF endpoints) in `backend/src/LeaveFlow.Api/Controllers/Finance/ReceiptsController.cs`
+- [x] T035 [US1] Implement FinanceInvoicesController (CRUD, submit, cancel, PDF endpoints) in `backend/src/SaasFlow.Api/Controllers/Finance/FinanceInvoicesController.cs`
+- [x] T036 [US1] Implement ReceiptsController (create, list, PDF endpoints) in `backend/src/SaasFlow.Api/Controllers/Finance/ReceiptsController.cs`
 
 ### 3.5 Backend - Database Update
 
@@ -137,22 +137,22 @@
 
 ### 4.1 Backend - Entities
 
-- [x] T047 [US2] Create CustomerFinanceInfo entity (extends Sales.Customer) in `backend/src/LeaveFlow.Core/Entities/Finance/CustomerFinanceInfo.cs`
+- [x] T047 [US2] Create CustomerFinanceInfo entity (extends Sales.Customer) in `backend/src/SaasFlow.Core/Entities/Finance/CustomerFinanceInfo.cs`
 
 ### 4.2 Backend - Services
 
-- [x] T048 [US2] Create ICustomerFinanceInfoService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/ICustomerFinanceInfoService.cs`
-- [x] T049 [US2] Implement CustomerFinanceInfoService (CRUD, link to Sales.Customer) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/CustomerFinanceInfoService.cs`
+- [x] T048 [US2] Create ICustomerFinanceInfoService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/ICustomerFinanceInfoService.cs`
+- [x] T049 [US2] Implement CustomerFinanceInfoService (CRUD, link to Sales.Customer) in `backend/src/SaasFlow.Infrastructure/Services/Finance/CustomerFinanceInfoService.cs`
 
 ### 4.3 Backend - Controllers
 
-- [x] T050 [US2] Extend Sales CustomersController with finance info endpoints OR create CustomerFinanceController in `backend/src/LeaveFlow.Api/Controllers/Finance/CustomerFinanceController.cs`
+- [x] T050 [US2] Extend Sales CustomersController with finance info endpoints OR create CustomerFinanceController in `backend/src/SaasFlow.Api/Controllers/Finance/CustomerFinanceController.cs`
 
 ### 4.4 Backend - Reports
 
-- [x] T051 [US2] Create IFinanceReportService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IFinanceReportService.cs`
-- [x] T052 [US2] Implement AR Aging Report logic in FinanceReportService in `backend/src/LeaveFlow.Infrastructure/Services/Finance/FinanceReportService.cs`
-- [x] T053 [US2] Implement FinanceReportsController with AR Aging endpoint in `backend/src/LeaveFlow.Api/Controllers/Finance/FinanceReportsController.cs`
+- [x] T051 [US2] Create IFinanceReportService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IFinanceReportService.cs`
+- [x] T052 [US2] Implement AR Aging Report logic in FinanceReportService in `backend/src/SaasFlow.Infrastructure/Services/Finance/FinanceReportService.cs`
+- [x] T053 [US2] Implement FinanceReportsController with AR Aging endpoint in `backend/src/SaasFlow.Api/Controllers/Finance/FinanceReportsController.cs`
 - [x] T054 [US2] Create finance-report.service.ts in `frontend/src/app/features/finance/shared/services/finance-report.service.ts`
 - [x] T055 [US2] Create ar-aging-report component in `frontend/src/app/features/finance/reports/ar-aging-report/ar-aging-report.component.ts`
 - [x] T056 [US2] Add customer finance info section to Sales customer detail (or create dedicated component)
@@ -169,29 +169,29 @@
 
 ### 5.1 Backend - Entities
 
-- [x] T057 [P] [US3] Create Vendor entity in `backend/src/LeaveFlow.Core/Entities/Finance/Vendor.cs`
-- [x] T058 [P] [US3] Create Bill entity in `backend/src/LeaveFlow.Core/Entities/Finance/Bill.cs`
-- [x] T059 [P] [US3] Create BillLineItem entity in `backend/src/LeaveFlow.Core/Entities/Finance/BillLineItem.cs`
-- [x] T060 [P] [US3] Create PaymentVoucher entity in `backend/src/LeaveFlow.Core/Entities/Finance/PaymentVoucher.cs`
-- [x] T061 [P] [US3] Create PaymentVoucherAllocation entity in `backend/src/LeaveFlow.Core/Entities/Finance/PaymentVoucherAllocation.cs`
+- [x] T057 [P] [US3] Create Vendor entity in `backend/src/SaasFlow.Core/Entities/Finance/Vendor.cs`
+- [x] T058 [P] [US3] Create Bill entity in `backend/src/SaasFlow.Core/Entities/Finance/Bill.cs`
+- [x] T059 [P] [US3] Create BillLineItem entity in `backend/src/SaasFlow.Core/Entities/Finance/BillLineItem.cs`
+- [x] T060 [P] [US3] Create PaymentVoucher entity in `backend/src/SaasFlow.Core/Entities/Finance/PaymentVoucher.cs`
+- [x] T061 [P] [US3] Create PaymentVoucherAllocation entity in `backend/src/SaasFlow.Core/Entities/Finance/PaymentVoucherAllocation.cs`
 
 ### 5.2 Backend - Interfaces
 
-- [x] T062 [P] [US3] Create IVendorService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IVendorService.cs`
-- [x] T063 [P] [US3] Create IBillService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IBillService.cs`
-- [x] T064 [P] [US3] Create IPaymentVoucherService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IPaymentVoucherService.cs`
+- [x] T062 [P] [US3] Create IVendorService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IVendorService.cs`
+- [x] T063 [P] [US3] Create IBillService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IBillService.cs`
+- [x] T064 [P] [US3] Create IPaymentVoucherService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IPaymentVoucherService.cs`
 
 ### 5.3 Backend - Services
 
-- [x] T065 [US3] Implement VendorService (CRUD with WHT defaults) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/VendorService.cs`
-- [x] T066 [US3] Implement BillService (CRUD, WHT calculation) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/BillService.cs`
-- [x] T067 [US3] Implement PaymentVoucherService (create, allocate to bills, calculate net payment) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/PaymentVoucherService.cs`
+- [x] T065 [US3] Implement VendorService (CRUD with WHT defaults) in `backend/src/SaasFlow.Infrastructure/Services/Finance/VendorService.cs`
+- [x] T066 [US3] Implement BillService (CRUD, WHT calculation) in `backend/src/SaasFlow.Infrastructure/Services/Finance/BillService.cs`
+- [x] T067 [US3] Implement PaymentVoucherService (create, allocate to bills, calculate net payment) in `backend/src/SaasFlow.Infrastructure/Services/Finance/PaymentVoucherService.cs`
 
 ### 5.4 Backend - Controllers
 
-- [x] T068 [US3] Implement VendorsController in `backend/src/LeaveFlow.Api/Controllers/Finance/VendorsController.cs`
-- [x] T069 [US3] Implement BillsController in `backend/src/LeaveFlow.Api/Controllers/Finance/BillsController.cs`
-- [x] T070 [US3] Implement PaymentVouchersController in `backend/src/LeaveFlow.Api/Controllers/Finance/PaymentVouchersController.cs`
+- [x] T068 [US3] Implement VendorsController in `backend/src/SaasFlow.Api/Controllers/Finance/VendorsController.cs`
+- [x] T069 [US3] Implement BillsController in `backend/src/SaasFlow.Api/Controllers/Finance/BillsController.cs`
+- [x] T070 [US3] Implement PaymentVouchersController in `backend/src/SaasFlow.Api/Controllers/Finance/PaymentVouchersController.cs`
 
 ### 5.5 Backend - Database Update
 
@@ -199,7 +199,7 @@
 
 ### 5.6 Backend - Reports
 
-- [x] T072 [US3] Add AP Aging Report logic to FinanceReportService in `backend/src/LeaveFlow.Infrastructure/Services/Finance/FinanceReportService.cs`
+- [x] T072 [US3] Add AP Aging Report logic to FinanceReportService in `backend/src/SaasFlow.Infrastructure/Services/Finance/FinanceReportService.cs`
 - [x] T073 [US3] Add AP Aging endpoint to FinanceReportsController
 
 ### 5.7 Frontend - Services
@@ -239,20 +239,20 @@
 
 ### 6.1 Backend - Entities
 
-- [x] T087 [P] [US4] Create JournalEntry entity in `backend/src/LeaveFlow.Core/Entities/Finance/JournalEntry.cs`
-- [x] T088 [P] [US4] Create JournalEntryLine entity in `backend/src/LeaveFlow.Core/Entities/Finance/JournalEntryLine.cs`
+- [x] T087 [P] [US4] Create JournalEntry entity in `backend/src/SaasFlow.Core/Entities/Finance/JournalEntry.cs`
+- [x] T088 [P] [US4] Create JournalEntryLine entity in `backend/src/SaasFlow.Core/Entities/Finance/JournalEntryLine.cs`
 
 ### 6.2 Backend - Interfaces
 
-- [x] T089 [P] [US4] Create IAccountService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IAccountService.cs`
-- [x] T090 [P] [US4] Create IJournalEntryService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IJournalEntryService.cs`
-- [x] T091 [P] [US4] Create IAccountingPeriodService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IAccountingPeriodService.cs`
+- [x] T089 [P] [US4] Create IAccountService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IAccountService.cs`
+- [x] T090 [P] [US4] Create IJournalEntryService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IJournalEntryService.cs`
+- [x] T091 [P] [US4] Create IAccountingPeriodService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IAccountingPeriodService.cs`
 
 ### 6.3 Backend - Services
 
-- [x] T092 [US4] Implement AccountService (CRUD, hierarchy, system accounts) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/AccountService.cs`
-- [x] T093 [US4] Implement JournalEntryService (manual create, auto-generate, balance validation) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/JournalEntryService.cs`
-- [x] T094 [US4] Implement AccountingPeriodService (list, close, reopen) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/AccountingPeriodService.cs`
+- [x] T092 [US4] Implement AccountService (CRUD, hierarchy, system accounts) in `backend/src/SaasFlow.Infrastructure/Services/Finance/AccountService.cs`
+- [x] T093 [US4] Implement JournalEntryService (manual create, auto-generate, balance validation) in `backend/src/SaasFlow.Infrastructure/Services/Finance/JournalEntryService.cs`
+- [x] T094 [US4] Implement AccountingPeriodService (list, close, reopen) in `backend/src/SaasFlow.Infrastructure/Services/Finance/AccountingPeriodService.cs`
 
 ### 6.4 Backend - Auto-Generation Integration
 
@@ -263,9 +263,9 @@
 
 ### 6.5 Backend - Controllers
 
-- [x] T099 [US4] Implement AccountsController (CRUD, hierarchy view) in `backend/src/LeaveFlow.Api/Controllers/Finance/AccountsController.cs`
-- [x] T100 [US4] Implement JournalEntriesController in `backend/src/LeaveFlow.Api/Controllers/Finance/JournalEntriesController.cs`
-- [x] T101 [US4] Implement PeriodsController (list, close, reopen) in `backend/src/LeaveFlow.Api/Controllers/Finance/PeriodsController.cs`
+- [x] T099 [US4] Implement AccountsController (CRUD, hierarchy view) in `backend/src/SaasFlow.Api/Controllers/Finance/AccountsController.cs`
+- [x] T100 [US4] Implement JournalEntriesController in `backend/src/SaasFlow.Api/Controllers/Finance/JournalEntriesController.cs`
+- [x] T101 [US4] Implement PeriodsController (list, close, reopen) in `backend/src/SaasFlow.Api/Controllers/Finance/PeriodsController.cs`
 
 ### 6.6 Backend - Reports
 
@@ -305,12 +305,12 @@
 
 ### 7.1 Backend - Report Enhancements
 
-- [x] T113 [US5] Add Sales by Period Report logic to FinanceReportService in `backend/src/LeaveFlow.Infrastructure/Services/Finance/FinanceReportService.cs`
+- [x] T113 [US5] Add Sales by Period Report logic to FinanceReportService in `backend/src/SaasFlow.Infrastructure/Services/Finance/FinanceReportService.cs`
 - [x] T114 [US5] Add Sales by Period endpoint to FinanceReportsController
 
 ### 7.2 Backend - Export Services
 
-- [x] T115 [US5] Implement Excel export for reports (ClosedXML) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/ReportExportService.cs`
+- [x] T115 [US5] Implement Excel export for reports (ClosedXML) in `backend/src/SaasFlow.Infrastructure/Services/Finance/ReportExportService.cs`
 - [x] T116 [US5] Implement PDF export for reports (QuestPDF) - add to FinancePdfService
 
 ### 7.3 Frontend - Sales Report
@@ -330,8 +330,8 @@
 
 ### 8.1 Backend - Services
 
-- [x] T119 [US6] Create IApprovalService interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/IApprovalService.cs`
-- [x] T120 [US6] Implement ApprovalService (submit, approve, reject, audit log) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/ApprovalService.cs`
+- [x] T119 [US6] Create IApprovalService interface in `backend/src/SaasFlow.Core/Interfaces/Finance/IApprovalService.cs`
+- [x] T120 [US6] Implement ApprovalService (submit, approve, reject, audit log) in `backend/src/SaasFlow.Infrastructure/Services/Finance/ApprovalService.cs`
 
 ### 8.2 Backend - Integration
 
@@ -341,7 +341,7 @@
 
 ### 8.3 Backend - Controllers
 
-- [x] T124 [US6] Implement FinanceApprovalsController (pending list, approve, reject, audit log) in `backend/src/LeaveFlow.Api/Controllers/Finance/FinanceApprovalsController.cs`
+- [x] T124 [US6] Implement FinanceApprovalsController (pending list, approve, reject, audit log) in `backend/src/SaasFlow.Api/Controllers/Finance/FinanceApprovalsController.cs`
 
 ### 8.4 Frontend - Services
 
@@ -366,8 +366,8 @@
 
 ### 9.1 Backend - Company Context
 
-- [x] T130 [US7] Create ICurrentCompanyAccessor interface in `backend/src/LeaveFlow.Core/Interfaces/Finance/ICurrentCompanyAccessor.cs`
-- [x] T131 [US7] Implement CurrentCompanyAccessor (read from JWT/session) in `backend/src/LeaveFlow.Infrastructure/Services/Finance/CurrentCompanyAccessor.cs`
+- [x] T130 [US7] Create ICurrentCompanyAccessor interface in `backend/src/SaasFlow.Core/Interfaces/Finance/ICurrentCompanyAccessor.cs`
+- [x] T131 [US7] Implement CurrentCompanyAccessor (read from JWT/session) in `backend/src/SaasFlow.Infrastructure/Services/Finance/CurrentCompanyAccessor.cs`
 
 ### 9.2 Backend - Global Query Filters
 

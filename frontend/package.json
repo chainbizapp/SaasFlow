@@ -1,5 +1,5 @@
 {
-  "name": "leave-flow",
+  "name": "saas-flow",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
@@ -39,6 +39,7 @@
     "@angular/build": "^21.0.5",
     "@angular/cli": "^21.0.5",
     "@angular/compiler-cli": "^21.0.0",
+    "@playwright/test": "^1.58.0",
     "@tailwindcss/postcss": "^4.1.18",
     "angular-eslint": "21.1.0",
     "autoprefixer": "^10.4.23",

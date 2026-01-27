@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: LeaveFlow HR - Requests API
+  title: SaasFlow HR - Requests API
   description: API for overtime and WFH request management
   version: 1.0.0
   

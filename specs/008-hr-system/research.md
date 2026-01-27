@@ -5,7 +5,7 @@
 
 ## Overview
 
-This document captures research findings and design decisions for implementing the HR System module in LeaveFlow.
+This document captures research findings and design decisions for implementing the HR System module in SaasFlow.
 
 ---
 
@@ -17,7 +17,7 @@ This document captures research findings and design decisions for implementing t
 ### Rationale
 - Employees need system access for self-service features (attendance check-in, request submission)
 - Simplifies authentication and authorization - reuse existing User-based auth
-- Consistent with LeaveFlow's existing leave management where all leave requesters are Users
+- Consistent with SaasFlow's existing leave management where all leave requesters are Users
 - Avoids complexity of managing two separate identity systems
 
 ### Alternatives Considered
@@ -67,7 +67,7 @@ This document captures research findings and design decisions for implementing t
 - Separation of duties - HR functions can be delegated
 - Company Admin retains full control as business owner
 - Extensible for future role granularity (HR Manager, HR Assistant)
-- Consistent with existing LeaveFlow role patterns
+- Consistent with existing SaasFlow role patterns
 
 ### Role Hierarchy
 ```
@@ -208,7 +208,7 @@ Department
 ### Alternatives Considered
 | Option | Pros | Cons | Rejected Because |
 |--------|------|------|------------------|
-| ngx-org-chart | Quick setup | Limited customization | Doesn't match LeaveFlow design system |
+| ngx-org-chart | Quick setup | Limited customization | Doesn't match SaasFlow design system |
 | PrimeNG OrgChart | Feature-rich | Heavy bundle, styling conflicts | Performance concerns |
 | Pure CSS/Flexbox | Lightweight | Complex for large trees | Poor scalability |
 
@@ -226,7 +226,7 @@ Department
 **Existing File Storage with Document Metadata Table**
 
 ### Rationale
-- Reuse LeaveFlow's existing storage mechanism
+- Reuse SaasFlow's existing storage mechanism
 - Separation of file storage and metadata
 - Supports document expiry tracking
 - Easy to migrate to cloud storage later

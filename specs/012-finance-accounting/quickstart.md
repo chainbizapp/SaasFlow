@@ -7,7 +7,7 @@
 
 ## Prerequisites
 
-- LeaveFlow development environment set up (see main README)
+- SaasFlow development environment set up (see main README)
 - .NET 10 SDK installed
 - Node.js 20+ with npm
 - PostgreSQL running
@@ -19,21 +19,21 @@
 
 ### 1.1 Create Entity Files
 
-Create the following files in `backend/src/LeaveFlow.Core/Entities/Finance/`:
+Create the following files in `backend/src/SaasFlow.Core/Entities/Finance/`:
 
 ```bash
-mkdir -p backend/src/LeaveFlow.Core/Entities/Finance
-mkdir -p backend/src/LeaveFlow.Core/Interfaces/Finance
-mkdir -p backend/src/LeaveFlow.Infrastructure/Services/Finance
-mkdir -p backend/src/LeaveFlow.Api/Controllers/Finance
+mkdir -p backend/src/SaasFlow.Core/Entities/Finance
+mkdir -p backend/src/SaasFlow.Core/Interfaces/Finance
+mkdir -p backend/src/SaasFlow.Infrastructure/Services/Finance
+mkdir -p backend/src/SaasFlow.Api/Controllers/Finance
 ```
 
 ### 1.2 Add Enums
 
-Create `backend/src/LeaveFlow.Core/Enums/FinanceEnums.cs`:
+Create `backend/src/SaasFlow.Core/Enums/FinanceEnums.cs`:
 
 ```csharp
-namespace LeaveFlow.Core.Enums;
+namespace SaasFlow.Core.Enums;
 
 public enum AccountType
 {
@@ -116,14 +116,14 @@ public enum FinanceDocumentType
 After creating entities, generate migration:
 
 ```bash
-cd backend/src/LeaveFlow.Api
-dotnet ef migrations add AddFinanceModule --project ../LeaveFlow.Infrastructure
+cd backend/src/SaasFlow.Api
+dotnet ef migrations add AddFinanceModule --project ../SaasFlow.Infrastructure
 dotnet ef database update
 ```
 
 ### 1.4 Seed Default Chart of Accounts
 
-Create a seeder in `LeaveFlow.Infrastructure/Data/Seeders/ChartOfAccountsSeeder.cs`:
+Create a seeder in `SaasFlow.Infrastructure/Data/Seeders/ChartOfAccountsSeeder.cs`:
 
 ```csharp
 public static class ChartOfAccountsSeeder
@@ -315,7 +315,7 @@ curl -X POST http://localhost:5000/api/finance/invoices \
 
 ```bash
 # Backend
-cd backend/src/LeaveFlow.Api
+cd backend/src/SaasFlow.Api
 dotnet build
 dotnet run
 

@@ -9,7 +9,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "leave-flow": {
+    "saas-flow": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -65,10 +65,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "leave-flow:build:production"
+              "buildTarget": "saas-flow:build:production"
             },
             "development": {
-              "buildTarget": "leave-flow:build:development"
+              "buildTarget": "saas-flow:build:development"
             }
           },
           "defaultConfiguration": "development"

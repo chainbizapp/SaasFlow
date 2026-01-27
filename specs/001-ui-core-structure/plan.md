@@ -7,7 +7,7 @@
 
 ## Summary
 
-Implement the core UI structure (Sidebar, Dashboard) and mock data services for LeaveFlow. Ensure the architecture supports future Multi-App expansion, Multi-tenancy, and secure JWT authentication.
+Implement the core UI structure (Sidebar, Dashboard) and mock data services for SaasFlow. Ensure the architecture supports future Multi-App expansion, Multi-tenancy, and secure JWT authentication.
 
 ## Technical Context
 

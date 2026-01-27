@@ -40,11 +40,11 @@ specs/006-leave-reports/
 ### Source Code
 
 ```text
-backend/src/LeaveFlow.Api/
+backend/src/SaasFlow.Api/
 ├── Controllers/
 │   └── ReportsController.cs  (New)
 
-backend/src/LeaveFlow.Infrastructure/
+backend/src/SaasFlow.Infrastructure/
 ├── Reporting/
 │   ├── IReportService.cs     (New)
 │   └── ExcelReportService.cs (New)

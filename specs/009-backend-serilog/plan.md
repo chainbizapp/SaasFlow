@@ -3,7 +3,7 @@
 ## 1. Technical Context
 
 ### Architecture Alignment
-- **Component**: Backend Services (`LeaveFlow.Api`, `LeaveFlow.Infrastructure`)
+- **Component**: Backend Services (`SaasFlow.Api`, `SaasFlow.Infrastructure`)
 - **Pattern**: Infrastructure Service Configuration
 - **State**: No state changes; adds logging infrastructure.
 - **Integration**: Replaces `Microsoft.Extensions.Logging` default provider with `Serilog.AspNetCore`.
@@ -65,7 +65,7 @@
 ## Phase 2: Implementation
 
 ### Steps
-1.  **Install Dependencies**: Add Serilog NuGet packages to `LeaveFlow.Api`.
+1.  **Install Dependencies**: Add Serilog NuGet packages to `SaasFlow.Api`.
     - `Serilog.AspNetCore`
     - `Serilog.Sinks.File`
     - `Serilog.Settings.Configuration`

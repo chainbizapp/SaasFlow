@@ -16,7 +16,7 @@
 ### 1. Clone and Switch to Feature Branch
 
 ```bash
-cd /Users/bis-chain/Projects/BIZ/LeaveFlow
+cd /Users/bis-chain/Projects/BIZ/SaasFlow
 git checkout 011-sales-department
 ```
 
@@ -24,14 +24,14 @@ git checkout 011-sales-department
 
 ```bash
 # Navigate to API project
-cd backend/src/LeaveFlow.Api
+cd backend/src/SaasFlow.Api
 
 # Install dependencies and build
 dotnet restore
 dotnet build
 
 # Run database migrations (after creating entities)
-dotnet ef migrations add AddSalesEntities -p ../LeaveFlow.Infrastructure -s .
+dotnet ef migrations add AddSalesEntities -p ../SaasFlow.Infrastructure -s .
 dotnet ef database update
 
 # Run the API
@@ -67,7 +67,7 @@ Use the existing start script:
 
 ### Backend (in order)
 
-#### Entities (`LeaveFlow.Core/Entities/Sales/`)
+#### Entities (`SaasFlow.Core/Entities/Sales/`)
 
 1. `Customer.cs` - Customer entity with soft delete
 2. `Quotation.cs` - Main quotation entity
@@ -78,7 +78,7 @@ Use the existing start script:
 7. `SalesNotification.cs` - Notification entity
 8. `FollowUpReminder.cs` - Follow-up reminder entity
 
-#### Enums (`LeaveFlow.Core/Enums/`)
+#### Enums (`SaasFlow.Core/Enums/`)
 
 1. `QuotationStatus.cs`
 2. `ProjectStatus.cs`
@@ -86,13 +86,13 @@ Use the existing start script:
 4. `LineItemType.cs`
 5. `NotificationType.cs`
 
-#### DbContext Configuration (`LeaveFlow.Infrastructure/Data/`)
+#### DbContext Configuration (`SaasFlow.Infrastructure/Data/`)
 
 Add to `AppDbContext.cs`:
 - DbSets for all Sales entities
 - Entity configurations (indexes, relationships)
 
-#### Services (`LeaveFlow.Infrastructure/Services/Sales/`)
+#### Services (`SaasFlow.Infrastructure/Services/Sales/`)
 
 1. `CustomerService.cs` - CRUD + search + follow-ups
 2. `QuotationService.cs` - CRUD + status transitions + calculations
@@ -104,7 +104,7 @@ Add to `AppDbContext.cs`:
 8. `NotificationService.cs` - CRUD + scheduling
 9. `SalesDashboardService.cs` - Analytics queries
 
-#### Controllers (`LeaveFlow.Api/Controllers/Sales/`)
+#### Controllers (`SaasFlow.Api/Controllers/Sales/`)
 
 1. `CustomersController.cs`
 2. `QuotationsController.cs`
@@ -185,7 +185,7 @@ See [contracts/](./contracts/) for full OpenAPI specifications.
 Using QuestPDF for C# PDF generation:
 
 ```bash
-cd backend/src/LeaveFlow.Infrastructure
+cd backend/src/SaasFlow.Infrastructure
 dotnet add package QuestPDF
 ```
 
@@ -228,7 +228,7 @@ public async Task<string> Generate(int companyId)
 ### Backend Tests
 
 ```bash
-cd backend/tests/LeaveFlow.Tests
+cd backend/tests/SaasFlow.Tests
 dotnet test --filter "Sales"
 ```
 

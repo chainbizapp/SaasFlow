@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: LeaveFlow HR - Attendance API
+  title: SaasFlow HR - Attendance API
   description: API for time and attendance management
   version: 1.0.0
   

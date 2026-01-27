@@ -41,7 +41,7 @@ As a user, I want to see a sidebar navigation menu so that I can access differen
 
 **Acceptance Scenarios**:
 
-1. **Given** the application is loaded, **When** I look at the sidebar, **Then** I see the application logo "LeaveFlow" and the correct menu items: Leave Requests, Calendar, Policies, History, Settings, Notification, User Profile.
+1. **Given** the application is loaded, **When** I look at the sidebar, **Then** I see the application logo "SaasFlow" and the correct menu items: Leave Requests, Calendar, Policies, History, Settings, Notification, User Profile.
 2. **Given** "Leave Requests" is the current page, **When** I view the sidebar, **Then** the "Leave Requests" item is visually highlighted as active.
 
 ---

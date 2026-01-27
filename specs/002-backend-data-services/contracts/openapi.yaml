@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: LeaveFlow API
+  title: SaasFlow API
   version: 1.0.0
-  description: Backend API for LeaveFlow application (Leave Management)
+  description: Backend API for SaasFlow application (Leave Management)
 servers:
   - url: http://localhost:5000
     description: Local Development Server

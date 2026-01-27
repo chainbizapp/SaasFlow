@@ -56,12 +56,12 @@ specs/010-hr-document-requirements/
 ```text
 backend/
 ├── src/
-│   ├── LeaveFlow.Api/
+│   ├── SaasFlow.Api/
 │   │   └── Controllers/
-│   ├── LeaveFlow.Core/
+│   ├── SaasFlow.Core/
 │   │   ├── Entities/
 │   │   └── Interfaces/
-│   └── LeaveFlow.Infrastructure/
+│   └── SaasFlow.Infrastructure/
 │       ├── Services/
 │       └── Data/
 

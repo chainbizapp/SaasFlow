@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-A comprehensive HR System module for LeaveFlow that enables HR administrators to manage the complete employee lifecycle, from onboarding to offboarding, along with attendance and time tracking. This implementation focuses on the foundational HR features while maintaining a roadmap for future enhancements (Payroll, Performance, Recruitment, etc.).
+A comprehensive HR System module for SaasFlow that enables HR administrators to manage the complete employee lifecycle, from onboarding to offboarding, along with attendance and time tracking. This implementation focuses on the foundational HR features while maintaining a roadmap for future enhancements (Payroll, Performance, Recruitment, etc.).
 
 ---
 
@@ -296,11 +296,11 @@ As an Employee, I can request to work from home, and as a Manager, I can approve
 
 ## Assumptions
 
-1. **Company Structure**: LeaveFlow already has Company and User entities; employees will be linked to existing company context for multi-tenancy
-2. **Authentication**: Employees will use existing LeaveFlow authentication system
+1. **Company Structure**: SaasFlow already has Company and User entities; employees will be linked to existing company context for multi-tenancy
+2. **Authentication**: Employees will use existing SaasFlow authentication system
 3. **Default Schedule**: A default 9-to-6, Monday-Friday schedule will be created for companies without custom schedules
 4. **Time Zone**: Attendance times will be stored in UTC and displayed in company's configured timezone
-5. **Document Storage**: Documents will be stored in the existing file storage mechanism used by LeaveFlow
+5. **Document Storage**: Documents will be stored in the existing file storage mechanism used by SaasFlow
 6. **Approval Workflow**: Manager approval for OT/WFH will use similar patterns to existing leave approval workflow
 7. **Mobile Access**: Initial implementation focuses on web; mobile check-in can be added as future enhancement
 
@@ -346,6 +346,6 @@ The following features are planned for future implementation phases:
 
 ## Integration Points
 
-- **Existing LeaveFlow**: HR System will integrate with existing leave management for consolidated employee view
+- **Existing SaasFlow**: HR System will integrate with existing leave management for consolidated employee view
 - **User Management**: Every Employee record MUST have a linked User account. Creating an employee automatically provisions a User account with appropriate role. This ensures all employees can access self-service features (attendance, OT requests, WFH requests).
 - **Company/Tenant**: All HR data will be scoped to the company for multi-tenancy support

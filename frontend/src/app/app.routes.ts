@@ -77,6 +77,11 @@ export const routes: Routes = [
             {
                 path: 'finance',
                 loadChildren: () => import('./features/finance/finance.routes').then(m => m.financeRoutes)
+            },
+            // Task Tracking (Lazy Loaded)
+            {
+                path: 'tasks',
+                loadChildren: () => import('./features/tasks/tasks.routes').then(m => m.TASK_ROUTES)
             }
         ]
     },

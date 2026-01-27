@@ -79,6 +79,10 @@ export class FinanceService {
         return this.http.put<FinanceInvoice>(`${this.baseUrl}/invoices/${id}`, invoice);
     }
 
+    deleteInvoice(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.baseUrl}/invoices/${id}`);
+    }
+
     submitInvoice(id: number): Observable<void> {
         return this.http.post<void>(`${this.baseUrl}/invoices/${id}/submit`, {});
     }
@@ -97,14 +101,13 @@ export class FinanceService {
         });
     }
 
-    downloadPdf(id: number, invoiceNo: string): void {
+    openPdf(id: number, invoiceNo: string): void {
         this.generatePdf(id).subscribe(blob => {
             const url = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `Invoice_${invoiceNo}.pdf`;
-            link.click();
-            window.URL.revokeObjectURL(url);
+            window.open(url, '_blank');
+            // Note: Revoking immediately might break the new tab loading in some browsers, 
+            // but usually it operates on the blob data. To be safe, we can set a timeout or rely on GC/page unload.
+            setTimeout(() => window.URL.revokeObjectURL(url), 1000);
         });
     }
 
@@ -145,6 +148,14 @@ export class FinanceService {
         });
     }
 
+    previewReceiptPdf(id: number, receiptNo: string): void {
+        this.generateReceiptPdf(id).subscribe(blob => {
+            const url = window.URL.createObjectURL(blob);
+            window.open(url, '_blank');
+            setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+        });
+    }
+
     getDashboardStats(): Observable<FinanceDashboardStatsDto> {
         return this.http.get<FinanceDashboardStatsDto>(`${this.baseUrl}/dashboard/stats`);
     }
@@ -169,6 +180,15 @@ export interface FinanceDashboardStatsDto {
     overdueBillsCount: number;
     overdueBillsAmount: number;
     pendingApprovalsCount: number;
+    bankBalances: { accountName: string; balance: number }[];
+    recentInvoices: {
+        id: number;
+        invoiceNumber: string;
+        customerName: string;
+        date: string;
+        amount: number;
+        status: string;
+    }[];
 }
 
 export interface ReceiptDto {

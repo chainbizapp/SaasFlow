@@ -1,0 +1,12 @@
+using SaasFlow.Core.Entities.Finance;
+
+namespace SaasFlow.Core.Interfaces.Finance;
+
+public interface IVendorService
+{
+    Task<Vendor> CreateAsync(Vendor vendor);
+    Task<Vendor?> GetByIdAsync(int id);
+    Task<IEnumerable<Vendor>> GetListAsync(bool includeInactive = false);
+    Task<Vendor> UpdateAsync(Vendor vendor);
+    Task DeleteAsync(int id); // Soft delete
+}

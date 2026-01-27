@@ -33,6 +33,20 @@
                 class="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
                 Search
             </button>
+
+            <button (click)="onToggleActive()"
+                class="px-4 py-2 flex items-center gap-2 border rounded-lg transition-colors"
+                [class.bg-blue-50]="showActiveOnly()" [class.border-blue-200]="showActiveOnly()"
+                [class.text-blue-700]="showActiveOnly()" [class.bg-white]="!showActiveOnly()"
+                [class.border-gray-200]="!showActiveOnly()" [class.text-gray-600]="!showActiveOnly()">
+                <div class="relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none"
+                    [class.bg-blue-600]="showActiveOnly()" [class.bg-gray-200]="!showActiveOnly()">
+                    <span
+                        class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
+                        [class.translate-x-4]="showActiveOnly()" [class.translate-x-0]="!showActiveOnly()"></span>
+                </div>
+                <span class="text-sm font-medium">Active Only</span>
+            </button>
         </div>
     </div>
 
@@ -71,6 +85,10 @@
                         </th>
                         <th
                             class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                            Stage
+                        </th>
+                        <th
+                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                             Phone / Email
                         </th>
                         <th
@@ -101,6 +119,18 @@
                             @if (customer.contactPosition) {
                             <div class="text-sm text-gray-500 dark:text-gray-400">{{ customer.contactPosition }}</div>
                             }
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                [class.bg-gray-100]="customer.stage === 0" [class.text-gray-800]="customer.stage === 0"
+                                [class.bg-blue-100]="customer.stage === 1" [class.text-blue-800]="customer.stage === 1"
+                                [class.bg-purple-100]="customer.stage === 2"
+                                [class.text-purple-800]="customer.stage === 2"
+                                [class.bg-green-100]="customer.stage === 3"
+                                [class.text-green-800]="customer.stage === 3" [class.bg-red-100]="customer.stage === 4"
+                                [class.text-red-800]="customer.stage === 4">
+                                {{ stageLabels[customer.stage] }}
+                            </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm text-gray-900 dark:text-white">{{ customer.contactPhone }}</div>

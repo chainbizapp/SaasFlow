@@ -1,6 +1,6 @@
 # Research Findings: Backend Data Services
 
-> **Context**: Building a .NET 10 Web API with EF Core and PostgreSQL for the LeaveFlow application.
+> **Context**: Building a .NET 10 Web API with EF Core and PostgreSQL for the SaasFlow application.
 
 ## Decisions & Rationale
 
@@ -16,7 +16,7 @@
 - **Volume**: Docker volume for data persistence spanning restarts.
 
 ### 2. Project Structure (Clean Architecture)
-**Decision**: Split solution into `LeaveFlow.Api` (Web), `LeaveFlow.Core` (Domain/Entities), and `LeaveFlow.Infrastructure` (EF Core/DB).
+**Decision**: Split solution into `SaasFlow.Api` (Web), `SaasFlow.Core` (Domain/Entities), and `SaasFlow.Infrastructure` (EF Core/DB).
 **Rationale**:
 - Enforces dependency rule (Core depends on nothing).
 - deeply aligned with Constitution Principle III (Clean Architecture).
@@ -37,10 +37,10 @@
 ## Development Workflows
 
 ### Database Migration
-1. `dotnet ef migrations add InitialCreate -p LeaveFlow.Infrastructure -s LeaveFlow.Api`
-2. `dotnet ef database update -p LeaveFlow.Infrastructure -s LeaveFlow.Api`
+1. `dotnet ef migrations add InitialCreate -p SaasFlow.Infrastructure -s SaasFlow.Api`
+2. `dotnet ef database update -p SaasFlow.Infrastructure -s SaasFlow.Api`
 
 ### Docker Command
 ```bash
-docker run -e POSTGRES_PASSWORD=password -e POSTGRES_USER=admin -e POSTGRES_DB=leaveflow -p 5432:5432 -v leaveflow_data:/var/lib/postgresql/data -d postgres:17-alpine
+docker run -e POSTGRES_PASSWORD=password -e POSTGRES_USER=admin -e POSTGRES_DB=saasflow -p 5432:5432 -v saasflow_data:/var/lib/postgresql/data -d postgres:17-alpine
 ```

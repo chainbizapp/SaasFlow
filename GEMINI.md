@@ -1,8 +1,10 @@
-# LeaveFlow Development Guidelines
+# SaasFlow Development Guidelines
 
 Auto-generated from all feature plans. Last updated: 2026-01-22
 
 ## Active Technologies
+- .NET 10 (C#), Angular 18+ + Entity Framework Core, Npgsql, Serilog, Angular CDK (DragDrop) (013-task-tracking)
+- PostgreSQL (Data), Local Filesystem (Evidence) (013-task-tracking)
 
 - .NET 10 (C#) + Entity Framework Core, Npgsql (PostgreSQL), Swashbuckle (OpenAPI) (002-backend-data-services)
 - Serilog (Console + File Logging) for Backend
@@ -16,9 +18,9 @@ Auto-generated from all feature plans. Last updated: 2026-01-22
 ```text
 backend/
   src/
-    LeaveFlow.Api/          # Controllers and API
-    LeaveFlow.Core/         # Entities and Interfaces
-    LeaveFlow.Infrastructure/ # Services and Data Access
+    SaasFlow.Api/          # Controllers and API
+    SaasFlow.Core/         # Entities and Interfaces
+    SaasFlow.Infrastructure/ # Services and Data Access
 frontend/
   src/app/
     core/services/          # API services
@@ -51,7 +53,7 @@ frontend/
 
 ```bash
 # Backend
-cd backend/src/LeaveFlow.Api
+cd backend/src/SaasFlow.Api
 dotnet build
 dotnet run
 
@@ -67,9 +69,10 @@ npm run dev
 - Angular: Use standalone components with signals for state management
 
 ## Recent Changes
+- 013-task-tracking: Added .NET 10 (C#), Angular 18+ + Entity Framework Core, Npgsql, Serilog, Angular CDK (DragDrop)
+- 013-task-tracking: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
 
 - 002-backend-data-services: Added .NET 10 (C#) + Entity Framework Core, Npgsql (PostgreSQL), Swashbuckle (OpenAPI)
-- 004-leave-approval-assignment: Implemented admin ability to assign leave approvers, with default assignment to company admin for new users.
   - US1: Employee Onboarding - Create new employees with documents
   - US2: Employee Profile Management - View/update employee details
   - US3: Employment Details Tracking - Manage employment history
@@ -80,15 +83,12 @@ npm run dev
   - US8: Overtime Request & Approval - OT request workflow
   - US9: Work Schedule Management - Define and assign schedules
   - US10: WFH Request & Tracking - Remote work requests
-- Fix: Resolved issue preventing department parent updates by integrating 'Move' API in frontend.
-- 011-sales-department: Sales Department Module (In Progress)
   - US1: Customer/Client Management - CRM with contact management
   - US2: Quotation Creation & Management - 13-section professional quotations with PDF
   - US3: Project Pipeline & Tracking - Kanban-style project management
   - US4: Work Interval Notifications - Automated reminders and follow-ups
   - US5: Sales Dashboard & Analytics - Metrics, funnel, team performance
   - US6: Product/Service Catalog - Catalog management for quotations
-- 012-finance-accounting: Finance & Accounting Module (Completed)
   - US1: Invoice Lifecycle Management - Thai VAT/WHT compliant invoicing with PDF
   - US2: Accounts Receivable Management - Payment tracking and AR Aging
   - US3: Accounts Payable Management - Vendor billing and Payment Vouchers

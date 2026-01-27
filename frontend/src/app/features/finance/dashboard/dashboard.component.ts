@@ -8,111 +8,190 @@ import { FinanceService, FinanceDashboardStatsDto } from '../../../core/services
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <div class="p-6">
-      <div class="mb-8">
-        <h1 class="text-2xl font-bold text-gray-900">Finance Dashboard</h1>
-        <p class="text-sm text-gray-500">Overview of your financial status</p>
+    <div class="container mx-auto px-4 py-6">
+      <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Finance Dashboard</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Overview of your financial status</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Pending Invoices -->
-        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Pending Invoices</p>
-              <h3 class="text-2xl font-bold text-gray-900">{{ stats()?.pendingInvoicesAmount | number:'1.2-2' }}</h3>
-              <p class="text-sm text-gray-500 mt-1">{{ stats()?.pendingInvoicesCount }} invoices</p>
-            </div>
-            <div class="p-2 bg-blue-50 rounded-full">
-              <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5">
+          <div class="flex items-center justify-between">
+            <div class="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30">
+              <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
               </svg>
             </div>
+            <span class="text-xs font-medium px-2 py-1 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
+               {{ stats()?.pendingInvoicesCount }} pending
+            </span>
           </div>
-          <div class="mt-4">
-             <a routerLink="../invoices" class="text-sm font-medium text-blue-600 hover:text-blue-800">View Invoices &rarr;</a>
+          <p class="mt-3 text-2xl font-bold text-gray-900 dark:text-white">
+             {{ stats()?.pendingInvoicesAmount | number:'1.2-2' }}
+          </p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Receivables (AR)</p>
+          <div class="mt-2">
+             <a routerLink="../invoices" class="text-xs font-medium text-blue-600 hover:text-blue-500">View Invoices &rarr;</a>
           </div>
         </div>
 
-        <!-- Overdue Invoices -->
-        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-red-500">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Overdue Invoices</p>
-              <h3 class="text-2xl font-bold text-gray-900">{{ stats()?.overdueInvoicesAmount | number:'1.2-2' }}</h3>
-              <p class="text-sm text-gray-500 mt-1">{{ stats()?.overdueInvoicesCount }} overdue</p>
-            </div>
-            <div class="p-2 bg-red-50 rounded-full">
-              <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <!-- Overdue -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5">
+           <div class="flex items-center justify-between">
+            <div class="p-2 rounded-full bg-red-100 dark:bg-red-900/30">
+              <svg class="w-5 h-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
               </svg>
             </div>
+            <span class="text-xs font-medium px-2 py-1 rounded-full bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">
+               {{ stats()?.overdueInvoicesCount }} overdue
+            </span>
           </div>
-           <div class="mt-4">
-             <a routerLink="../reports/ar-aging" class="text-sm font-medium text-red-600 hover:text-red-800">View Aging &rarr;</a>
+          <p class="mt-3 text-2xl font-bold text-gray-900 dark:text-white">
+             {{ stats()?.overdueInvoicesAmount | number:'1.2-2' }}
+          </p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Overdue Amount</p>
+           <div class="mt-2">
+             <a routerLink="../reports/ar-aging" class="text-xs font-medium text-red-600 hover:text-red-500">View Aging &rarr;</a>
           </div>
         </div>
 
-        <!-- Pending Bills -->
-        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-orange-500">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Bills to Pay</p>
-              <h3 class="text-2xl font-bold text-gray-900">{{ stats()?.pendingBillsAmount | number:'1.2-2' }}</h3>
-              <p class="text-sm text-gray-500 mt-1">{{ stats()?.pendingBillsCount }} bills</p>
-            </div>
-            <div class="p-2 bg-orange-50 rounded-full">
-              <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <!-- Bills -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5">
+          <div class="flex items-center justify-between">
+            <div class="p-2 rounded-full bg-orange-100 dark:bg-orange-900/30">
+               <svg class="w-5 h-5 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
               </svg>
             </div>
+             <span class="text-xs font-medium px-2 py-1 rounded-full bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400">
+               {{ stats()?.pendingBillsCount }} bills
+            </span>
           </div>
-           <div class="mt-4">
-             <a routerLink="../bills" class="text-sm font-medium text-orange-600 hover:text-orange-800">View Bills &rarr;</a>
+          <p class="mt-3 text-2xl font-bold text-gray-900 dark:text-white">
+             {{ stats()?.pendingBillsAmount | number:'1.2-2' }}
+          </p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Payables (AP)</p>
+           <div class="mt-2">
+             <a routerLink="../bills" class="text-xs font-medium text-orange-600 hover:text-orange-500">View Bills &rarr;</a>
           </div>
         </div>
-        
-         <!-- Approval Queue -->
-        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-purple-500">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-sm font-medium text-gray-500 mb-1">Approval Queue</p>
-              <h3 class="text-2xl font-bold text-gray-900">{{ stats()?.pendingApprovalsCount }}</h3>
-              <p class="text-sm text-gray-500 mt-1">Pending items</p>
-            </div>
-            <div class="p-2 bg-purple-50 rounded-full">
-              <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-              </svg>
-            </div>
-          </div>
-           <div class="mt-4">
-             <a routerLink="../approvals" class="text-sm font-medium text-purple-600 hover:text-purple-800">Review Items &rarr;</a>
-          </div>
+
+        <!-- Cash/Bank -->
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5">
+           <div class="flex items-center justify-between">
+             <div class="p-2 rounded-full bg-teal-100 dark:bg-teal-900/30">
+               <svg class="w-5 h-5 text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+               </svg>
+             </div>
+           </div>
+           
+           @if (stats()?.bankBalances?.length) {
+              <div class="mt-3 space-y-1">
+                 @for (acc of stats()?.bankBalances; track acc.accountName) {
+                    <div class="flex justify-between text-sm">
+                       <span class="text-gray-500">{{ acc.accountName }}</span>
+                       <span class="font-semibold text-gray-900 dark:text-white">{{ acc.balance | number:'1.2-2' }}</span>
+                    </div>
+                 }
+              </div>
+           } @else {
+               <p class="mt-3 text-2xl font-bold text-gray-900 dark:text-white">0.00</p>
+               <p class="text-sm text-gray-500 dark:text-gray-400">Total Cash & Bank</p>
+           }
         </div>
       </div>
-      
-      <!-- Quick Actions -->
-       <div class="bg-white rounded-lg shadow p-6">
-           <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
-           <div class="flex flex-wrap gap-4">
-               <a routerLink="../invoices/new" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
-                   Create Invoice
-               </a>
-               <a routerLink="../bills/new" class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700">
-                   Record Bill
-               </a>
-                <a routerLink="../receipts/new" class="inline-flex items-center px-4 py-2 border border-blue-600 rounded-md shadow-sm text-sm font-medium text-blue-600 bg-white hover:bg-blue-50">
-                   Receive Payment
-               </a>
-                <a routerLink="../payment-vouchers/new" class="inline-flex items-center px-4 py-2 border border-orange-600 rounded-md shadow-sm text-sm font-medium text-orange-600 bg-white hover:bg-orange-50">
-                   Make Payment
-               </a>
-               <a routerLink="../journal-entries/new" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
-                   Journal Entry
-               </a>
-           </div>
-       </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+         <!-- Recent Invoices -->
+         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Recent Invoices</h3>
+            <div class="overflow-x-auto">
+               <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                  <thead class="bg-gray-50 dark:bg-gray-700">
+                     <tr>
+                        <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Invoice</th>
+                        <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Customer</th>
+                        <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Amount</th>
+                        <th class="px-3 py-2 text-center text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Status</th>
+                     </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                     @for (inv of stats()?.recentInvoices; track inv.id) {
+                     <tr>
+                        <td class="px-3 py-2 text-sm font-medium text-blue-600">
+                           <a [routerLink]="['../invoices', inv.id]">{{ inv.invoiceNumber }}</a>
+                        </td>
+                        <td class="px-3 py-2 text-sm text-gray-500 dark:text-gray-300 truncate max-w-[120px]" [title]="inv.customerName">
+                           {{ inv.customerName }}
+                        </td>
+                        <td class="px-3 py-2 text-sm text-right text-gray-900 dark:text-white">
+                           {{ inv.amount | number:'1.2-2' }}
+                        </td>
+                        <td class="px-3 py-2 text-center">
+                           <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                              [class.bg-green-100]="inv.status === 'Paid'" [class.text-green-800]="inv.status === 'Paid'"
+                              [class.bg-yellow-100]="inv.status === 'Pending'" [class.text-yellow-800]="inv.status === 'Pending'"
+                              [class.bg-red-100]="inv.status === 'Overdue'" [class.text-red-800]="inv.status === 'Overdue'">
+                              {{ inv.status }}
+                           </span>
+                        </td>
+                     </tr>
+                     }
+                     @if (!stats()?.recentInvoices?.length) {
+                        <tr>
+                           <td colspan="4" class="px-3 py-4 text-center text-sm text-gray-500">No recent invoices</td>
+                        </tr>
+                     }
+                  </tbody>
+               </table>
+            </div>
+         </div>
+
+         <!-- Quick Actions -->
+         <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-4">
+                 <a routerLink="../invoices/new" class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors group">
+                     <div class="p-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 group-hover:bg-blue-200 dark:group-hover:bg-blue-800/40">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                     </div>
+                     <span class="mt-2 text-sm font-medium text-gray-900 dark:text-white">New Invoice</span>
+                 </a>
+
+                 <a routerLink="../bills/new" class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:border-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20 transition-colors group">
+                     <div class="p-2 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 group-hover:bg-orange-200 dark:group-hover:bg-orange-800/40">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                     </div>
+                     <span class="mt-2 text-sm font-medium text-gray-900 dark:text-white">Record Bill</span>
+                 </a>
+                 
+                 <a routerLink="../receipts/new" class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:border-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors group">
+                     <div class="p-2 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 group-hover:bg-green-200 dark:group-hover:bg-green-800/40">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                     </div>
+                     <span class="mt-2 text-sm font-medium text-gray-900 dark:text-white">Receive Payment</span>
+                 </a>
+                 
+                 <a routerLink="../payment-vouchers/new" class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:border-purple-500 hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-colors group">
+                     <div class="p-2 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 group-hover:bg-purple-200 dark:group-hover:bg-purple-800/40">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        </svg>
+                     </div>
+                     <span class="mt-2 text-sm font-medium text-gray-900 dark:text-white">Make Payment</span>
+                 </a>
+            </div>
+         </div>
+      </div>
     </div>
   `
 })

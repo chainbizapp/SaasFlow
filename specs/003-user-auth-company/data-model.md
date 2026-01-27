@@ -16,7 +16,7 @@ This feature introduces two new entities and extends one existing entity:
 
 ### 1. Company (NEW)
 
-**Purpose**: Represents an organization using LeaveFlow. Root entity for data isolation.
+**Purpose**: Represents an organization using SaasFlow. Root entity for data isolation.
 
 **Fields**:
 

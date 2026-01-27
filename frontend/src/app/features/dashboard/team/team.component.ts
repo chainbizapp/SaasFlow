@@ -30,6 +30,7 @@ export class TeamComponent implements OnInit {
     expandedMemberId: number | null = null;
     editingBalance: { memberId: number; leaveTypeId: number; value: number } | null = null;
     editingApprover: { memberId: number; approverId: number | null } | null = null;
+    editingTaskNickName: { memberId: number; taskNickName: string | null } | null = null;
 
     // Leave Types state
     leaveTypes: LeaveType[] = [];
@@ -160,6 +161,40 @@ export class TeamComponent implements OnInit {
         this.editingApprover = { memberId: member.id, approverId: member.approverId || null };
     }
 
+    // Role management
+    editingRole: { memberId: number; role: string } | null = null;
+    availableRoles = ['Admin', 'CompanyAdmin', 'HRAdmin', 'Sales', 'SalesManager', 'Finance', 'FinanceManager', 'Employee', 'Manager'];
+
+    startEditRole(member: TeamMember) {
+        this.editingRole = { memberId: member.id, role: member.role };
+    }
+
+    saveRole() {
+        if (!this.editingRole) return;
+
+        this.loading = true;
+        this.teamService.updateUserRole(
+            this.editingRole.memberId,
+            this.editingRole.role
+        ).subscribe({
+            next: () => {
+                this.loadMembers();
+                this.editingRole = null;
+                this.loading = false;
+                this.success = 'Role updated successfully!';
+                setTimeout(() => this.success = null, 3000);
+            },
+            error: () => {
+                this.error = 'Failed to update role. Please try again.';
+                this.loading = false;
+            }
+        });
+    }
+
+    cancelEditRole() {
+        this.editingRole = null;
+    }
+
     saveApprover() {
         if (!this.editingApprover) return;
 
@@ -184,6 +219,36 @@ export class TeamComponent implements OnInit {
 
     cancelEditApprover() {
         this.editingApprover = null;
+    }
+
+    startEditTaskNickName(member: TeamMember) {
+        this.editingTaskNickName = { memberId: member.id, taskNickName: member.taskNickName || '' };
+    }
+
+    saveTaskNickName() {
+        if (!this.editingTaskNickName) return;
+
+        this.loading = true;
+        this.teamService.updateUserTaskNickName(
+            this.editingTaskNickName.memberId,
+            this.editingTaskNickName.taskNickName
+        ).subscribe({
+            next: () => {
+                this.loadMembers();
+                this.editingTaskNickName = null;
+                this.loading = false;
+                this.success = 'Task nickname updated successfully!';
+                setTimeout(() => this.success = null, 3000);
+            },
+            error: () => {
+                this.error = 'Failed to update task nickname.';
+                this.loading = false;
+            }
+        });
+    }
+
+    cancelEditTaskNickName() {
+        this.editingTaskNickName = null;
     }
 
     getPotentialApprovers(currentMemberId: number): TeamMember[] {

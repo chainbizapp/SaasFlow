@@ -9,11 +9,11 @@
 
 ### User Story 1 - Company Admin Registration (Priority: P1)
 
-The first user from a company visits LeaveFlow and creates an account, becoming the company admin. They register their company name, provide their email address, and set up their account. This establishes the company's presence in the system and creates the foundation for inviting team members.
+The first user from a company visits SaasFlow and creates an account, becoming the company admin. They register their company name, provide their email address, and set up their account. This establishes the company's presence in the system and creates the foundation for inviting team members.
 
 **Why this priority**: This is the entry point for all new companies. Without this capability, no organization can use the system. It's the absolute minimum viable product.
 
-**Independent Test**: Can be fully tested by visiting the registration page, filling out company name and admin email, and verifying that a new company and admin user are created in the system. Delivers the value of allowing a company to start using LeaveFlow.
+**Independent Test**: Can be fully tested by visiting the registration page, filling out company name and admin email, and verifying that a new company and admin user are created in the system. Delivers the value of allowing a company to start using SaasFlow.
 
 **Acceptance Scenarios**:
 
@@ -101,7 +101,7 @@ Users from one company can only see and interact with data (leave requests, bala
 
 ### Key Entities
 
-- **Company**: Represents an organization using LeaveFlow. Has a name and creation date. The root entity for multi-tenancy.
+- **Company**: Represents an organization using SaasFlow. Has a name and creation date. The root entity for multi-tenancy.
 - **User**: Represents an individual account. Has email (username), password hash, full name, and role (admin or employee). Belongs to exactly one Company.
 - **Invitation**: Represents an invitation link created by a company admin. Has a unique token, target company, creation date, and expiration date.
 - **Session**: Represents an active user login. Contains user identification and the company context for data isolation.

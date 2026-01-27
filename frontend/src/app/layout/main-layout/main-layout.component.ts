@@ -10,10 +10,15 @@ import { CompanySwitcherComponent } from '../../features/finance/shared/componen
    standalone: true,
    imports: [RouterOutlet, CommonModule, SidebarComponent, NotificationBadgeComponent, CompanySwitcherComponent],
    template: `
-    <div class="flex h-screen bg-gray-50">
+    <div class="flex h-screen bg-transparent">
       <!-- Desktop Sidebar -->
-      <aside class="w-64 hidden md:block">
-        <app-sidebar></app-sidebar>
+      <aside 
+        [class.w-64]="!isSidebarCollapsed" 
+        [class.w-0]="isSidebarCollapsed" 
+        class="hidden md:block transition-all duration-300 ease-in-out bg-white overflow-hidden border-r border-gray-200">
+        <div class="w-64">
+           <app-sidebar></app-sidebar>
+        </div>
       </aside>
 
       <!-- Mobile Sidebar (Drawer) -->
@@ -38,14 +43,16 @@ import { CompanySwitcherComponent } from '../../features/finance/shared/componen
       }
 
       <!-- Main Content -->
-      <div class="flex-1 flex flex-col overflow-hidden">
+      <div class="flex-1 flex flex-col overflow-hidden bg-gray-50">
         <header class="h-16 bg-white border-b border-gray-200 flex items-center px-4 sm:px-6 lg:px-8 justify-between">
            <div class="flex items-center">
-              <button type="button" class="-ml-2 mr-2 md:hidden p-2 text-gray-500 rounded-md hover:bg-gray-100" (click)="toggleMobileMenu()">
-                 <span class="sr-only">Open sidebar</span>
-                 <span class="text-2xl">☰</span>
+              <button type="button" class="-ml-2 mr-4 p-2 text-gray-400 hover:text-gray-600 rounded-md hover:bg-gray-100 transition-colors" (click)="toggleSidebar()">
+                 <span class="sr-only">Toggle sidebar</span>
+                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                 </svg>
               </button>
-              <h1 class="text-xl font-semibold text-gray-900">Dashboard</h1>
+              <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-blue-500">SaasFlow</h1>
            </div>
            <!-- Header Actions -->
            <div class="flex items-center gap-4">
@@ -64,6 +71,17 @@ import { CompanySwitcherComponent } from '../../features/finance/shared/componen
 })
 export class MainLayoutComponent {
    isMobileMenuOpen = false;
+   isSidebarCollapsed = false;
+
+   toggleSidebar() {
+      // On mobile, toggle the drawer
+      if (window.innerWidth < 768) {
+         this.isMobileMenuOpen = !this.isMobileMenuOpen;
+      } else {
+         // On desktop, toggle the side menu visibility
+         this.isSidebarCollapsed = !this.isSidebarCollapsed;
+      }
+   }
 
    toggleMobileMenu() {
       this.isMobileMenuOpen = !this.isMobileMenuOpen;

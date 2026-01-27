@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CustomerService } from '../../../../core/services/sales/customer.service';
-import { Customer, CustomerListResponse } from '../../../../core/models/sales/customer.model';
+import { Customer, CustomerListResponse, CustomerStage, CUSTOMER_STAGE_LABELS } from '../../../../core/models/sales/customer.model';
 
 @Component({
     selector: 'app-customer-list',
@@ -14,6 +14,7 @@ import { Customer, CustomerListResponse } from '../../../../core/models/sales/cu
 export class CustomerListComponent implements OnInit {
     private readonly customerService = inject(CustomerService);
     Math = Math;  // Expose Math for template
+    stageLabels = CUSTOMER_STAGE_LABELS;
 
     // State
     customers = signal<Customer[]>([]);
@@ -22,6 +23,7 @@ export class CustomerListComponent implements OnInit {
     pageSize = signal(20);
     searchQuery = signal('');
     selectedTags = signal('');
+    showActiveOnly = signal(false);
     sortBy = signal('createdAt');
     sortDescending = signal(true);
     isLoading = signal(false);
@@ -45,6 +47,7 @@ export class CustomerListComponent implements OnInit {
             this.pageSize(),
             this.searchQuery() || undefined,
             this.selectedTags() || undefined,
+            this.showActiveOnly() ? CustomerStage.Active : undefined,
             this.sortBy(),
             this.sortDescending()
         ).subscribe({
@@ -62,6 +65,12 @@ export class CustomerListComponent implements OnInit {
     }
 
     onSearch(): void {
+        this.currentPage.set(1);
+        this.loadCustomers();
+    }
+
+    onToggleActive(): void {
+        this.showActiveOnly.update(v => !v);
         this.currentPage.set(1);
         this.loadCustomers();
     }

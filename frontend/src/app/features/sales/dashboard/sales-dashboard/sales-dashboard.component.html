@@ -11,6 +11,16 @@
         <!-- Date Range Filters -->
         <div class="flex items-center gap-3">
             <div class="flex items-center gap-2">
+                <label class="text-sm text-gray-600 dark:text-gray-400">Year:</label>
+                <select [ngModel]="selectedYear()" (ngModelChange)="selectedYear.set(+$event); onYearChange()"
+                    class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500">
+                    @for (year of availableYears; track year) {
+                    <option [value]="year">{{ year }}</option>
+                    }
+                </select>
+            </div>
+            <div class="w-px h-6 bg-gray-300 dark:bg-gray-600 mx-1"></div>
+            <div class="flex items-center gap-2">
                 <label class="text-sm text-gray-600 dark:text-gray-400">From:</label>
                 <input type="date" [ngModel]="fromDate()" (ngModelChange)="fromDate.set($event); onDateChange()"
                     class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500">
@@ -52,6 +62,11 @@
         <!-- Metrics Cards -->
         <app-metrics-cards [metrics]="dashboard()!.metrics" [trends]="dashboard()!.trends">
         </app-metrics-cards>
+
+        <!-- Customer Acquisition Chart -->
+        @if (acquisitionStats()) {
+        <app-customer-acquisition [stats]="acquisitionStats()!"></app-customer-acquisition>
+        }
 
         <!-- Two Column Layout -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">

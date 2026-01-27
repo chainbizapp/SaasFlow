@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
-  title: LeaveFlow Finance & Accounting API
-  description: Finance and Accounting module API for LeaveFlow SaaS platform
+  title: SaasFlow Finance & Accounting API
+  description: Finance and Accounting module API for SaasFlow SaaS platform
   version: 1.0.0
   contact:
-    name: LeaveFlow Team
+    name: SaasFlow Team
 
 servers:
   - url: /api/finance

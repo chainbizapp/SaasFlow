@@ -1,6 +1,0 @@
-@LeaveFlow.Api_HostAddress = http://localhost:5229
-
-GET {{LeaveFlow.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

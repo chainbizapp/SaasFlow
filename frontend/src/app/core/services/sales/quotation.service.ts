@@ -174,7 +174,14 @@ export class QuotationService {
             window.URL.revokeObjectURL(url);
         });
     }
+    printPdf(id: number, quotationNo: string): void {
+        this.generatePdf(id).subscribe(blob => {
+            const url = window.URL.createObjectURL(blob);
+            window.open(url, '_blank');
+            setTimeout(() => window.URL.revokeObjectURL(url), 1000);
 
+        });
+    }
     // ==================== Versioning ====================
 
     /**

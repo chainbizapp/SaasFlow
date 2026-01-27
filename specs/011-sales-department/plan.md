@@ -12,7 +12,7 @@ The Sales Department Module provides a comprehensive sales management system for
 - **Notifications**: Automated reminders for follow-ups, expirations, and milestones
 - **Dashboard & Analytics**: Sales metrics, funnel visualization, and team performance
 
-The implementation leverages the existing LeaveFlow architecture (Angular frontend + .NET 10 backend + PostgreSQL) with a new Sales feature module.
+The implementation leverages the existing SaasFlow architecture (Angular frontend + .NET 10 backend + PostgreSQL) with a new Sales feature module.
 
 ## Technical Context
 
@@ -90,7 +90,7 @@ specs/011-sales-department/
 ```text
 backend/
 ├── src/
-│   ├── LeaveFlow.Api/
+│   ├── SaasFlow.Api/
 │   │   └── Controllers/
 │   │       └── Sales/                    # NEW: Sales controllers
 │   │           ├── CustomersController.cs
@@ -98,7 +98,7 @@ backend/
 │   │           ├── ProjectsController.cs
 │   │           ├── NotificationsController.cs
 │   │           └── CatalogController.cs
-│   ├── LeaveFlow.Core/
+│   ├── SaasFlow.Core/
 │   │   └── Entities/
 │   │       └── Sales/                    # NEW: Sales entities
 │   │           ├── Customer.cs
@@ -109,7 +109,7 @@ backend/
 │   │           ├── CatalogItem.cs
 │   │           ├── SalesNotification.cs
 │   │           └── FollowUpReminder.cs
-│   └── LeaveFlow.Infrastructure/
+│   └── SaasFlow.Infrastructure/
 │       └── Services/
 │           └── Sales/                    # NEW: Sales services
 │               ├── CustomerService.cs
@@ -119,7 +119,7 @@ backend/
 │               ├── NotificationService.cs
 │               └── CatalogService.cs
 └── tests/
-    └── LeaveFlow.Tests/
+    └── SaasFlow.Tests/
         └── Sales/                        # NEW: Sales tests
             ├── CustomerServiceTests.cs
             ├── QuotationServiceTests.cs
@@ -161,7 +161,7 @@ frontend/
     └── sales/
 ```
 
-**Structure Decision**: Web Application structure following existing LeaveFlow patterns. New Sales module added as a parallel feature module alongside existing HR and Leave modules.
+**Structure Decision**: Web Application structure following existing SaasFlow patterns. New Sales module added as a parallel feature module alongside existing HR and Leave modules.
 
 ## Complexity Tracking
 

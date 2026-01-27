@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: LeaveFlow HR - Work Schedules API
+  title: SaasFlow HR - Work Schedules API
   description: API for managing work schedules and shifts
   version: 1.0.0
   

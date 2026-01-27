@@ -48,12 +48,12 @@ specs/002-backend-data-services/
 ```text
 backend/
 ├── src/
-│   ├── LeaveFlow.Api/            # Entry point, Controllers
-│   ├── LeaveFlow.Core/           # Domain Entities, Interfaces
-│   └── LeaveFlow.Infrastructure/ # EF Core, Repositories
+│   ├── SaasFlow.Api/            # Entry point, Controllers
+│   ├── SaasFlow.Core/           # Domain Entities, Interfaces
+│   └── SaasFlow.Infrastructure/ # EF Core, Repositories
 └── tests/
-    ├── LeaveFlow.UnitTests/
-    └── LeaveFlow.IntegrationTests/
+    ├── SaasFlow.UnitTests/
+    └── SaasFlow.IntegrationTests/
 ```
 
 **Structure Decision**: Clean Architecture with 3-layer separation. `Api` depends on `Core` and `Infrastructure`. `Infrastructure` depends on `Core`. `Core` has NO dependencies.

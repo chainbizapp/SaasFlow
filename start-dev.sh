@@ -1,5 +1,5 @@
 #!/bin/bash
-echo "Starting LeaveFlow Dev Environment..."
+echo "Starting SaasFlow Dev Environment..."
 
 # Check Docker
 if ! docker info > /dev/null 2>&1; then
@@ -22,7 +22,7 @@ lsof -ti:4200 | xargs kill -9 2>/dev/null
 
 echo "Starting Backend..."
 cd backend
-dotnet run --project src/LeaveFlow.Api/LeaveFlow.Api.csproj &
+dotnet run --project src/SaasFlow.Api/SaasFlow.Api.csproj &
 BACKEND_PID=$!
 
 # Start Frontend

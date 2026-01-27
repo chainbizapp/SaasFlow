@@ -1,15 +1,15 @@
 openapi: 3.0.3
 info:
-  title: LeaveFlow Authentication & Company Management API
+  title: SaasFlow Authentication & Company Management API
   description: API endpoints for user authentication, company registration, and invitation management
   version: 1.0.0
   contact:
-    name: LeaveFlow Development Team
+    name: SaasFlow Development Team
 
 servers:
   - url: http://localhost:5229/api
     description: Local development server
-  - url: https://api.leaveflow.com/api
+  - url: https://api.saasflow.com/api
     description: Production server
 
 paths:

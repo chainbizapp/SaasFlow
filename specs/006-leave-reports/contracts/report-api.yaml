@@ -1,6 +1,6 @@
 openapi: 3.0.0
 info:
-  title: LeaveFlow Reports API
+  title: SaasFlow Reports API
   version: 1.0.0
 paths:
   /api/reports/leave-summary:

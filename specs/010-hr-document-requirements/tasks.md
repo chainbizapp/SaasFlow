@@ -6,15 +6,15 @@
 ## Phase 1: Setup
 - [x] T001 [P] Create HR Settings feature module in `frontend/src/app/features/hr/settings/` and register routes.
 - [x] T002 [P] Create `DocumentRequirementService` and interfaces in `frontend/src/app/core/services/document-requirement.service.ts`.
-- [x] T003 Create `DocumentStage` enum in `backend/src/LeaveFlow.Core/Enums/DocumentStage.cs` and `frontend/src/app/core/enums/document-stage.enum.ts`.
+- [x] T003 Create `DocumentStage` enum in `backend/src/SaasFlow.Core/Enums/DocumentStage.cs` and `frontend/src/app/core/enums/document-stage.enum.ts`.
 
 ## Phase 2: Foundational (Backend Core & Infrastructure)
-- [x] T004 Define `DocumentRequirement` entity in `backend/src/LeaveFlow.Core/Entities/DocumentRequirement.cs`.
-- [x] T005 Update `EmployeeDocument` entity with `DocumentRequirementId` in `backend/src/LeaveFlow.Core/Entities/EmployeeDocument.cs`.
-- [x] T006 Update `AppDbContext` with new DbSet and entity configurations in `backend/src/LeaveFlow.Infrastructure/Data/AppDbContext.cs`.
-- [x] T007 Generate and apply EF Core migration `AddDocumentRequirements` in `backend/src/LeaveFlow.Infrastructure/Migrations`.
-- [x] T008 Implement `DocumentRequirementService` backend logic (CRUD + File Handling) in `backend/src/LeaveFlow.Infrastructure/Services/DocumentRequirementService.cs`.
-- [x] T009 Implement `DocumentRequirementsController` with CRUD endpoints and template download in `backend/src/LeaveFlow.Api/Controllers/DocumentRequirementsController.cs`.
+- [x] T004 Define `DocumentRequirement` entity in `backend/src/SaasFlow.Core/Entities/DocumentRequirement.cs`.
+- [x] T005 Update `EmployeeDocument` entity with `DocumentRequirementId` in `backend/src/SaasFlow.Core/Entities/EmployeeDocument.cs`.
+- [x] T006 Update `AppDbContext` with new DbSet and entity configurations in `backend/src/SaasFlow.Infrastructure/Data/AppDbContext.cs`.
+- [x] T007 Generate and apply EF Core migration `AddDocumentRequirements` in `backend/src/SaasFlow.Infrastructure/Migrations`.
+- [x] T008 Implement `DocumentRequirementService` backend logic (CRUD + File Handling) in `backend/src/SaasFlow.Infrastructure/Services/DocumentRequirementService.cs`.
+- [x] T009 Implement `DocumentRequirementsController` with CRUD endpoints and template download in `backend/src/SaasFlow.Api/Controllers/DocumentRequirementsController.cs`.
 
 ## Phase 3: User Story 1 - Document Requirement Configuration
 - [x] T010 [P] [US1] Create `DocumentRequirementListComponent` (List/Grid view) in `frontend/src/app/features/hr/settings/document-requirements/requirement-list/`.

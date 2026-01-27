@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators, F
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FinanceService, FinanceInvoice, FinanceInvoiceLineItem } from '../../../../core/services/finance.service';
 import { CustomerService } from '../../../../core/services/sales/customer.service';
+import { CompanyService } from '../../../../core/services/company.service';
 import { Customer } from '../../../../core/models/sales/customer.model';
 import { LineItemEditorComponent, LineItem } from '../../shared/components/line-item-editor/line-item-editor.component';
 import { FormErrorComponent } from '../../shared/components/form-error/form-error.component';
@@ -199,6 +200,7 @@ export class InvoiceFormComponent implements OnInit {
   private router = inject(Router);
   private financeService = inject(FinanceService);
   private customerService = inject(CustomerService);
+  private companyService = inject(CompanyService);
 
   isEdit = false;
   isSaving = signal(false);
@@ -238,6 +240,14 @@ export class InvoiceFormComponent implements OnInit {
       this.isEdit = true;
       this.invoiceId = parseInt(id);
       this.loadInvoice(this.invoiceId);
+    } else {
+      // Load company defaults for new invoice
+      this.companyService.getCompanyDetails().subscribe(c => {
+        if (c) {
+          const defaultNotes = c.defaultInvoiceNotes || `Payment to ${c.name}\nBank: [Bank Name]\nAccount: [Account No]`;
+          this.invoiceForm.patchValue({ notes: defaultNotes });
+        }
+      });
     }
   }
 

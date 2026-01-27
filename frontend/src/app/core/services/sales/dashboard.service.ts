@@ -88,6 +88,17 @@ export class DashboardService {
     }
 
     /**
+     * Get acquisition stats
+     */
+    getAcquisitionStats(year?: number): Observable<any> {
+        let params = new HttpParams();
+        if (year) {
+            params = params.set('year', year.toString());
+        }
+        return this.http.get<any>(`${this.apiUrl}/acquisition`, { params });
+    }
+
+    /**
      * Format currency for display
      */
     formatCurrency(amount: number): string {

@@ -15,7 +15,7 @@
 
 ## Path Conventions
 
-- **Backend**: `backend/src/LeaveFlow.Api/`, `backend/src/LeaveFlow.Core/`, `backend/src/LeaveFlow.Infrastructure/`
+- **Backend**: `backend/src/SaasFlow.Api/`, `backend/src/SaasFlow.Core/`, `backend/src/SaasFlow.Infrastructure/`
 - **Frontend**: `frontend/src/app/`
 
 ---
@@ -24,13 +24,13 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [x] T001 Create Sales entities directory in backend/src/LeaveFlow.Core/Entities/Sales/
-- [x] T002 Create Sales services directory in backend/src/LeaveFlow.Infrastructure/Services/Sales/
-- [x] T003 Create Sales controllers directory in backend/src/LeaveFlow.Api/Controllers/Sales/
+- [x] T001 Create Sales entities directory in backend/src/SaasFlow.Core/Entities/Sales/
+- [x] T002 Create Sales services directory in backend/src/SaasFlow.Infrastructure/Services/Sales/
+- [x] T003 Create Sales controllers directory in backend/src/SaasFlow.Api/Controllers/Sales/
 - [x] T004 [P] Create frontend sales module directory in frontend/src/app/features/sales/
 - [x] T005 [P] Create frontend sales services directory in frontend/src/app/core/services/sales/
 - [x] T006 [P] Create frontend sales models directory in frontend/src/app/core/models/sales/
-- [x] T007 [P] Install QuestPDF package: `dotnet add backend/src/LeaveFlow.Infrastructure package QuestPDF`
+- [x] T007 [P] Install QuestPDF package: `dotnet add backend/src/SaasFlow.Infrastructure package QuestPDF`
 - [x] T008 Create sales.routes.ts with lazy-loaded routes in frontend/src/app/features/sales/sales.routes.ts
 - [x] T009 Register Sales routes in app.routes.ts under /app/sales prefix
 
@@ -42,13 +42,13 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [x] T010 [P] Create base enums file with QuotationStatus, ProjectStatus, DiscountType, LineItemType, NotificationType in backend/src/LeaveFlow.Core/Enums/SalesEnums.cs
-- [x] T011 [P] Create ISalesAuditableEntity interface extending IAuditableEntity in backend/src/LeaveFlow.Core/Interfaces/IAuditableEntity.cs
-- [x] T012 [P] Create QuotationNumberGenerator service interface in backend/src/LeaveFlow.Core/Interfaces/IQuotationNumberGenerator.cs
-- [x] T013 [P] Create NumberToWordsService interface in backend/src/LeaveFlow.Core/Interfaces/INumberToWordsService.cs
-- [x] T014 Implement QuotationNumberGenerator with tenant-scoped sequence in backend/src/LeaveFlow.Infrastructure/Services/Sales/QuotationNumberGenerator.cs
-- [x] T015 Implement NumberToWordsService (Thai/English) in backend/src/LeaveFlow.Infrastructure/Services/Sales/NumberToWordsService.cs
-- [x] T016 Register new services in DI container in backend/src/LeaveFlow.Api/Program.cs
+- [x] T010 [P] Create base enums file with QuotationStatus, ProjectStatus, DiscountType, LineItemType, NotificationType in backend/src/SaasFlow.Core/Enums/SalesEnums.cs
+- [x] T011 [P] Create ISalesAuditableEntity interface extending IAuditableEntity in backend/src/SaasFlow.Core/Interfaces/IAuditableEntity.cs
+- [x] T012 [P] Create QuotationNumberGenerator service interface in backend/src/SaasFlow.Core/Interfaces/IQuotationNumberGenerator.cs
+- [x] T013 [P] Create NumberToWordsService interface in backend/src/SaasFlow.Core/Interfaces/INumberToWordsService.cs
+- [x] T014 Implement QuotationNumberGenerator with tenant-scoped sequence in backend/src/SaasFlow.Infrastructure/Services/Sales/QuotationNumberGenerator.cs
+- [x] T015 Implement NumberToWordsService (Thai/English) in backend/src/SaasFlow.Infrastructure/Services/Sales/NumberToWordsService.cs
+- [x] T016 Register new services in DI container in backend/src/SaasFlow.Api/Program.cs
 
 **Checkpoint**: ✅ Foundation ready - user story implementation can now begin
 
@@ -62,24 +62,24 @@
 
 ### Backend - Entities
 
-- [x] T017 [P] [US1] Create Customer entity in backend/src/LeaveFlow.Core/Entities/Sales/Customer.cs ✅
-- [x] T018 [P] [US1] Create FollowUpReminder entity in backend/src/LeaveFlow.Core/Entities/Sales/FollowUpReminder.cs ✅
+- [x] T017 [P] [US1] Create Customer entity in backend/src/SaasFlow.Core/Entities/Sales/Customer.cs ✅
+- [x] T018 [P] [US1] Create FollowUpReminder entity in backend/src/SaasFlow.Core/Entities/Sales/FollowUpReminder.cs ✅
 
 ### Backend - Database
 
-- [x] T019 [US1] Add Customer and FollowUpReminder DbSets to AppDbContext in backend/src/LeaveFlow.Infrastructure/Data/AppDbContext.cs ✅
+- [x] T019 [US1] Add Customer and FollowUpReminder DbSets to AppDbContext in backend/src/SaasFlow.Infrastructure/Data/AppDbContext.cs ✅
 - [x] T020 [US1] Configure Customer entity (indexes, relationships) in AppDbContext OnModelCreating ✅
 - [x] T021 [US1] Create EF migration for Customer and FollowUpReminder: `dotnet ef migrations add AddSalesCustomer` ✅
 - [x] T022 [US1] Apply migration: `dotnet ef database update` ✅
 
 ### Backend - Services
 
-- [x] T023 [US1] Create ICustomerService interface in backend/src/LeaveFlow.Core/Interfaces/ICustomerService.cs ✅
-- [x] T024 [US1] Implement CustomerService (CRUD, search, soft delete) in backend/src/LeaveFlow.Infrastructure/Services/Sales/CustomerService.cs ✅
+- [x] T023 [US1] Create ICustomerService interface in backend/src/SaasFlow.Core/Interfaces/ICustomerService.cs ✅
+- [x] T024 [US1] Implement CustomerService (CRUD, search, soft delete) in backend/src/SaasFlow.Infrastructure/Services/Sales/CustomerService.cs ✅
 
 ### Backend - Controller
 
-- [x] T025 [US1] Create CustomersController with all endpoints per contracts/customers-api.yaml in backend/src/LeaveFlow.Api/Controllers/Sales/CustomersController.cs ✅
+- [x] T025 [US1] Create CustomersController with all endpoints per contracts/customers-api.yaml in backend/src/SaasFlow.Api/Controllers/Sales/CustomersController.cs ✅
 
 ### Frontend - Services & Models
 
@@ -106,9 +106,9 @@
 
 ### Backend - Entities
 
-- [x] T033 [P] [US2] Create Quotation entity (full 13-section structure) in backend/src/LeaveFlow.Core/Entities/Sales/Quotation.cs
-- [x] T034 [P] [US2] Create QuotationLineItem entity in backend/src/LeaveFlow.Core/Entities/Sales/QuotationLineItem.cs
-- [x] T035 [P] [US2] Create PaymentMilestone entity in backend/src/LeaveFlow.Core/Entities/Sales/PaymentMilestone.cs
+- [x] T033 [P] [US2] Create Quotation entity (full 13-section structure) in backend/src/SaasFlow.Core/Entities/Sales/Quotation.cs
+- [x] T034 [P] [US2] Create QuotationLineItem entity in backend/src/SaasFlow.Core/Entities/Sales/QuotationLineItem.cs
+- [x] T035 [P] [US2] Create PaymentMilestone entity in backend/src/SaasFlow.Core/Entities/Sales/PaymentMilestone.cs
 
 ### Backend - Database
 
@@ -119,13 +119,13 @@
 
 ### Backend - Services
 
-- [x] T040 [US2] Create IQuotationService interface in backend/src/LeaveFlow.Core/Interfaces/IQuotationService.cs
-- [x] T041 [US2] Implement QuotationService (CRUD, status transitions, calculations) in backend/src/LeaveFlow.Infrastructure/Services/Sales/QuotationService.cs
-- [x] T042 [US2] Implement QuotationPdfService using QuestPDF in backend/src/LeaveFlow.Infrastructure/Services/Sales/QuotationPdfService.cs
+- [x] T040 [US2] Create IQuotationService interface in backend/src/SaasFlow.Core/Interfaces/IQuotationService.cs
+- [x] T041 [US2] Implement QuotationService (CRUD, status transitions, calculations) in backend/src/SaasFlow.Infrastructure/Services/Sales/QuotationService.cs
+- [x] T042 [US2] Implement QuotationPdfService using QuestPDF in backend/src/SaasFlow.Infrastructure/Services/Sales/QuotationPdfService.cs
 
 ### Backend - Controller
 
-- [x] T043 [US2] Create QuotationsController with all endpoints per contracts/quotations-api.yaml in backend/src/LeaveFlow.Api/Controllers/Sales/QuotationsController.cs
+- [x] T043 [US2] Create QuotationsController with all endpoints per contracts/quotations-api.yaml in backend/src/SaasFlow.Api/Controllers/Sales/QuotationsController.cs
 
 ### Frontend - Services & Models
 
@@ -153,7 +153,7 @@
 
 ### Backend - Entities
 
-- [x] T052 [US3] Create Project entity in backend/src/LeaveFlow.Core/Entities/Sales/Project.cs
+- [x] T052 [US3] Create Project entity in backend/src/SaasFlow.Core/Entities/Sales/Project.cs
 
 ### Backend - Database
 
@@ -164,13 +164,13 @@
 
 ### Backend - Services
 
-- [x] T057 [US3] Create IProjectService interface in backend/src/LeaveFlow.Core/Interfaces/IProjectService.cs
-- [x] T058 [US3] Implement ProjectService (CRUD, pipeline grouping, status updates) in backend/src/LeaveFlow.Infrastructure/Services/Sales/ProjectService.cs
+- [x] T057 [US3] Create IProjectService interface in backend/src/SaasFlow.Core/Interfaces/IProjectService.cs
+- [x] T058 [US3] Implement ProjectService (CRUD, pipeline grouping, status updates) in backend/src/SaasFlow.Infrastructure/Services/Sales/ProjectService.cs
 - [x] T059 [US3] Add convertToProject method in QuotationService for accepted quotations
 
 ### Backend - Controller
 
-- [x] T060 [US3] Create ProjectsController with all endpoints per contracts/projects-api.yaml in backend/src/LeaveFlow.Api/Controllers/Sales/ProjectsController.cs
+- [x] T060 [US3] Create ProjectsController with all endpoints per contracts/projects-api.yaml in backend/src/SaasFlow.Api/Controllers/Sales/ProjectsController.cs
 
 ### Frontend - Services & Models
 
@@ -197,7 +197,7 @@
 
 ### Backend - Entities
 
-- [x] T068 [US4] Create SalesNotification entity in backend/src/LeaveFlow.Core/Entities/Sales/SalesNotification.cs ✅
+- [x] T068 [US4] Create SalesNotification entity in backend/src/SaasFlow.Core/Entities/Sales/SalesNotification.cs ✅
 
 ### Backend - Database
 
@@ -208,14 +208,14 @@
 
 ### Backend - Services
 
-- [x] T073 [US4] Create ISalesNotificationService interface in backend/src/LeaveFlow.Core/Interfaces/ISalesNotificationService.cs ✅
-- [x] T074 [US4] Implement SalesNotificationService (CRUD, scheduling, delivery) in backend/src/LeaveFlow.Infrastructure/Services/Sales/SalesNotificationService.cs ✅
-- [x] T075 [US4] Create NotificationSchedulerService for background processing in backend/src/LeaveFlow.Infrastructure/Services/Sales/NotificationSchedulerService.cs ✅
+- [x] T073 [US4] Create ISalesNotificationService interface in backend/src/SaasFlow.Core/Interfaces/ISalesNotificationService.cs ✅
+- [x] T074 [US4] Implement SalesNotificationService (CRUD, scheduling, delivery) in backend/src/SaasFlow.Infrastructure/Services/Sales/SalesNotificationService.cs ✅
+- [x] T075 [US4] Create NotificationSchedulerService for background processing in backend/src/SaasFlow.Infrastructure/Services/Sales/NotificationSchedulerService.cs ✅
 - [x] T076 [US4] Register background service in Program.cs ✅
 
 ### Backend - Controller
 
-- [x] T077 [US4] Create NotificationsController with all endpoints per contracts/notifications-api.yaml in backend/src/LeaveFlow.Api/Controllers/Sales/NotificationsController.cs ✅
+- [x] T077 [US4] Create NotificationsController with all endpoints per contracts/notifications-api.yaml in backend/src/SaasFlow.Api/Controllers/Sales/NotificationsController.cs ✅
 
 ### Frontend - Services & Models
 
@@ -242,12 +242,12 @@
 
 ### Backend - Services
 
-- [x] T085 [US5] Create ISalesDashboardService interface in backend/src/LeaveFlow.Core/Interfaces/ISalesDashboardService.cs ✅
-- [x] T086 [US5] Implement SalesDashboardService (metrics queries, funnel, team performance) in backend/src/LeaveFlow.Infrastructure/Services/Sales/SalesDashboardService.cs ✅
+- [x] T085 [US5] Create ISalesDashboardService interface in backend/src/SaasFlow.Core/Interfaces/ISalesDashboardService.cs ✅
+- [x] T086 [US5] Implement SalesDashboardService (metrics queries, funnel, team performance) in backend/src/SaasFlow.Infrastructure/Services/Sales/SalesDashboardService.cs ✅
 
 ### Backend - Controller
 
-- [x] T087 [US5] Create DashboardController with all endpoints per contracts/dashboard-api.yaml in backend/src/LeaveFlow.Api/Controllers/Sales/DashboardController.cs ✅
+- [x] T087 [US5] Create DashboardController with all endpoints per contracts/dashboard-api.yaml in backend/src/SaasFlow.Api/Controllers/Sales/DashboardController.cs ✅
 
 ### Frontend - Services & Models
 
@@ -275,7 +275,7 @@
 
 ### Backend - Entities
 
-- [x] T096 [US6] Create CatalogItem entity in backend/src/LeaveFlow.Core/Entities/Sales/CatalogItem.cs ✅
+- [x] T096 [US6] Create CatalogItem entity in backend/src/SaasFlow.Core/Entities/Sales/CatalogItem.cs ✅
 
 ### Backend - Database
 
@@ -286,12 +286,12 @@
 
 ### Backend - Services
 
-- [x] T101 [US6] Create ICatalogService interface in backend/src/LeaveFlow.Core/Interfaces/ICatalogService.cs ✅
-- [x] T102 [US6] Implement CatalogService (CRUD, categories, versioning) in backend/src/LeaveFlow.Infrastructure/Services/Sales/CatalogService.cs ✅
+- [x] T101 [US6] Create ICatalogService interface in backend/src/SaasFlow.Core/Interfaces/ICatalogService.cs ✅
+- [x] T102 [US6] Implement CatalogService (CRUD, categories, versioning) in backend/src/SaasFlow.Infrastructure/Services/Sales/CatalogService.cs ✅
 
 ### Backend - Controller
 
-- [x] T103 [US6] Create CatalogController with all endpoints per contracts/catalog-api.yaml in backend/src/LeaveFlow.Api/Controllers/Sales/CatalogController.cs ✅
+- [x] T103 [US6] Create CatalogController with all endpoints per contracts/catalog-api.yaml in backend/src/SaasFlow.Api/Controllers/Sales/CatalogController.cs ✅
 
 ### Frontend - Services & Models
 
@@ -382,9 +382,9 @@ Within each phase, tasks marked [P] can run in parallel:
 
 ```bash
 # After T032 (US1 complete), launch US2 entity tasks in parallel:
-Task: "Create Quotation entity in backend/src/LeaveFlow.Core/Entities/Sales/Quotation.cs"
-Task: "Create QuotationLineItem entity in backend/src/LeaveFlow.Core/Entities/Sales/QuotationLineItem.cs"
-Task: "Create PaymentMilestone entity in backend/src/LeaveFlow.Core/Entities/Sales/PaymentMilestone.cs"
+Task: "Create Quotation entity in backend/src/SaasFlow.Core/Entities/Sales/Quotation.cs"
+Task: "Create QuotationLineItem entity in backend/src/SaasFlow.Core/Entities/Sales/QuotationLineItem.cs"
+Task: "Create PaymentMilestone entity in backend/src/SaasFlow.Core/Entities/Sales/PaymentMilestone.cs"
 
 # After T039 (migration), launch frontend model in parallel with services:
 Task: "Create Quotation model interfaces in frontend/src/app/core/models/sales/quotation.model.ts"

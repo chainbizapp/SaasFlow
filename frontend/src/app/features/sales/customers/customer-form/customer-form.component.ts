@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CustomerService } from '../../../../core/services/sales/customer.service';
-import { Customer, CUSTOMER_TAGS } from '../../../../core/models/sales/customer.model';
+import { Customer, CUSTOMER_TAGS, CustomerStage, CustomerIndustry, CUSTOMER_STAGE_LABELS, CUSTOMER_INDUSTRY_LABELS } from '../../../../core/models/sales/customer.model';
 
 @Component({
     selector: 'app-customer-form',
@@ -28,6 +28,17 @@ export class CustomerFormComponent implements OnInit {
     availableTags = CUSTOMER_TAGS;
     selectedTags = signal<string[]>([]);
 
+    // Enums for template
+    stages = Object.values(CustomerStage).filter(k => typeof k === 'number').map(key => ({
+        key: key as number,
+        label: CUSTOMER_STAGE_LABELS[key as CustomerStage]
+    }));
+
+    industries = Object.values(CustomerIndustry).filter(k => typeof k === 'number').map(key => ({
+        key: key as number,
+        label: CUSTOMER_INDUSTRY_LABELS[key as CustomerIndustry]
+    }));
+
     form: FormGroup = this.fb.group({
         companyName: ['', [Validators.required, Validators.maxLength(200)]],
         taxId: ['', Validators.maxLength(20)],
@@ -36,6 +47,8 @@ export class CustomerFormComponent implements OnInit {
         contactPosition: ['', Validators.maxLength(100)],
         contactPhone: ['', [Validators.required, Validators.maxLength(20)]],
         contactEmail: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
+        stage: [CustomerStage.Prospect, Validators.required],
+        industry: [CustomerIndustry.Other, Validators.required],
         notes: ['', Validators.maxLength(2000)]
     });
 
@@ -64,6 +77,8 @@ export class CustomerFormComponent implements OnInit {
                     contactPosition: customer.contactPosition || '',
                     contactPhone: customer.contactPhone,
                     contactEmail: customer.contactEmail,
+                    stage: customer.stage,
+                    industry: customer.industry,
                     notes: customer.notes || ''
                 });
 

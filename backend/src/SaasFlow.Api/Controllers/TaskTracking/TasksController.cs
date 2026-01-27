@@ -1,0 +1,173 @@
+using System.Security.Claims;
+using SaasFlow.Api.Dtos.TaskTracking;
+using SaasFlow.Core.Interfaces.TaskTracking;
+using SaasFlow.Core.Interfaces.Finance; // For ICurrentCompanyAccessor
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace SaasFlow.Api.Controllers.TaskTracking;
+
+[ApiController]
+[Route("api/tasks")]
+[Authorize]
+public class TasksController : ControllerBase
+{
+    private readonly ITaskService _taskService;
+    private readonly ICurrentCompanyAccessor _companyAccessor; // Tenant check if needed at controller level, mostly managed by Context, but good to have
+
+    public TasksController(ITaskService taskService, ICurrentCompanyAccessor companyAccessor)
+    {
+        _taskService = taskService;
+        _companyAccessor = companyAccessor;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateTask([FromBody] CreateTaskDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdStr == null || !int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+        var task = await _taskService.CreateAsync(dto.BoardId, dto.ColumnId, dto.Objective, dto.DefinitionOfDone, dto.EvidenceType, dto.Size, userId, dto.Tags, dto.TargetDate);
+        return CreatedAtAction(nameof(GetTaskById), new { id = task.Id }, task);
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetTaskById(int id)
+    {
+        var task = await _taskService.GetByIdAsync(id);
+        if (task == null) return NotFound();
+        return Ok(task);
+    }
+
+    [HttpGet("board")]
+    public async Task<IActionResult> GetMyBoardTasks()
+    {
+        var companyId = _companyAccessor.CompanyId;
+        var tasks = await _taskService.GetByBoardAsync(companyId);
+        return Ok(tasks);
+    }
+    
+    [HttpPut("{id}/move")]
+    public async Task<IActionResult> MoveTask(int id, [FromBody] MoveTaskDto dto)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdStr == null || !int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+        // Check if user has Manager role. 
+        // Assuming "Manager", "Admin", "HRAdmin" etc count. 
+        // For simple check:
+        var isManager = User.IsInRole("Manager") || User.IsInRole("Admin") || User.IsInRole("CompanyAdmin");
+
+        try
+        {
+            var task = await _taskService.MoveAsync(id, dto.TargetColumnId, userId, isManager, dto.BlockerReason, dto.OrderIndex);
+            return Ok(task);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Forbid(ex.Message);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateTask(int id, [FromBody] UpdateTaskDto dto)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        try
+        {
+            var task = await _taskService.UpdateAsync(id, dto.Objective, dto.DefinitionOfDone, dto.EvidenceType, dto.Size, dto.OwnerId, dto.Tags, dto.TargetDate);
+            return Ok(task);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [HttpPost("{id}/evidence")]
+    public async Task<IActionResult> UploadEvidence(int id, [FromForm] IFormFile? file, [FromForm] string? url, [FromForm] string type, [FromServices] ITaskEvidenceService evidenceService)
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdStr == null || !int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+        string value;
+        if (file != null)
+        {
+            var companyId = _companyAccessor.CompanyId;
+            value = await evidenceService.SaveFileAsync(file.OpenReadStream(), file.FileName, companyId);
+        }
+        else if (!string.IsNullOrEmpty(url))
+        {
+            value = url;
+        }
+        else
+        {
+            return BadRequest("File or URL is required");
+        }
+
+        await _taskService.AddEvidenceAsync(id, type, value, userId);
+        return Ok();
+    }
+
+    [HttpGet("board/metrics")]
+    public async Task<IActionResult> GetDashboardMetrics()
+    {
+        var companyId = _companyAccessor.CompanyId;
+        var metrics = await _taskService.GetDashboardMetricsAsync(companyId);
+        return Ok(metrics);
+    }
+
+    [HttpGet("boards")]
+    public async Task<IActionResult> GetBoards()
+    {
+        var companyId = _companyAccessor.CompanyId;
+        var boards = await _taskService.GetBoardsAsync(companyId);
+        return Ok(boards);
+    }
+
+    [HttpPut("column/{columnId}/wip-limit")]
+    public async Task<IActionResult> UpdateColumnWipLimit(int columnId, [FromBody] UpdateColumnWipLimitDto dto)
+    {
+        await _taskService.UpdateColumnWipLimitAsync(columnId, dto.WipLimit);
+        return Ok();
+    }
+
+    [HttpDelete("{taskId}/evidence/{evidenceId}")]
+    public async Task<IActionResult> DeleteEvidence(int taskId, int evidenceId)
+    {
+        try
+        {
+            await _taskService.DeleteEvidenceAsync(taskId, evidenceId);
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+    }
+
+    [HttpGet("tags")]
+    public async Task<IActionResult> GetTags()
+    {
+        var companyId = _companyAccessor.CompanyId;
+        var tags = await _taskService.GetTagsAsync(companyId);
+        return Ok(tags);
+    }
+    
+    [HttpDelete("tags/{tagName}")]
+    public async Task<IActionResult> DeleteTag(string tagName)
+    {
+        var companyId = _companyAccessor.CompanyId;
+        await _taskService.DeleteTagAsync(tagName, companyId);
+        return NoContent();
+    }
+}

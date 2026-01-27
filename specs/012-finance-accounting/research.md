@@ -31,7 +31,7 @@
 **Decision**: ClosedXML
 
 **Rationale**:
-- Already used in LeaveFlow for leave reports (existing in project)
+- Already used in SaasFlow for leave reports (existing in project)
 - Simple API for creating XLSX files
 - No Excel installation required
 - Supports styling, formulas, and large datasets
@@ -295,7 +295,7 @@ public class AccountingPeriod
 | `Sales.Customer`  | Shared (extended) | Finance adds `CustomerFinanceInfo` with 1:1 FK    |
 | `Sales.Quotation` | Reference only    | Finance Invoice can link to originating quotation |
 
-### Existing LeaveFlow
+### Existing SaasFlow
 
 | Component      | Integration                                       |
 | -------------- | ------------------------------------------------- |

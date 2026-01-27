@@ -9,7 +9,7 @@
 
 ## Overview
 
-This specification defines an MVP Finance & Accounting module for the LeaveFlow SaaS platform. The module provides essential financial management capabilities including invoicing (Quotation → Invoice → Receipt), Accounts Receivable (AR), Accounts Payable (AP), basic General Ledger (GL), financial reports, and approval workflows. The system supports multi-company operations within a single tenant and complies with Thai tax regulations (VAT 7%, WHT 3%/5%).
+This specification defines an MVP Finance & Accounting module for the SaasFlow SaaS platform. The module provides essential financial management capabilities including invoicing (Quotation → Invoice → Receipt), Accounts Receivable (AR), Accounts Payable (AP), basic General Ledger (GL), financial reports, and approval workflows. The system supports multi-company operations within a single tenant and complies with Thai tax regulations (VAT 7%, WHT 3%/5%).
 
 ---
 
@@ -18,7 +18,7 @@ This specification defines an MVP Finance & Accounting module for the LeaveFlow 
 ### Session 2026-01-23
 
 - Q: How should Customer data be shared between Sales and Finance departments? → A: **Shared Customer** - Single Customer entity used by both Sales and Finance. Finance adds extra fields (credit limit, payment terms, default revenue account) to existing Sales Customer entity.
-- Q: What is the preferred document numbering format? → A: **PREFIX-YYYY-NNNN** - Year only with 4-digit sequence, resets annually (e.g., `INV-2026-0001`, `RCP-2026-0001`).
+- Q: What is the preferred document numbering format? → A: **PREFIX-YYYY-NNNN** - Year only with 4-digit sequence, resets annually (e.g., `2026-0001`, `RCP-2026-0001`).
 - Q: How should VAT be calculated on invoices? → A: **Configurable per invoice** - User can select VAT-inclusive (prices include VAT) or VAT-exclusive (VAT added on top) when creating each invoice.
 - Q: How should default GL accounts be configured? → A: **System defaults + Customer/Vendor override** - Default accounts (AR, AP, Revenue, Expense, VAT Output/Input) set at company level, with optional custom account mappings per Customer or Vendor.
 - Q: Which Thai Tax Invoice format should be implemented? → A: **Both formats available** - Full Tax Invoice (ใบกำกับภาษีเต็มรูปแบบ) for B2B with all required fields: Seller/Buyer info, tax IDs, branch numbers, item details, VAT breakdown. Abbreviated Tax Invoice (ใบกำกับภาษีอย่างย่อ) for retail/B2C < 1,000 THB with simplified fields.
@@ -49,11 +49,11 @@ An Accountant at a small business needs to create a quotation for a customer, co
 
 **Acceptance Scenarios**:
 
-1. **Given** an authenticated Accountant, **When** they create a new quotation with line items, customer details, and pricing, **Then** the system generates a quotation with auto-incremented number (format: QT-YYYY-NNNNN) and calculates totals correctly.
+1. **Given** an authenticated Accountant, **When** they create a new quotation with line items, customer details, and pricing, **Then** the system generates a quotation with auto-incremented number (format: QTYYYY-NNNNN) and calculates totals correctly.
 
-2. **Given** an existing quotation, **When** the Accountant converts it to an invoice, **Then** the system creates an invoice with auto-incremented number (format: INV-YYYY-NNNNN), applies VAT 7% on taxable items, and calculates WHT deduction (3% for services, 5% for rent) if applicable.
+2. **Given** an existing quotation, **When** the Accountant converts it to an invoice, **Then** the system creates an invoice with auto-incremented number (format: INVYYYY-NNNNN), applies VAT 7% on taxable items, and calculates WHT deduction (3% for services, 5% for rent) if applicable.
 
-3. **Given** an approved invoice, **When** full payment is recorded, **Then** the system generates a receipt (format: RCP-YYYY-NNNNN), updates invoice status to "Paid", and auto-generates corresponding GL journal entries.
+3. **Given** an approved invoice, **When** full payment is recorded, **Then** the system generates a receipt (format: RCPYYYY-NNNNN), updates invoice status to "Paid", and auto-generates corresponding GL journal entries.
 
 4. **Given** an invoice, **When** the user requests a Tax Invoice, **Then** the system generates a bilingual (TH/EN) PDF document compliant with Thai Revenue Department requirements.
 
@@ -91,9 +91,9 @@ An Accountant needs to manage vendor relationships, record incoming bills, track
 
 1. **Given** an authenticated FinanceAdmin, **When** they create a new vendor, **Then** the system stores vendor master data including name, tax ID, WHT type (3% services / 5% rent / none), banking details, and payment terms.
 
-2. **Given** an authenticated Accountant, **When** they enter a bill, **Then** the system creates a bill record with auto-incremented number (format: BILL-YYYY-NNNNN), calculates applicable WHT deduction, and updates AP balance.
+2. **Given** an authenticated Accountant, **When** they enter a bill, **Then** the system creates a bill record with auto-incremented number (format: BILLYYYY-NNNNN), calculates applicable WHT deduction, and updates AP balance.
 
-3. **Given** an approved bill, **When** the Accountant creates a payment voucher, **Then** the system generates a voucher (format: PV-YYYY-NNNNN), calculates net payment (bill amount minus WHT), and tracks WHT amount for remittance reporting.
+3. **Given** an approved bill, **When** the Accountant creates a payment voucher, **Then** the system generates a voucher (format: PVYYYY-NNNNN), calculates net payment (bill amount minus WHT), and tracks WHT amount for remittance reporting.
 
 4. **Given** AP data exists, **When** the user generates an AP Aging Report, **Then** the report shows amounts categorized by aging buckets for each vendor.
 
@@ -111,7 +111,7 @@ An Accountant needs to maintain a chart of accounts, create manual journal entri
 
 1. **Given** an authenticated FinanceAdmin, **When** they access the chart of accounts, **Then** they can view, add, edit, and deactivate accounts organized by type (Asset, Liability, Equity, Revenue, Expense).
 
-2. **Given** an authenticated Accountant, **When** they create a manual journal entry, **Then** the system requires balanced debits and credits, assigns an auto-incremented number (format: JE-YYYY-NNNNN), and records the entry with date and description.
+2. **Given** an authenticated Accountant, **When** they create a manual journal entry, **Then** the system requires balanced debits and credits, assigns an auto-incremented number (format: JEYYYY-NNNNN), and records the entry with date and description.
 
 3. **Given** transactions have occurred, **When** an invoice is approved or payment recorded, **Then** the system auto-generates corresponding journal entries (AR/Revenue for invoices, Cash/AR for payments, AP/Expense for bills, Cash/AP for payment vouchers).
 
@@ -202,7 +202,7 @@ An Owner needs to manage multiple companies within their tenant, switching betwe
 - **FR-INV-003**: System MUST calculate and display VAT at 7% for taxable items on invoices, with user-selectable VAT mode (inclusive or exclusive) per invoice.
 - **FR-INV-004**: System MUST calculate Withholding Tax (WHT) at configurable rates (3% for services, 5% for rent) when applicable.
 - **FR-INV-005**: System MUST generate Tax Invoice documents in both Thai and English formats compliant with Thai Revenue Department requirements, supporting both Full Tax Invoice (ใบกำกับภาษีเต็มรูปแบบ) and Abbreviated Tax Invoice (ใบกำกับภาษีอย่างย่อ).
-- **FR-INV-006**: System MUST auto-generate sequential document numbers per document type per company following format: PREFIX-YYYY-NNNN (4-digit year, 4-digit sequence, resets annually).
+- **FR-INV-006**: System MUST auto-generate sequential document numbers per document type per company following format: PREFIXYYYY-NNNN (4-digit year, 4-digit sequence, resets annually).
 - **FR-INV-007**: System MUST generate Receipt documents upon payment recording.
 - **FR-INV-008**: System MUST support document status workflow: Draft → Pending Approval → Approved → Issued → Partially Paid → Paid / Cancelled.
 
@@ -325,7 +325,7 @@ An Owner needs to manage multiple companies within their tenant, switching betwe
 5. **Fiscal Year**: Supports standard calendar year (Jan-Dec) and Thai fiscal year (Oct-Sep) configurations.
 6. **Document Storage**: Documents (PDF) stored within platform. External document management integration is out of scope.
 7. **Notifications**: Email notifications for approvals. SMS/Push notifications out of scope.
-8. **Authentication**: Uses existing LeaveFlow authentication system and tenant structure.
+8. **Authentication**: Uses existing SaasFlow authentication system and tenant structure.
 
 ---
 

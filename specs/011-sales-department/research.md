@@ -16,7 +16,7 @@
 - Excellent documentation and active community
 - Supports complex layouts (tables, headers/footers, page numbers)
 - No external dependencies (no Chromium, no wkhtmltopdf)
-- Already similar to the existing approach in LeaveFlow
+- Already similar to the existing approach in SaasFlow
 
 **Alternatives Considered**:
 | Library              | Rejected Because                                               |
@@ -184,7 +184,7 @@ public class Quotation
 - Automatic timestamp and user tracking
 - No manual code in each service
 - Consistent across all Sales entities
-- Uses existing `SaveChangesInterceptor` pattern from LeaveFlow
+- Uses existing `SaveChangesInterceptor` pattern from SaasFlow
 
 **Implementation Pattern**:
 ```csharp
@@ -213,7 +213,7 @@ public interface IAuditableEntity
 **Decision**: Reuse existing FileAttachment infrastructure
 
 **Rationale**:
-- LeaveFlow already has file upload/storage
+- SaasFlow already has file upload/storage
 - Consistent UX and API patterns
 - Supports multiple file types (PDF, images, documents)
 - Linked via polymorphic relationship (EntityType + EntityId)
@@ -273,7 +273,7 @@ All NEEDS CLARIFICATION items have been resolved. Key technology decisions:
 | Notifications     | Polling (Phase 1) → SignalR (Phase 2)      |
 | Currency          | THB default, configurable per quotation    |
 | Audit Trail       | EF Core SaveChangesInterceptor             |
-| File Attachments  | Existing LeaveFlow infrastructure          |
+| File Attachments  | Existing SaasFlow infrastructure          |
 | Dashboard         | Pre-computed metrics with daily refresh    |
 
 Ready to proceed to Phase 1: Design & Contracts.

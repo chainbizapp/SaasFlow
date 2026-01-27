@@ -1,0 +1,6 @@
+@SaasFlow.Api_HostAddress = http://localhost:5229
+
+GET {{SaasFlow.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

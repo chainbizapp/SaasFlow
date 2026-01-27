@@ -8,7 +8,7 @@
 - .NET 10 SDK installed
 - Node.js 20+ and npm
 - PostgreSQL 15+ running
-- LeaveFlow backend and frontend already set up
+- SaasFlow backend and frontend already set up
 
 ## Getting Started
 
@@ -24,10 +24,10 @@ git checkout 008-hr-system
 After creating the new entities, generate and apply migrations:
 
 ```bash
-cd backend/src/LeaveFlow.Api
+cd backend/src/SaasFlow.Api
 
 # Create migration for HR entities
-dotnet ef migrations add AddHREntities -p ../LeaveFlow.Infrastructure -s .
+dotnet ef migrations add AddHREntities -p ../SaasFlow.Infrastructure -s .
 
 # Apply migration
 dotnet ef database update
@@ -39,14 +39,14 @@ dotnet ef database update
 
 ```
 backend/src/
-├── LeaveFlow.Api/
+├── SaasFlow.Api/
 │   └── Controllers/
 │       ├── EmployeesController.cs      # Employee CRUD + documents
 │       ├── DepartmentsController.cs    # Department + org chart
 │       ├── AttendanceController.cs     # Check-in/out + management
 │       ├── WorkSchedulesController.cs  # Schedule management
 │       └── HRRequestsController.cs     # OT + WFH requests
-├── LeaveFlow.Core/
+├── SaasFlow.Core/
 │   ├── Entities/
 │   │   ├── DomainEntities.cs           # Modify: Add EmployeeId to User
 │   │   └── HREntities.cs               # NEW: All HR entities
@@ -56,7 +56,7 @@ backend/src/
 │       ├── IAttendanceService.cs
 │       ├── IWorkScheduleService.cs
 │       └── IHRRequestService.cs
-└── LeaveFlow.Infrastructure/
+└── SaasFlow.Infrastructure/
     ├── Services/
     │   ├── EmployeeService.cs
     │   ├── DepartmentService.cs
@@ -234,7 +234,7 @@ Use [Swagger Editor](https://editor.swagger.io/) or OpenAPI tools to review.
 
 ```bash
 # Terminal 1: Backend
-cd backend/src/LeaveFlow.Api
+cd backend/src/SaasFlow.Api
 dotnet run
 
 # Terminal 2: Frontend
@@ -252,7 +252,7 @@ Access:
 #### Backend Tests
 
 ```bash
-cd backend/tests/LeaveFlow.Tests
+cd backend/tests/SaasFlow.Tests
 dotnet test
 ```
 

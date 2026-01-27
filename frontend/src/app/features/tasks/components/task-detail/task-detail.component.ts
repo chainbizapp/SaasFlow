@@ -1,0 +1,478 @@
+import { Component, EventEmitter, Output, HostListener } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TaskService, TaskItem, UpdateTaskDto } from '../../services/task.service';
+import { TeamService, TeamMember } from '../../../../core/services/team.service';
+import { environment } from '../../../../../environments/environment';
+
+@Component({
+    selector: 'app-task-detail',
+    standalone: true,
+    imports: [CommonModule, ReactiveFormsModule],
+    template: `
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm" *ngIf="isOpen">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden">
+        
+        <!-- Header -->
+        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+          <div class="flex items-center gap-3">
+             <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                <i class="bi bi-pencil-square"></i>
+             </div>
+             <div>
+               <h2 class="text-lg font-bold text-gray-800">Edit Task</h2>
+               <p class="text-xs text-gray-500">Update task details and manage progress</p>
+             </div>
+          </div>
+          <button (click)="close()" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all">
+            <i class="bi bi-x-lg text-sm"></i>
+          </button>
+        </div>
+
+        <div *ngIf="loading" class="flex-grow flex items-center justify-center">
+            <div class="text-center">
+                <div class="animate-spin inline-block w-10 h-10 border-[3px] border-current border-t-transparent text-blue-600 rounded-full mb-3" role="status"></div>
+                <p class="text-sm text-gray-500 font-medium">Loading details...</p>
+            </div>
+        </div>
+        
+        <div *ngIf="!loading && task" class="flex-grow flex overflow-hidden">
+            <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="flex flex-col md:flex-row w-full h-full">
+                
+                <!-- Left Details Column (Scrollable) -->
+                <div class="flex-grow overflow-y-auto p-6 md:p-8 space-y-8 bg-white">
+                    
+                    <!-- Objective -->
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2 flex items-center gap-2">
+                           <i class="bi bi-card-heading text-blue-500"></i> Objective
+                        </label>
+                        <input type="text" formControlName="objective" 
+                               placeholder="What needs to be done?"
+                               class="w-full text-lg font-semibold placeholder-gray-300 border-none border-b-2 border-gray-200 focus:border-blue-500 focus:ring-0 px-0 py-2 transition-colors bg-transparent">
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2 flex items-center gap-2">
+                            <i class="bi bi-list-check text-blue-500"></i> Definition of Done
+                        </label>
+                        <textarea formControlName="definitionOfDone" 
+                                  placeholder="List the criteria for completion..."
+                                  class="w-full h-40 p-4 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition-all resize-none text-gray-700 leading-relaxed"></textarea>
+                    </div>
+
+                    <!-- Evidence Section -->
+                    <div class="pt-6 border-t border-gray-100">
+                        <label class="block text-gray-700 text-sm font-bold mb-4 flex items-center gap-2">
+                            <i class="bi bi-paperclip text-blue-500"></i> Evidence & Attachments
+                        </label>
+                        
+                        <div class="bg-gray-50 rounded-xl border border-gray-200 p-5">
+                            <!-- Helper -->
+                            <div class="flex items-start gap-3 mb-6 bg-blue-50/50 p-3 rounded-lg border border-blue-100/50">
+                                <i class="bi bi-info-circle-fill text-blue-400 mt-0.5"></i>
+                                <div class="text-xs text-blue-800">
+                                    <p class="font-semibold mb-1">Quick Tip</p>
+                                    <p class="opacity-80">You can paste screenshots directly from your clipboard (Ctrl+V) anywhere in this window.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col gap-4">
+                                <!-- Inputs -->
+                                <div class="flex gap-4 items-end">
+                                    <div class="w-1/3">
+                                        <label class="block text-xs font-semibold text-gray-500 mb-1">Type</label>
+                                        <select formControlName="evidenceType" 
+                                                class="w-full bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
+                                            <option [value]="1">Link (URL)</option>
+                                            <option [value]="2">File Upload</option>
+                                            <option [value]="3">Screenshot</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="flex-grow">
+                                        <!-- Link Input -->
+                                        <div *ngIf="editForm.get('evidenceType')?.value == 1" class="flex gap-2">
+                                            <input #evidenceUrl type="url" placeholder="https://example.com/proof" 
+                                                   class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                                            <button type="button" (click)="onUploadEvidence(null, evidenceUrl.value); evidenceUrl.value=''" 
+                                                    class="text-white bg-blue-600 hover:bg-blue-700 font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none shadow-sm transition-colors whitespace-nowrap">
+                                                Add Link
+                                            </button>
+                                        </div>
+
+                                        <!-- File Button -->
+                                        <div *ngIf="editForm.get('evidenceType')?.value != 1">
+                                            <input type="file" (change)="onFileSelected($event)" #fileInput class="hidden">
+                                            <button type="button" (click)="fileInput.click()" 
+                                                    class="w-full text-gray-600 bg-white border border-gray-300 hover:bg-gray-50 hover:border-gray-400 focus:ring-4 focus:outline-none focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center gap-2 transition-all">
+                                                <i class="bi" [class.bi-file-earmark-arrow-up]="editForm.get('evidenceType')?.value == 2" [class.bi-camera]="editForm.get('evidenceType')?.value == 3"></i>
+                                                {{ editForm.get('evidenceType')?.value == 2 ? 'Choose File' : 'Upload Screenshot' }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Evidence List -->
+                                <div *ngIf="task.evidence && task.evidence.length > 0" class="mt-4">
+                                    <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Attached Files</p>
+                                    <div class="grid grid-cols-1 gap-2">
+                                        <div *ngFor="let ev of task.evidence" class="group flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:shadow-sm hover:border-blue-300 transition-all">
+                                            <div class="flex items-center gap-3 overflow-hidden">
+                                                <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-gray-500 flex-shrink-0">
+                                                    <i class="bi" [class.bi-link-45deg]="ev.type === 1" [class.bi-file-earmark-text]="ev.type !== 1"></i>
+                                                </div>
+                                                <div class="flex flex-col overflow-hidden">
+                                                    <a [href]="getEvidenceUrl(ev.value)" target="_blank" class="text-sm font-medium text-gray-700 hover:text-blue-600 truncate transition-colors">{{ ev.value }}</a>
+                                                    <span class="text-[10px] text-gray-400">{{ ev.uploadedAt | date:'MMM d, h:mm a' }}</span>
+                                                </div>
+                                            </div>
+                                            <button type="button" (click)="onDeleteEvidence(ev.id)" 
+                                                    class="text-gray-400 hover:text-red-500 p-2 rounded-full hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar (Meta) -->
+                <div class="w-full md:w-80 border-l border-gray-100 bg-gray-50 p-6 space-y-6 flex-shrink-0 overflow-y-auto">
+                    
+                    <!-- Save Button (Mobile/Top access) -->
+                    <button type="submit" 
+                            class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-bold rounded-lg text-sm px-5 py-3 focus:outline-none shadow-lg shadow-blue-500/30 transition-all transform active:scale-[0.98]">
+                        Save Changes
+                    </button>
+
+                    <!-- Status -->
+                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Status</label>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                            <span class="font-bold text-gray-700">{{ task.column?.name }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Meta Fields -->
+                    <div class="space-y-5">
+                        <!-- Owner -->
+                        <div>
+                            <label class="block text-gray-700 text-xs font-bold mb-1.5 ml-1">Assignee</label>
+                            <div class="relative">
+                                <select formControlName="ownerId" 
+                                        class="appearance-none w-full bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 pr-8 shadow-sm">
+                                    <option [value]="null">Unassigned</option>
+                                    <option *ngFor="let member of members" [value]="member.id">
+                                        {{ member.taskNickName || member.fullName }}
+                                    </option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Size -->
+                        <div>
+                            <label class="block text-gray-700 text-xs font-bold mb-1.5 ml-1">Size</label>
+                             <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" formControlName="size" [value]="1" class="peer sr-only">
+                                    <div class="text-center py-2 border rounded-lg text-xs font-semibold text-gray-500 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-white transition-all">S</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" formControlName="size" [value]="2" class="peer sr-only">
+                                    <div class="text-center py-2 border rounded-lg text-xs font-semibold text-gray-500 peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-600 hover:bg-white transition-all">M</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" formControlName="size" [value]="3" class="peer sr-only">
+                                    <div class="text-center py-2 border rounded-lg text-xs font-semibold text-gray-500 peer-checked:bg-purple-50 peer-checked:border-purple-500 peer-checked:text-purple-600 hover:bg-white transition-all">L</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Date -->
+                        <div>
+                            <label class="block text-gray-700 text-xs font-bold mb-1.5 ml-1">Target Date</label>
+                            <input type="date" formControlName="targetDate" 
+                                   class="bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 shadow-sm">
+                        </div>
+
+                        <!-- Tags -->
+                        <div>
+                            <label class="block text-gray-700 text-xs font-bold mb-1.5 ml-1">Tags</label>
+                            <div class="flex flex-wrap gap-2 mb-3" *ngIf="tags.length > 0">
+                                <span *ngFor="let tag of tags; let i = index" class="animate-fadeIn bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1.5 border border-blue-200 group">
+                                    {{ tag }}
+                                    <button type="button" (click)="removeTag(i)" class="text-blue-400 hover:text-red-500 focus:outline-none transition-colors">
+                                        <i class="bi bi-x-lg text-[10px]"></i>
+                                    </button>
+                                </span>
+                            </div>
+                            
+                            <div class="relative group">
+                                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                    <i class="bi bi-tag text-gray-400"></i>
+                                </div>
+                                <input #tagInput type="text" 
+                                       (input)="onTagInput($event)"
+                                       (focus)="onTagFocus()"
+                                       (keydown.enter)="$event.preventDefault(); addTag($event)"
+                                       (blur)="showTagSuggestions = false"
+                                       placeholder="Add tag..." 
+                                       class="bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2.5 shadow-sm transition-all focus:shadow-md">
+                                
+                                <!-- Suggestions Dropdown -->
+                                <div *ngIf="showTagSuggestions && filteredTags.length > 0" 
+                                     class="absolute bottom-full mb-1 left-0 z-50 w-full bg-white border border-gray-200 rounded-lg shadow-xl max-h-48 overflow-y-auto transform origin-bottom animate-fadeIn">
+                                    <div *ngFor="let tag of filteredTags" 
+                                         class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-colors">
+                                        
+                                        <!-- Tag Name (Clickable) -->
+                                        <div (mousedown)="$event.preventDefault(); selectTag(tag, tagInput)" 
+                                             class="flex-grow text-sm text-gray-700 font-medium truncate pr-2">
+                                            {{ tag }}
+                                        </div>
+
+                                        <!-- Delete Button -->
+                                        <div (mousedown)="deleteSystemTag(tag, $event)" 
+                                             class="flex-shrink-0 text-gray-300 hover:text-red-500 p-1.5 rounded-md hover:bg-red-50 transition-all ml-2"
+                                             title="Delete tag from system">
+                                            <i class="bi bi-trash"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+      </div>
+    </div>
+  `
+})
+export class TaskDetailComponent {
+    @Output() taskUpdated = new EventEmitter<void>();
+
+    isOpen = false;
+    loading = false;
+    task: any | null = null;
+    editForm: FormGroup;
+    members: TeamMember[] = [];
+    tags: string[] = [];
+    availableTags: string[] = [];
+    filteredTags: string[] = [];
+    showTagSuggestions = false;
+
+    constructor(
+        private fb: FormBuilder,
+        private taskService: TaskService,
+        private teamService: TeamService
+    ) {
+        this.editForm = this.fb.group({
+            objective: ['', Validators.required],
+            definitionOfDone: ['', Validators.required],
+            evidenceType: [1, Validators.required],
+            size: [1, Validators.required],
+            targetDate: [''],
+            ownerId: [null]
+        });
+    }
+
+    getEvidenceUrl(value: string): string {
+        if (!value) return '';
+        if (value.startsWith('http')) return value;
+        // Strip /api from the end of apiUrl to get base
+        const baseUrl = environment.apiUrl.replace('/api', '');
+        return `${baseUrl}${value}`;
+    }
+
+    @HostListener('window:paste', ['$event'])
+    onPaste(event: ClipboardEvent) {
+        if (!this.isOpen || !this.task) return;
+
+        const items = event.clipboardData?.items;
+        if (!items) return;
+
+        for (let i = 0; i < items.length; i++) {
+            if (items[i].type.indexOf('image') !== -1) {
+                const blob = items[i].getAsFile();
+                if (blob) {
+                    const fileName = `screenshot_${new Date().getTime()}.png`;
+                    const file = new File([blob], fileName, { type: blob.type });
+
+                    this.editForm.patchValue({ evidenceType: 3 });
+                    this.onUploadEvidence(file, null);
+                    event.preventDefault();
+                    break;
+                }
+            }
+        }
+    }
+
+    open(taskId: number) {
+        this.isOpen = true;
+        this.loading = true;
+        this.loadMembers();
+        this.taskService.getTaskById(taskId).subscribe({
+            next: (task) => {
+                this.task = task;
+                this.editForm.patchValue({
+                    objective: task.objective,
+                    definitionOfDone: task.definitionOfDone,
+                    evidenceType: task.evidenceType,
+                    size: task.size,
+                    targetDate: task.targetDate ? new Date(task.targetDate).toISOString().split('T')[0] : '',
+                    ownerId: task.ownerId
+                });
+                this.tags = task.tags || [];
+                this.loading = false;
+            },
+            error: (err) => {
+                console.error('Failed to load task', err);
+                this.close();
+            }
+        });
+    }
+
+    loadMembers() {
+        this.teamService.getCompanyMembers().subscribe(members => {
+            this.members = members;
+        });
+        this.taskService.getTags().subscribe(tags => {
+            this.availableTags = tags;
+        });
+    }
+
+    close() {
+        this.isOpen = false;
+        this.task = null;
+    }
+
+    onFileSelected(event: any) {
+        const file = event.target.files[0];
+        if (file) {
+            this.onUploadEvidence(file, null);
+        }
+    }
+
+    onUploadEvidence(file: File | null, url: string | null) {
+        if (!this.task) return;
+
+        const typeStr = this.editForm.get('evidenceType')?.value === 1 ? 'Link'
+            : this.editForm.get('evidenceType')?.value === 2 ? 'File'
+                : 'Screenshot';
+
+        this.taskService.uploadEvidence(this.task.id, file, url, typeStr).subscribe({
+            next: () => {
+                this.open(this.task.id);
+            },
+            error: (err) => alert('Upload failed: ' + (err.error?.message || err.message))
+        });
+    }
+
+    onDeleteEvidence(evidenceId: number) {
+        if (!this.task || !confirm('Are you sure you want to delete this evidence?')) return;
+
+        this.taskService.deleteEvidence(this.task.id, evidenceId).subscribe({
+            next: () => {
+                this.open(this.task.id);
+            },
+            error: (err) => alert('Delete failed: ' + (err.error?.message || err.message))
+        });
+    }
+
+    onTagFocus() {
+        // Show all tags that aren't selected yet
+        this.filteredTags = this.availableTags.filter(t => !this.tags.includes(t));
+        this.showTagSuggestions = true;
+    }
+
+    onTagInput(event: any) {
+        const value = (event.target.value || '').toLowerCase().trim();
+        if (value) {
+            this.filteredTags = this.availableTags.filter(t =>
+                t.toLowerCase().includes(value) && !this.tags.includes(t)
+            );
+        } else {
+            // Show all if empty
+            this.filteredTags = this.availableTags.filter(t => !this.tags.includes(t));
+        }
+        this.showTagSuggestions = true;
+    }
+
+    selectTag(tag: string, input: HTMLInputElement) {
+        if (!this.tags.includes(tag)) {
+            this.tags.push(tag);
+        }
+        input.value = '';
+        this.filteredTags = this.availableTags.filter(t => !this.tags.includes(t));
+        this.showTagSuggestions = false;
+        // Keep focus? Maybe input.focus() but better to let user decide
+    }
+
+    addTag(event: any) {
+        const value = (event.target.value || '').trim();
+        if (value) {
+            if (!this.tags.includes(value)) {
+                this.tags.push(value);
+                // Also add to available if new for immediate re-use in this session
+                if (!this.availableTags.includes(value)) {
+                    this.availableTags.push(value);
+                    this.availableTags.sort();
+                }
+            }
+            event.target.value = '';
+            this.filteredTags = this.availableTags.filter(t => !this.tags.includes(t));
+            this.showTagSuggestions = false; // Close after adding
+        }
+    }
+
+    removeTag(index: number) {
+        this.tags.splice(index, 1);
+    }
+
+    deleteSystemTag(tag: string, event: MouseEvent) {
+        event.stopPropagation();
+        event.preventDefault();
+
+        if (!confirm(`Are you sure you want to delete the tag "${tag}" from the system? This will not remove it from existing tasks.`)) {
+            return;
+        }
+
+        this.taskService.deleteTag(tag).subscribe({
+            next: () => {
+                this.availableTags = this.availableTags.filter(t => t !== tag);
+                this.filteredTags = this.filteredTags.filter(t => t !== tag);
+            },
+            error: (err) => alert('Failed to delete tag: ' + (err.error?.message || err.message))
+        });
+    }
+
+    onSubmit() {
+        if (this.editForm.valid && this.task) {
+            const dto: UpdateTaskDto = {
+                ...this.editForm.value,
+                evidenceType: Number(this.editForm.value.evidenceType),
+                size: Number(this.editForm.value.size),
+                ownerId: this.editForm.value.ownerId ? Number(this.editForm.value.ownerId) : undefined,
+                tags: this.tags
+            };
+
+            this.taskService.updateTask(this.task.id, dto).subscribe({
+                next: () => {
+                    this.taskUpdated.emit();
+                    this.close();
+                },
+                error: (err) => console.error('Failed to update task', err)
+            });
+        }
+    }
+}

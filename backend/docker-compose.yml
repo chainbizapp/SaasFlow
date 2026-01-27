@@ -3,14 +3,14 @@ version: '3.8'
 services:
   db:
     image: postgres:17-alpine
-    container_name: leaveflow-db
+    container_name: saasflow-db
     environment:
       - POSTGRES_PASSWORD=password
-      - POSTGRES_DB=leaveflow
+      - POSTGRES_DB=saasflow
     ports:
       - "5433:5432"
     volumes:
-      - leaveflow_data:/var/lib/postgresql/data
+      - saasflow_data:/var/lib/postgresql/data
 
 volumes:
-  leaveflow_data:
+  saasflow_data:

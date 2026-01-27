@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: LeaveFlow HR - Employees API
+  title: SaasFlow HR - Employees API
   description: API for managing employee records in the HR System
   version: 1.0.0
   

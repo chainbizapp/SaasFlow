@@ -66,6 +66,30 @@
                     <p class="mt-1 text-sm text-red-500">Address is required</p>
                     }
                 </div>
+
+                <div>
+                    <label for="stage" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Stage <span class="text-red-500">*</span>
+                    </label>
+                    <select id="stage" formControlName="stage"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                        @for (stage of stages; track stage.key) {
+                        <option [value]="stage.key">{{ stage.label }}</option>
+                        }
+                    </select>
+                </div>
+
+                <div>
+                    <label for="industry" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Industry <span class="text-red-500">*</span>
+                    </label>
+                    <select id="industry" formControlName="industry"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white">
+                        @for (industry of industries; track industry.key) {
+                        <option [value]="industry.key">{{ industry.label }}</option>
+                        }
+                    </select>
+                </div>
             </div>
         </div>
 

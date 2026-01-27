@@ -13,6 +13,8 @@ export interface CompanyDetails {
     phone?: string;
     description?: string;
     logoUrl?: string;
+    defaultInvoiceNotes?: string;
+    defaultQuotationTerms?: string;
 }
 
 export interface UpdateCompanyRequest {
@@ -22,6 +24,8 @@ export interface UpdateCompanyRequest {
     contactName?: string;
     phone?: string;
     description?: string;
+    defaultInvoiceNotes?: string;
+    defaultQuotationTerms?: string;
 }
 
 @Injectable({

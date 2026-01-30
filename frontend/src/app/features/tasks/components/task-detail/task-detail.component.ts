@@ -11,22 +11,32 @@ import { environment } from '../../../../../environments/environment';
     imports: [CommonModule, ReactiveFormsModule],
     template: `
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm" *ngIf="isOpen">
-      <div class="bg-white rounded-xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col overflow-hidden">
+      <div class="bg-white rounded-xl shadow-2xl w-full max-w-7xl h-[85vh] flex flex-col overflow-hidden">
         
         <!-- Header -->
-        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex-shrink-0">
           <div class="flex items-center gap-3">
              <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
                 <i class="bi bi-pencil-square"></i>
              </div>
              <div>
                <h2 class="text-lg font-bold text-gray-800">Edit Task</h2>
-               <p class="text-xs text-gray-500">Update task details and manage progress</p>
              </div>
           </div>
-          <button (click)="close()" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all">
-            <i class="bi bi-x-lg text-sm"></i>
-          </button>
+          <div class="flex items-center gap-3">
+            <button type="button" (click)="deleteTask()" 
+                    class="text-red-500 hover:text-red-700 hover:bg-red-50 font-medium rounded-lg text-sm px-3 py-2 transition-colors border border-transparent hover:border-red-200" title="Delete Task">
+                <i class="bi bi-trash"></i>
+            </button>
+            <button (click)="onSubmit()" 
+                    class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-bold rounded-lg text-sm px-4 py-2 focus:outline-none shadow-md transition-all">
+                Save
+            </button>
+            <div class="w-px h-6 bg-gray-300 mx-1"></div>
+            <button (click)="close()" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all">
+                <i class="bi bi-x-lg text-sm"></i>
+            </button>
+          </div>
         </div>
 
         <div *ngIf="loading" class="flex-grow flex items-center justify-center">
@@ -37,10 +47,10 @@ import { environment } from '../../../../../environments/environment';
         </div>
         
         <div *ngIf="!loading && task" class="flex-grow flex overflow-hidden">
-            <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="flex flex-col md:flex-row w-full h-full">
+            <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="flex w-full h-full">
                 
-                <!-- Left Details Column (Scrollable) -->
-                <div class="flex-grow overflow-y-auto p-6 md:p-8 space-y-8 bg-white">
+                <!-- Main Content (Left) -->
+                <div class="flex-1 overflow-y-auto bg-white p-6 md:p-8 space-y-8">
                     
                     <!-- Objective -->
                     <div>
@@ -52,6 +62,97 @@ import { environment } from '../../../../../environments/environment';
                                class="w-full text-lg font-semibold placeholder-gray-300 border-none border-b-2 border-gray-200 focus:border-blue-500 focus:ring-0 px-0 py-2 transition-colors bg-transparent">
                     </div>
 
+                    <!-- Meta Fields Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                        <!-- Status -->
+                        <div>
+                            <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Status</label>
+                            <div class="bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                                <span class="font-bold text-gray-700 text-sm">{{ task.column?.name }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Assignee -->
+                        <div>
+                            <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Assignee</label>
+                            <div class="relative">
+                                <select formControlName="ownerId" 
+                                        class="appearance-none w-full bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 pr-8 shadow-sm">
+                                    <option [value]="null">Unassigned</option>
+                                    <option *ngFor="let member of members" [value]="member.id">
+                                        {{ member.taskNickName || member.fullName }}
+                                    </option>
+                                </select>
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Size & Date -->
+                        <div class="flex gap-4">
+                            <div class="flex-1">
+                                <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Size</label>
+                                <div class="flex gap-1">
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" formControlName="size" [value]="1" class="peer sr-only">
+                                        <div class="text-center py-2 border rounded-md text-xs font-semibold text-gray-500 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-white transition-all">S</div>
+                                    </label>
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" formControlName="size" [value]="2" class="peer sr-only">
+                                        <div class="text-center py-2 border rounded-md text-xs font-semibold text-gray-500 peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-600 hover:bg-white transition-all">M</div>
+                                    </label>
+                                    <label class="flex-1 cursor-pointer">
+                                        <input type="radio" formControlName="size" [value]="3" class="peer sr-only">
+                                        <div class="text-center py-2 border rounded-md text-xs font-semibold text-gray-500 peer-checked:bg-purple-50 peer-checked:border-purple-500 peer-checked:text-purple-600 hover:bg-white transition-all">L</div>
+                                    </label>
+                                </div>
+                            </div>
+
+                             <div class="flex-1">
+                                <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Due Date</label>
+                                <input type="date" formControlName="targetDate" 
+                                       class="bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 py-2 shadow-sm">
+                            </div>
+                        </div>
+
+                        <!-- Tags -->
+                        <div>
+                            <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Tags</label>
+                            <div class="flex flex-wrap gap-1.5 mb-2" *ngIf="tags.length > 0">
+                                <span *ngFor="let tag of tags; let i = index" class="animate-fadeIn bg-blue-50 text-blue-700 text-[11px] font-semibold px-2 py-0.5 rounded border border-blue-100 flex items-center gap-1 group">
+                                    {{ tag }}
+                                    <button type="button" (click)="removeTag(i)" class="text-blue-300 hover:text-red-500 focus:outline-none">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </span>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
+                                    <i class="bi bi-tag text-gray-400 text-sm"></i>
+                                </div>
+                                <input #tagInput type="text" 
+                                       (input)="onTagInput($event)"
+                                       (focus)="onTagFocus()"
+                                       (keydown.enter)="$event.preventDefault(); addTag($event)"
+                                       (blur)="showTagSuggestions = false"
+                                       placeholder="Add tag..." 
+                                       class="bg-white border border-gray-200 text-gray-700 text-xs rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-8 p-2 shadow-sm">
+                                
+                                 <!-- Suggestions Dropdown -->
+                                <div *ngIf="showTagSuggestions && filteredTags.length > 0" 
+                                     class="absolute top-full mt-1 left-0 z-50 w-full bg-white border border-gray-200 rounded-lg shadow-xl max-h-32 overflow-y-auto">
+                                    <div *ngFor="let tag of filteredTags" 
+                                         (mousedown)="$event.preventDefault(); selectTag(tag, tagInput)"
+                                         class="flex items-center justify-between px-3 py-2 hover:bg-gray-50 cursor-pointer text-xs text-gray-700">
+                                        {{ tag }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Description -->
                     <div>
                         <label class="block text-gray-700 text-sm font-bold mb-2 flex items-center gap-2">
@@ -59,7 +160,7 @@ import { environment } from '../../../../../environments/environment';
                         </label>
                         <textarea formControlName="definitionOfDone" 
                                   placeholder="List the criteria for completion..."
-                                  class="w-full h-40 p-4 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition-all resize-none text-gray-700 leading-relaxed"></textarea>
+                                  class="w-full h-32 p-4 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition-all resize-none text-gray-700 leading-relaxed"></textarea>
                     </div>
 
                     <!-- Evidence Section -->
@@ -140,118 +241,53 @@ import { environment } from '../../../../../environments/environment';
                     </div>
                 </div>
 
-                <!-- Right Sidebar (Meta) -->
-                <div class="w-full md:w-80 border-l border-gray-100 bg-gray-50 p-6 space-y-6 flex-shrink-0 overflow-y-auto">
-                    
-                    <!-- Save Button (Mobile/Top access) -->
-                    <button type="submit" 
-                            class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-bold rounded-lg text-sm px-5 py-3 focus:outline-none shadow-lg shadow-blue-500/30 transition-all transform active:scale-[0.98]">
-                        Save Changes
-                    </button>
-
-                    <!-- Status -->
-                    <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Status</label>
-                        <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-green-500"></span>
-                            <span class="font-bold text-gray-700">{{ task.column?.name }}</span>
-                        </div>
+                <!-- Right Sidebar (Notes) -->
+                <div class="w-96 border-l border-gray-200 bg-gray-50/50 flex flex-col flex-shrink-0">
+                    <div class="px-5 py-4 border-b border-gray-200 bg-gray-50">
+                        <label class="block text-gray-700 text-sm font-bold flex items-center gap-2">
+                            <i class="bi bi-chat-left-text text-blue-500"></i> Activity & Notes
+                        </label>
                     </div>
 
-                    <!-- Meta Fields -->
-                    <div class="space-y-5">
-                        <!-- Owner -->
-                        <div>
-                            <label class="block text-gray-700 text-xs font-bold mb-1.5 ml-1">Assignee</label>
-                            <div class="relative">
-                                <select formControlName="ownerId" 
-                                        class="appearance-none w-full bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 pr-8 shadow-sm">
-                                    <option [value]="null">Unassigned</option>
-                                    <option *ngFor="let member of members" [value]="member.id">
-                                        {{ member.taskNickName || member.fullName }}
-                                    </option>
-                                </select>
-                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
-                                    <i class="bi bi-person-fill"></i>
+                    <!-- Note List -->
+                    <div class="flex-grow overflow-y-auto p-4 space-y-4">
+                        <div *ngIf="!task.notes || task.notes.length === 0" class="text-center py-10 text-gray-400 text-sm italic">
+                            <i class="bi bi-chat-square-dots block text-2xl mb-2 opacity-50"></i>
+                            No activity yet.
+                        </div>
+                        
+                        <div *ngFor="let note of task.notes" class="flex gap-3 group">
+                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-white border border-gray-200 text-blue-600 flex items-center justify-center text-xs font-bold shadow-sm">
+                                    {{ note.createdBy?.fullName?.charAt(0) || 'U' }}
+                            </div>
+                            <div class="flex-grow min-w-0">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="text-xs font-bold text-gray-700">{{ note.createdBy?.fullName || 'Unknown' }}</span>
+                                    <span class="text-[10px] text-gray-400">{{ note.createdAt | date:'MMM d, h:mm a' }}</span>
                                 </div>
-                            </div>
-                        </div>
-
-                        <!-- Size -->
-                        <div>
-                            <label class="block text-gray-700 text-xs font-bold mb-1.5 ml-1">Size</label>
-                             <div class="grid grid-cols-3 gap-2">
-                                <label class="cursor-pointer">
-                                    <input type="radio" formControlName="size" [value]="1" class="peer sr-only">
-                                    <div class="text-center py-2 border rounded-lg text-xs font-semibold text-gray-500 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-white transition-all">S</div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="radio" formControlName="size" [value]="2" class="peer sr-only">
-                                    <div class="text-center py-2 border rounded-lg text-xs font-semibold text-gray-500 peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-600 hover:bg-white transition-all">M</div>
-                                </label>
-                                <label class="cursor-pointer">
-                                    <input type="radio" formControlName="size" [value]="3" class="peer sr-only">
-                                    <div class="text-center py-2 border rounded-lg text-xs font-semibold text-gray-500 peer-checked:bg-purple-50 peer-checked:border-purple-500 peer-checked:text-purple-600 hover:bg-white transition-all">L</div>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Date -->
-                        <div>
-                            <label class="block text-gray-700 text-xs font-bold mb-1.5 ml-1">Target Date</label>
-                            <input type="date" formControlName="targetDate" 
-                                   class="bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 shadow-sm">
-                        </div>
-
-                        <!-- Tags -->
-                        <div>
-                            <label class="block text-gray-700 text-xs font-bold mb-1.5 ml-1">Tags</label>
-                            <div class="flex flex-wrap gap-2 mb-3" *ngIf="tags.length > 0">
-                                <span *ngFor="let tag of tags; let i = index" class="animate-fadeIn bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded-md flex items-center gap-1.5 border border-blue-200 group">
-                                    {{ tag }}
-                                    <button type="button" (click)="removeTag(i)" class="text-blue-400 hover:text-red-500 focus:outline-none transition-colors">
-                                        <i class="bi bi-x-lg text-[10px]"></i>
-                                    </button>
-                                </span>
-                            </div>
-                            
-                            <div class="relative group">
-                                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                                    <i class="bi bi-tag text-gray-400"></i>
-                                </div>
-                                <input #tagInput type="text" 
-                                       (input)="onTagInput($event)"
-                                       (focus)="onTagFocus()"
-                                       (keydown.enter)="$event.preventDefault(); addTag($event)"
-                                       (blur)="showTagSuggestions = false"
-                                       placeholder="Add tag..." 
-                                       class="bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 p-2.5 shadow-sm transition-all focus:shadow-md">
-                                
-                                <!-- Suggestions Dropdown -->
-                                <div *ngIf="showTagSuggestions && filteredTags.length > 0" 
-                                     class="absolute bottom-full mb-1 left-0 z-50 w-full bg-white border border-gray-200 rounded-lg shadow-xl max-h-48 overflow-y-auto transform origin-bottom animate-fadeIn">
-                                    <div *ngFor="let tag of filteredTags" 
-                                         class="flex items-center justify-between px-3 py-2.5 hover:bg-gray-50 cursor-pointer border-b border-gray-50 last:border-0 transition-colors">
-                                        
-                                        <!-- Tag Name (Clickable) -->
-                                        <div (mousedown)="$event.preventDefault(); selectTag(tag, tagInput)" 
-                                             class="flex-grow text-sm text-gray-700 font-medium truncate pr-2">
-                                            {{ tag }}
-                                        </div>
-
-                                        <!-- Delete Button -->
-                                        <div (mousedown)="deleteSystemTag(tag, $event)" 
-                                             class="flex-shrink-0 text-gray-300 hover:text-red-500 p-1.5 rounded-md hover:bg-red-50 transition-all ml-2"
-                                             title="Delete tag from system">
-                                            <i class="bi bi-trash"></i>
-                                        </div>
-                                    </div>
+                                <div class="bg-white p-3 rounded-lg rounded-tl-none border border-gray-200 shadow-sm text-sm text-gray-700 whitespace-pre-wrap break-words">
+                                    {{ note.content }}
                                 </div>
                             </div>
                         </div>
                     </div>
 
+                    <!-- Add Note Footer -->
+                    <div class="p-4 border-t border-gray-200 bg-white">
+                        <div class="relative">
+                            <textarea #noteInput
+                                   placeholder="Type a note..."
+                                   (keydown.enter)="$event.preventDefault(); onAddNote(noteInput)"
+                                   class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-3 pr-10 resize-none h-24 focus:bg-white transition-colors"></textarea>
+                            <button type="button" (click)="onAddNote(noteInput)" 
+                                    class="absolute bottom-3 right-3 text-white bg-blue-600 hover:bg-blue-700 font-medium rounded-md p-1.5 shadow-sm transition-colors flex items-center justify-center w-8 h-8">
+                                <i class="bi bi-send-fill text-xs"></i>
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-gray-400 mt-2 text-center">Press Enter to send</p>
+                    </div>
                 </div>
+
             </form>
         </div>
       </div>
@@ -294,6 +330,15 @@ export class TaskDetailComponent {
         return `${baseUrl}${value}`;
     }
 
+    private formatDateForInput(dateStr: string | undefined): string {
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        const year = date.getFullYear();
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const day = date.getDate().toString().padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
     @HostListener('window:paste', ['$event'])
     onPaste(event: ClipboardEvent) {
         if (!this.isOpen || !this.task) return;
@@ -329,7 +374,7 @@ export class TaskDetailComponent {
                     definitionOfDone: task.definitionOfDone,
                     evidenceType: task.evidenceType,
                     size: task.size,
-                    targetDate: task.targetDate ? new Date(task.targetDate).toISOString().split('T')[0] : '',
+                    targetDate: this.formatDateForInput(task.targetDate),
                     ownerId: task.ownerId
                 });
                 this.tags = task.tags || [];
@@ -389,6 +434,19 @@ export class TaskDetailComponent {
         });
     }
 
+    onAddNote(input: HTMLTextAreaElement) {
+        const content = input.value.trim();
+        if (!content || !this.task) return;
+
+        this.taskService.addNote(this.task.id, content).subscribe({
+            next: () => {
+                input.value = '';
+                this.open(this.task.id);
+            },
+            error: (err) => alert('Failed to add note: ' + (err.error?.message || err.message))
+        });
+    }
+
     onTagFocus() {
         // Show all tags that aren't selected yet
         this.filteredTags = this.availableTags.filter(t => !this.tags.includes(t));
@@ -439,6 +497,18 @@ export class TaskDetailComponent {
         this.tags.splice(index, 1);
     }
 
+    deleteTask() {
+        if (!this.task || !confirm('Are you sure you want to delete this task? This action cannot be undone.')) return;
+
+        this.taskService.deleteTask(this.task.id).subscribe({
+            next: () => {
+                this.taskUpdated.emit();
+                this.close();
+            },
+            error: (err) => alert('Failed to delete task: ' + (err.error?.message || err.message))
+        });
+    }
+
     deleteSystemTag(tag: string, event: MouseEvent) {
         event.stopPropagation();
         event.preventDefault();
@@ -458,11 +528,21 @@ export class TaskDetailComponent {
 
     onSubmit() {
         if (this.editForm.valid && this.task) {
+            const formValue = this.editForm.value;
+            let targetDate = formValue.targetDate;
+            if (targetDate) {
+                // Fix Timezone: Set to Noon to avoid -7h shift pushing it to previous day
+                const date = new Date(targetDate);
+                date.setHours(12, 0, 0, 0);
+                targetDate = date.toISOString();
+            }
+
             const dto: UpdateTaskDto = {
-                ...this.editForm.value,
-                evidenceType: Number(this.editForm.value.evidenceType),
-                size: Number(this.editForm.value.size),
-                ownerId: this.editForm.value.ownerId ? Number(this.editForm.value.ownerId) : undefined,
+                ...formValue,
+                targetDate: targetDate, // Use adjusted date
+                evidenceType: Number(formValue.evidenceType),
+                size: Number(formValue.size),
+                ownerId: formValue.ownerId ? Number(formValue.ownerId) : undefined,
                 tags: this.tags
             };
 

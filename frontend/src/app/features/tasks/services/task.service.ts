@@ -41,6 +41,15 @@ export interface TaskItem {
         type: number;
         uploadedAt: string;
     }[];
+    notes?: {
+        id: number;
+        content: string;
+        createdById: number;
+        createdBy: {
+            fullName: string;
+        };
+        createdAt: string;
+    }[];
 }
 
 export interface UpdateTaskDto {
@@ -112,5 +121,13 @@ export class TaskService {
 
     deleteTag(tagName: string): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/tags/${tagName}`);
+    }
+
+    deleteTask(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
+
+    addNote(taskId: number, content: string): Observable<void> {
+        return this.http.post<void>(`${this.apiUrl}/${taskId}/notes`, { content });
     }
 }

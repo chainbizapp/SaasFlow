@@ -21,6 +21,22 @@ interface BoardColumn {
   selector: 'app-board',
   standalone: true,
   imports: [CommonModule, DragDropModule, RouterModule, TaskCardComponent, TaskModalComponent, TaskDetailComponent],
+  styles: [`
+    .cdk-drag-preview {
+      box-sizing: border-box;
+      border-radius: 0.5rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+    .cdk-drag-placeholder {
+      opacity: 0;
+    }
+    .cdk-drag-animating {
+      transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+    }
+    .task-list.cdk-drop-list-dragging .task-card-wrapper:not(.cdk-drag-placeholder) {
+      transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+    }
+  `],
   template: `
     <div class="h-full flex flex-col bg-gray-50/50">
       
@@ -63,13 +79,13 @@ interface BoardColumn {
              
           <!-- Member Filter (Styled) -->
           <div class="relative group">
-             <div class="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-sm cursor-pointer hover:border-gray-300 transition-colors">
-                <i class="bi bi-funnel text-gray-400"></i>
-                <select (change)="onFilterChange($event)" class="text-xs font-medium text-gray-700 outline-none bg-transparent cursor-pointer appearance-none pr-6">
+             <div class="flex items-center h-[50px] bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-colors">
+                <i class="bi bi-funnel text-gray-400 text-xs pl-3"></i>
+                <select (change)="onFilterChange($event)" class="h-full bg-transparent outline-none cursor-pointer text-xs font-medium text-gray-700 pl-2 pr-8 appearance-none border-none focus:ring-0">
                   <option value="">All Members</option>
                   <option *ngFor="let member of members" [value]="member.id">{{ member.taskNickName || member.fullName }}</option>
                 </select>
-                <i class="bi bi-chevron-down absolute right-3 text-[10px] text-gray-400 pointer-events-none"></i>
+                <i class="bi bi-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 pointer-events-none"></i>
              </div>
           </div>
 
@@ -101,28 +117,28 @@ interface BoardColumn {
                   [class.bg-gray-50]="col.filteredTasks.length <= col.wipLimit"
                   [class.text-gray-400]="col.filteredTasks.length <= col.wipLimit"
                   [title]="col.wipLimit > 0 ? 'WIP Limit: ' + col.wipLimit : 'Set WIP Limit'">
-                {{ col.wipLimit > 0 ? 'WIP ' + col.wipLimit : '+WIP' }}
+               {{ col.wipLimit > 0 ? 'WIP ' + col.wipLimit : '+WIP' }}
              </div>
           </div>
           
           <!-- Drop Zone -->
           <div cdkDropList 
                [cdkDropListData]="col.filteredTasks" 
-               class="flex-grow min-h-[150px] overflow-y-auto flex flex-col gap-3 pr-2 scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent rounded-lg"
+               class="task-list flex-grow min-h-[150px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent rounded-lg"
                [class.bg-gray-100]="col.filteredTasks.length === 0"
                [class.border-2]="col.filteredTasks.length === 0"
                [class.border-dashed]="col.filteredTasks.length === 0"
                [class.border-gray-200]="col.filteredTasks.length === 0"
                (cdkDropListDropped)="drop($event, col.id)">
             
-            <app-task-card 
-              *ngFor="let task of col.filteredTasks" 
-              [task]="task" 
-              cdkDrag
-              [cdkDragData]="task"
-              (click)="openDetail(task)"
-              class="transform transition-transform active:scale-[0.98]">
-            </app-task-card>
+            <div *ngFor="let task of col.filteredTasks" class="task-card-wrapper mb-3" cdkDrag [cdkDragData]="task">
+              <div class="cdk-drag-placeholder opacity-0"></div>
+              <app-task-card 
+                [task]="task" 
+                (click)="openDetail(task)"
+                class="transform transition-transform active:scale-[0.98]">
+              </app-task-card>
+            </div>
 
             <!-- Empty State Placeholder -->
             <div *ngIf="col.filteredTasks.length === 0" class="h-full flex items-center justify-center text-gray-400 text-xs italic pointer-events-none">

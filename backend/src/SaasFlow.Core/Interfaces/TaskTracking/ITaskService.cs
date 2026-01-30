@@ -17,4 +17,6 @@ public interface ITaskService
     Task DeleteEvidenceAsync(int taskId, int evidenceId);
     Task<IEnumerable<string>> GetTagsAsync(int companyId);
     Task DeleteTagAsync(string tagName, int companyId);
+    Task DeleteAsync(int taskId);
+    Task AddNoteAsync(int taskId, string content, int createdBy);
 }

@@ -11,6 +11,7 @@ export interface User {
     fullName: string;
     role: string;
     jobTitle?: string;
+    employeeId?: number;
 }
 
 export interface LoginResponse {

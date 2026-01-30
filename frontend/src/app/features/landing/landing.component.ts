@@ -13,27 +13,35 @@ export class LandingComponent {
   modules = [
     {
       id: 'leave',
-      title: 'Smart Leave Management',
+      title: 'Smart Leave',
       subtitle: 'Effortless Time-off Tracking',
-      description: 'Streamline leave requests, approvals, and balance tracking. Empower your workforce with self-service tools and automated workflows.',
-      icon: '📝',
+      description: 'Streamline leave requests, approvals, and balance tracking with automated workflows and self-service tools.',
+      icon: 'leave',
       color: 'blue'
     },
     {
       id: 'hr',
       title: 'HR Core',
-      subtitle: 'Complete People Operations',
-      description: 'Centralize employee data, manage organizational structures, and handle document requirements in one secure place.',
-      icon: '👥',
+      subtitle: 'People Operations',
+      description: 'Centralize employee data, manage organizational structures, and handle document requirements securely.',
+      icon: 'hr',
       color: 'indigo'
     },
     {
       id: 'sales',
-      title: 'Sales Force',
-      subtitle: 'Accelerate Your Growth',
-      description: 'Drive revenue with a fully integrated CRM. Manage customers, pipelines, quotations, and product catalogs effortlessly.',
-      icon: '🚀',
+      title: 'Sales CRM',
+      subtitle: 'Pipeline & Growth',
+      description: 'Drive revenue with integrated CRM. Manage customers, quotations, and product catalogs to close deals faster.',
+      icon: 'sales',
       color: 'purple'
+    },
+    {
+      id: 'finance',
+      title: 'Finance & Accounting',
+      subtitle: 'Complete Financial Control',
+      description: 'Manage invoices, bills, receipts, and general ledger. maintain financial health with comprehensive reporting.',
+      icon: 'finance',
+      color: 'emerald'
     }
   ];
 

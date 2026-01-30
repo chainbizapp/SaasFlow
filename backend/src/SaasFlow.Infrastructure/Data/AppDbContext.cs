@@ -82,6 +82,14 @@ public class AppDbContext : DbContext
     public DbSet<TaskEvidence> TaskEvidences { get; set; } = null!;
     public DbSet<TaskActivityLog> TaskActivityLogs { get; set; } = null!;
     public DbSet<TaskDailyUpdate> TaskDailyUpdates { get; set; } = null!;
+    public DbSet<TaskNote> TaskNotes { get; set; } = null!;
+
+    // CV Entities
+    public DbSet<EmployeeCV> EmployeeCVs { get; set; } = null!;
+    public DbSet<CVExperience> CVExperiences { get; set; } = null!;
+    public DbSet<CVSkill> CVSkills { get; set; } = null!;
+    public DbSet<CVEducation> CVEducations { get; set; } = null!;
+    public DbSet<CVLanguage> CVLanguages { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -148,6 +156,12 @@ public class AppDbContext : DbContext
             .HasForeignKey(l => l.TaskId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        modelBuilder.Entity<TaskItem>()
+            .HasMany(t => t.Notes)
+            .WithOne(n => n.Task)
+            .HasForeignKey(n => n.TaskId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         // TaskEvidence
         modelBuilder.Entity<TaskEvidence>()
             .HasIndex(e => e.TaskId);
@@ -155,6 +169,16 @@ public class AppDbContext : DbContext
         // TaskActivityLog
         modelBuilder.Entity<TaskActivityLog>()
             .HasIndex(l => l.TaskId);
+
+        // TaskNote
+        modelBuilder.Entity<TaskNote>()
+            .HasIndex(n => n.TaskId);
+
+        modelBuilder.Entity<TaskNote>()
+            .HasOne(n => n.CreatedBy)
+            .WithMany()
+            .HasForeignKey(n => n.CreatedById)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // TaskDailyUpdate
         modelBuilder.Entity<TaskDailyUpdate>()
@@ -1086,6 +1110,77 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Bill>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
         modelBuilder.Entity<PaymentVoucher>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
         modelBuilder.Entity<JournalEntry>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+
+        // Child Entity Filters (Fix for EF Core Warnings)
+        modelBuilder.Entity<BillLineItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Bill.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<FinanceInvoiceLineItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Invoice.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<JournalEntryLine>().HasQueryFilter(e => CurrentCompanyId == 0 || e.JournalEntry.CompanyId == CurrentCompanyId);
+        
+        // Allocations
+        modelBuilder.Entity<PaymentVoucherAllocation>().HasQueryFilter(e => CurrentCompanyId == 0 || e.PaymentVoucher.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<ReceiptAllocation>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Receipt.CompanyId == CurrentCompanyId);
+        
+        // Sales Child Entities
+        modelBuilder.Entity<CatalogAttachment>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CatalogItem.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<FollowUpReminder>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Customer.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<PaymentMilestone>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Quotation.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<QuotationLineItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Quotation.CompanyId == CurrentCompanyId);
+        
+        // Customer Info
+        modelBuilder.Entity<CustomerFinanceInfo>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Customer.CompanyId == CurrentCompanyId);
+
+        // ========== Employee CV Entity Configurations ==========
+
+        // EmployeeCV configuration (1:1 with Employee)
+        modelBuilder.Entity<EmployeeCV>()
+            .HasIndex(cv => cv.EmployeeId)
+            .IsUnique();
+
+        modelBuilder.Entity<EmployeeCV>()
+            .HasOne(cv => cv.Employee)
+            .WithOne()
+            .HasForeignKey<EmployeeCV>(cv => cv.EmployeeId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // CVExperience configuration
+        modelBuilder.Entity<CVExperience>()
+            .HasIndex(e => e.EmployeeCVId);
+
+        modelBuilder.Entity<CVExperience>()
+            .HasOne(e => e.EmployeeCV)
+            .WithMany(cv => cv.Experiences)
+            .HasForeignKey(e => e.EmployeeCVId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // CVSkill configuration
+        modelBuilder.Entity<CVSkill>()
+            .HasIndex(s => s.EmployeeCVId);
+
+        modelBuilder.Entity<CVSkill>()
+            .HasOne(s => s.EmployeeCV)
+            .WithMany(cv => cv.Skills)
+            .HasForeignKey(s => s.EmployeeCVId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // CVEducation configuration
+        modelBuilder.Entity<CVEducation>()
+            .HasIndex(ed => ed.EmployeeCVId);
+
+        modelBuilder.Entity<CVEducation>()
+            .HasOne(ed => ed.EmployeeCV)
+            .WithMany(cv => cv.Educations)
+            .HasForeignKey(ed => ed.EmployeeCVId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // CVLanguage configuration
+        modelBuilder.Entity<CVLanguage>()
+            .HasIndex(l => l.EmployeeCVId);
+
+        modelBuilder.Entity<CVLanguage>()
+            .HasOne(l => l.EmployeeCV)
+            .WithMany(cv => cv.Languages)
+            .HasForeignKey(l => l.EmployeeCVId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }
 

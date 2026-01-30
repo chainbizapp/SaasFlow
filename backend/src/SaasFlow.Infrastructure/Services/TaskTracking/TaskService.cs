@@ -56,7 +56,22 @@ public class TaskService : ITaskService
             .Include(t => t.Column)
             .Include(t => t.Evidence)
             .Include(t => t.Owner)
+            .Include(t => t.Notes)
+                .ThenInclude(n => n.CreatedBy)
             .FirstOrDefaultAsync(t => t.Id == id);
+    }
+
+    public async Task AddNoteAsync(int taskId, string content, int createdBy)
+    {
+        var note = new TaskNote
+        {
+            TaskId = taskId,
+            Content = content,
+            CreatedById = createdBy,
+            CreatedAt = DateTime.UtcNow
+        };
+        _context.TaskNotes.Add(note);
+        await _context.SaveChangesAsync();
     }
 
     public async Task<IEnumerable<TaskItem>> GetByBoardAsync(int companyId)
@@ -354,6 +369,15 @@ public class TaskService : ITaskService
             _context.TaskTags.Remove(tag);
             await _context.SaveChangesAsync();
         }
+    }
+
+    public async Task DeleteAsync(int taskId)
+    {
+        var task = await _context.TaskItems.FindAsync(taskId);
+        if (task == null) throw new KeyNotFoundException("Task not found");
+
+        _context.TaskItems.Remove(task);
+        await _context.SaveChangesAsync();
     }
 
     private async Task EnsureTagsExistAsync(List<string> tags, int boardId)

@@ -85,6 +85,142 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.ToTable("Attendances");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.CVEducation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Degree")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("EmployeeCVId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Institution")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Year")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeCVId");
+
+                    b.ToTable("CVEducations");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.CVExperience", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Company")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int>("EmployeeCVId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeCVId");
+
+                    b.ToTable("CVExperiences");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.CVLanguage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EmployeeCVId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeCVId");
+
+                    b.ToTable("CVLanguages");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.CVSkill", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("EmployeeCVId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeCVId");
+
+                    b.ToTable("CVSkills");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.Company", b =>
                 {
                     b.Property<int>("Id")
@@ -400,6 +536,39 @@ namespace SaasFlow.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Employees");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.EmployeeCV", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId")
+                        .IsUnique();
+
+                    b.ToTable("EmployeeCVs");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.EmployeeDocument", b =>
@@ -2720,6 +2889,36 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.ToTable("TaskItems");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.TaskTracking.TaskNote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TaskId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("TaskId");
+
+                    b.ToTable("TaskNotes");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.TaskTracking.TaskTag", b =>
                 {
                     b.Property<int>("Id")
@@ -2937,6 +3136,50 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Navigation("ModifiedBy");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.CVEducation", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.EmployeeCV", "EmployeeCV")
+                        .WithMany("Educations")
+                        .HasForeignKey("EmployeeCVId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeCV");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.CVExperience", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.EmployeeCV", "EmployeeCV")
+                        .WithMany("Experiences")
+                        .HasForeignKey("EmployeeCVId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeCV");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.CVLanguage", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.EmployeeCV", "EmployeeCV")
+                        .WithMany("Languages")
+                        .HasForeignKey("EmployeeCVId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeCV");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.CVSkill", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.EmployeeCV", "EmployeeCV")
+                        .WithMany("Skills")
+                        .HasForeignKey("EmployeeCVId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EmployeeCV");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.Department", b =>
                 {
                     b.HasOne("SaasFlow.Core.Entities.Company", "Company")
@@ -3015,6 +3258,17 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Navigation("User");
 
                     b.Navigation("WorkSchedule");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.EmployeeCV", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.Employee", "Employee")
+                        .WithOne()
+                        .HasForeignKey("SaasFlow.Core.Entities.EmployeeCV", "EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.EmployeeDocument", b =>
@@ -3833,6 +4087,25 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.TaskTracking.TaskNote", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SaasFlow.Core.Entities.TaskTracking.TaskItem", "Task")
+                        .WithMany("Notes")
+                        .HasForeignKey("TaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("Task");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.User", b =>
                 {
                     b.HasOne("SaasFlow.Core.Entities.User", "Approver")
@@ -3920,6 +4193,17 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Navigation("WFHRequests");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.EmployeeCV", b =>
+                {
+                    b.Navigation("Educations");
+
+                    b.Navigation("Experiences");
+
+                    b.Navigation("Languages");
+
+                    b.Navigation("Skills");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.Finance.Account", b =>
                 {
                     b.Navigation("Children");
@@ -3983,6 +4267,8 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Navigation("ActivityLogs");
 
                     b.Navigation("Evidence");
+
+                    b.Navigation("Notes");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.User", b =>

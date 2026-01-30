@@ -271,6 +271,12 @@ public class AuthService : IAuthService
     {
         var token = _jwtService.GenerateToken(user);
         
+        // Look up the employee linked to this user
+        var employee = _context.Employees
+            .Where(e => e.UserId == user.Id)
+            .Select(e => new { e.Id })
+            .FirstOrDefault();
+        
         return new LoginResponse
         {
             Token = token,
@@ -283,7 +289,8 @@ public class AuthService : IAuthService
                 JobTitle = user.JobTitle,
                 Role = user.Role,
                 ApproverId = user.ApproverId,
-                ApproverName = user.Approver?.FullName
+                ApproverName = user.Approver?.FullName,
+                EmployeeId = employee?.Id
             },
             Company = new CompanyDto
             {

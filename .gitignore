@@ -45,3 +45,6 @@ backend/publish/
 backend/src/SaasFlow.Api/publish/
 # Serilog Logs
 logs/
+deploy.sh
+backend/src/SaasFlow.Api/appsettings.json
+backend/src/SaasFlow.Api/appsettings.json

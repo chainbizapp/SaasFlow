@@ -170,4 +170,30 @@ public class TasksController : ControllerBase
         await _taskService.DeleteTagAsync(tagName, companyId);
         return NoContent();
     }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteTask(int id)
+    {
+        try
+        {
+            await _taskService.DeleteAsync(id);
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [HttpPost("{id}/notes")]
+    public async Task<IActionResult> AddNote(int id, [FromBody] AddNoteDto dto)
+    {
+        if (!ModelState.IsValid) return BadRequest(ModelState);
+
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdStr == null || !int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+        await _taskService.AddNoteAsync(id, dto.Content, userId);
+        return Ok();
+    }
 }

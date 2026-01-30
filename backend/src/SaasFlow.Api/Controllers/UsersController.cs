@@ -41,6 +41,8 @@ public class UsersController : CompanyScopedController
                 Role = u.Role,
                 ApproverId = u.ApproverId,
                 ApproverName = u.Approver != null ? u.Approver.FullName : null,
+                ReviewerIds = _context.UserReviewers.Where(ur => ur.UserId == u.Id).Select(ur => ur.ReviewerId).ToList(),
+                ReviewerNames = _context.UserReviewers.Where(ur => ur.UserId == u.Id).Select(ur => ur.Reviewer.FullName).ToList(),
                 TaskNickName = u.TaskNickName,
                 CreatedAt = u.CreatedAt,
                 LeaveBalances = isAdmin ? u.LeaveBalances.Select(lb => new LeaveBalanceDetailDto
@@ -162,6 +164,57 @@ public class UsersController : CompanyScopedController
         
         return Ok();
     }
+    /// <summary>
+    /// Update reviewers for a user (Admin only)
+    /// </summary>
+    [Authorize(Roles = "Admin")]
+    [HttpPut("{userId}/reviewers")]
+    public async Task<ActionResult> UpdateUserReviewers(int userId, [FromBody] UpdateReviewersRequest request)
+    {
+        var user = await _context.Users
+            .Include(u => u.Company)
+            .FirstOrDefaultAsync(u => u.Id == userId && u.CompanyId == CurrentCompanyId);
+
+        if (user == null)
+            return NotFound("User not found");
+
+        // Validate reviewers exist and belong to same company
+        if (request.ReviewerIds != null && request.ReviewerIds.Any())
+        {
+            var reviewerCount = await _context.Users
+                .CountAsync(u => request.ReviewerIds.Contains(u.Id) && u.CompanyId == CurrentCompanyId);
+            
+            if (reviewerCount != request.ReviewerIds.Count)
+                return BadRequest("Some reviewers not found in this company");
+        }
+
+        // Remove existing reviewers
+        var existingReviewers = await _context.UserReviewers
+            .Where(ur => ur.UserId == userId)
+            .ToListAsync();
+        
+        _context.UserReviewers.RemoveRange(existingReviewers);
+
+        // Add new reviewers
+        if (request.ReviewerIds != null && request.ReviewerIds.Any())
+        {
+            var newReviewers = request.ReviewerIds.Select(rid => new UserReviewer
+            {
+                UserId = userId,
+                ReviewerId = rid
+            });
+            await _context.UserReviewers.AddRangeAsync(newReviewers);
+        }
+
+        await _context.SaveChangesAsync();
+        
+        return Ok();
+    }
+}
+
+public class UpdateReviewersRequest
+{
+    public List<int> ReviewerIds { get; set; } = new();
 }
 
 public class TeamMemberDto
@@ -173,6 +226,8 @@ public class TeamMemberDto
     public string Role { get; set; } = string.Empty;
     public int? ApproverId { get; set; }
     public string? ApproverName { get; set; }
+    public List<int> ReviewerIds { get; set; } = new();
+    public List<string> ReviewerNames { get; set; } = new();
     public string? TaskNickName { get; set; }
     public DateTime CreatedAt { get; set; }
     public List<LeaveBalanceDetailDto> LeaveBalances { get; set; } = new();

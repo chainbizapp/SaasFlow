@@ -11,6 +11,7 @@ export interface CreateTaskDto {
     evidenceType: number; // Enum
     size: number; // Enum
     targetDate?: string;
+    startDate?: string;
     tags?: string[];
 }
 
@@ -19,7 +20,7 @@ export interface TaskItem {
     boardId: number;
     columnId: number;
     objective: string;
-    definitionOfDone: string;
+    definitionOfDone?: string;
     evidenceType: number;
     size: number;
     ownerId: number;
@@ -32,9 +33,11 @@ export interface TaskItem {
         systemType: number;
     };
     targetDate?: string;
+    startDate?: string;
     tags?: string[];
     createdAt: string;
     orderIndex?: number;
+    evidenceCount?: number;
     evidence?: {
         id: number;
         value: string;
@@ -58,6 +61,7 @@ export interface UpdateTaskDto {
     evidenceType: number;
     size: number;
     targetDate?: string;
+    startDate?: string;
     ownerId?: number;
     tags?: string[];
 }

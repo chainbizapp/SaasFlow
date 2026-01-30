@@ -110,6 +110,12 @@ import { environment } from '../../../../../environments/environment';
                                 </div>
                             </div>
 
+                            <div class="flex-1">
+                                <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Start Date</label>
+                                <input type="date" formControlName="startDate" 
+                                       class="bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 py-2 shadow-sm">
+                            </div>
+
                              <div class="flex-1">
                                 <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Due Date</label>
                                 <input type="date" formControlName="targetDate" 
@@ -318,6 +324,7 @@ export class TaskDetailComponent {
             evidenceType: [1, Validators.required],
             size: [1, Validators.required],
             targetDate: [''],
+            startDate: [''],
             ownerId: [null]
         });
     }
@@ -375,6 +382,7 @@ export class TaskDetailComponent {
                     evidenceType: task.evidenceType,
                     size: task.size,
                     targetDate: this.formatDateForInput(task.targetDate),
+                    startDate: this.formatDateForInput(task.startDate) || this.formatDateForInput(new Date().toISOString()),
                     ownerId: task.ownerId
                 });
                 this.tags = task.tags || [];
@@ -537,9 +545,17 @@ export class TaskDetailComponent {
                 targetDate = date.toISOString();
             }
 
+            let startDate = formValue.startDate;
+            if (startDate) {
+                const date = new Date(startDate);
+                date.setHours(12, 0, 0, 0);
+                startDate = date.toISOString();
+            }
+
             const dto: UpdateTaskDto = {
                 ...formValue,
                 targetDate: targetDate, // Use adjusted date
+                startDate: startDate,
                 evidenceType: Number(formValue.evidenceType),
                 size: Number(formValue.size),
                 ownerId: formValue.ownerId ? Number(formValue.ownerId) : undefined,

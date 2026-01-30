@@ -77,6 +77,18 @@ interface BoardColumn {
         <!-- Right Controls -->
         <div class="flex items-center gap-4 mt-4 md:mt-0 w-full md:w-auto justify-end">
              
+          <!-- Tag Search -->
+          <div class="relative group">
+             <div class="flex items-center h-[50px] bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-colors px-3 w-48">
+                <i class="bi bi-tag text-gray-400 text-xs"></i>
+                <input 
+                  type="text" 
+                  placeholder="Search tags..." 
+                  (input)="onTagSearch($event)"
+                  class="w-full bg-transparent outline-none border-none text-xs font-medium text-gray-700 ml-2 placeholder-gray-400 focus:ring-0">
+             </div>
+          </div>
+
           <!-- Member Filter (Styled) -->
           <div class="relative group">
              <div class="flex items-center h-[50px] bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-colors">
@@ -220,6 +232,7 @@ export class BoardComponent implements OnInit {
   columns: BoardColumn[] = [];
   members: TeamMember[] = [];
   selectedMemberId: number | null = null;
+  tagSearchQuery: string = '';
   currentBoardId: number | null = null;
   viewMode: 'kanban' | 'list' = 'kanban';
 
@@ -245,13 +258,28 @@ export class BoardComponent implements OnInit {
     this.applyFilter();
   }
 
+  onTagSearch(event: any) {
+    this.tagSearchQuery = (event.target.value || '').toLowerCase();
+    this.applyFilter();
+  }
+
   applyFilter() {
     this.columns.forEach(col => {
-      if (this.selectedMemberId === null) {
-        col.filteredTasks = [...col.tasks];
-      } else {
-        col.filteredTasks = col.tasks.filter(t => t.ownerId === this.selectedMemberId);
+      let tasks = col.tasks;
+
+      // 1. Member Filter
+      if (this.selectedMemberId !== null) {
+        tasks = tasks.filter(t => t.ownerId === this.selectedMemberId);
       }
+
+      // 2. Tag Filter
+      if (this.tagSearchQuery) {
+        tasks = tasks.filter(t =>
+          t.tags?.some(tag => tag.toLowerCase().includes(this.tagSearchQuery))
+        );
+      }
+
+      col.filteredTasks = tasks;
     });
   }
 
@@ -414,7 +442,9 @@ export class BoardComponent implements OnInit {
             event.currentIndex,
             event.previousIndex,
           );
-          alert('Failed to move task: ' + (err.error?.message || err.message));
+          // Backend returns { message: "..." } for some errors, or just string
+          const msg = err.error?.message || (typeof err.error === 'string' ? err.error : err.message);
+          alert('Cannot move task: ' + msg);
         }
       });
     }

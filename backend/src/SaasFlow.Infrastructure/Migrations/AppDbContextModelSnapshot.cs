@@ -2871,6 +2871,9 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Property<int>("Size")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("timestamp without time zone");
+
                     b.PrimitiveCollection<List<string>>("Tags")
                         .IsRequired()
                         .HasColumnType("text[]");
@@ -3017,6 +3020,21 @@ namespace SaasFlow.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.UserReviewer", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReviewerId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "ReviewerId");
+
+                    b.HasIndex("ReviewerId");
+
+                    b.ToTable("UserReviewers");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.WFHRequest", b =>
@@ -4121,6 +4139,25 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Navigation("Approver");
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.UserReviewer", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.User", "Reviewer")
+                        .WithMany()
+                        .HasForeignKey("ReviewerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SaasFlow.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Reviewer");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.WFHRequest", b =>

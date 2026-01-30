@@ -17,5 +17,6 @@ public class CreateTaskDto
     public TaskEvidenceType EvidenceType { get; set; }
     public TaskSize Size { get; set; }
     public DateTime? TargetDate { get; set; }
+    public DateTime? StartDate { get; set; }
     public List<string> Tags { get; set; } = new();
 }

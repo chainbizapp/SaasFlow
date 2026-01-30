@@ -22,6 +22,8 @@ export interface TeamMember {
     leaveBalances: LeaveBalanceDetail[];
     approverId?: number;
     approverName?: string;
+    reviewerIds?: number[];
+    reviewerNames?: string[];
     taskNickName?: string;
 }
 
@@ -73,6 +75,10 @@ export class TeamService {
 
     updateUserTaskNickName(userId: number, taskNickName: string | null): Observable<void> {
         return this.http.put<void>(`${this.usersUrl}/${userId}/task-nickname`, { taskNickName });
+    }
+
+    updateUserReviewers(userId: number, reviewerIds: number[]): Observable<void> {
+        return this.http.put<void>(`${this.usersUrl}/${userId}/reviewers`, { reviewerIds });
     }
 
     // Leave Types endpoints

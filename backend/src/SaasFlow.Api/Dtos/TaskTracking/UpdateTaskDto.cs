@@ -19,6 +19,7 @@ public class UpdateTaskDto
     public TaskSize Size { get; set; }
 
     public DateTime? TargetDate { get; set; }
+    public DateTime? StartDate { get; set; }
 
     public int? OwnerId { get; set; }
     

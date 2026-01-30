@@ -15,7 +15,7 @@ public class TaskService : ITaskService
         _context = context;
     }
 
-    public async Task<TaskItem> CreateAsync(int boardId, int columnId, string objective, string dod, TaskEvidenceType evidenceType, TaskSize size, int ownerId, List<string> tags, DateTime? targetDate = null)
+    public async Task<TaskItem> CreateAsync(int boardId, int columnId, string objective, string dod, TaskEvidenceType evidenceType, TaskSize size, int ownerId, List<string> tags, DateTime? targetDate = null, DateTime? startDate = null)
     {
         await EnsureTagsExistAsync(tags, boardId);
 
@@ -30,6 +30,7 @@ public class TaskService : ITaskService
             OwnerId = ownerId,
             Tags = tags,
             TargetDate = targetDate,
+            StartDate = startDate,
             CreatedAt = DateTime.UtcNow
         };
         
@@ -95,7 +96,51 @@ public class TaskService : ITaskService
             .ToListAsync();
     }
 
-    public async Task<TaskItem> MoveAsync(int taskId, int targetColumnId, int actorId, bool isManager, string? blockerReason = null, double? orderIndex = null)
+    public async Task<IEnumerable<SaasFlow.Core.Models.TaskTracking.TaskBoardItem>> GetBoardSummaryAsync(int companyId)
+    {
+        // 1. Resolve Default/Main Board
+        var board = await _context.TaskBoards.FirstOrDefaultAsync(b => b.CompanyId == companyId);
+        if (board == null)
+        {
+             await GetBoardsAsync(companyId); 
+             board = await _context.TaskBoards.FirstAsync(b => b.CompanyId == companyId);
+        }
+
+        return await _context.TaskItems
+            .Where(t => t.BoardId == board.Id)
+            .OrderBy(t => t.OrderIndex)
+            .ThenByDescending(t => t.CreatedAt)
+            .Select(t => new SaasFlow.Core.Models.TaskTracking.TaskBoardItem
+            {
+                Id = t.Id,
+                BoardId = t.BoardId,
+                ColumnId = t.ColumnId,
+                Column = new SaasFlow.Core.Models.TaskTracking.TaskBoardColumnSummary 
+                { 
+                    Name = t.Column.Name, 
+                    SystemType = t.Column.SystemType 
+                },
+                OwnerId = t.OwnerId,
+                Owner = t.Owner == null ? null : new SaasFlow.Core.Models.TaskTracking.TaskBoardOwnerSummary
+                {
+                    FullName = t.Owner.FullName,
+                    TaskNickName = t.Owner.TaskNickName
+                },
+                Objective = t.Objective,
+                EvidenceType = t.EvidenceType,
+                Size = t.Size,
+                IsBlocked = t.IsBlocked,
+                TargetDate = t.TargetDate,
+                StartDate = t.StartDate,
+                CreatedAt = t.CreatedAt,
+                Tags = t.Tags,
+                OrderIndex = t.OrderIndex,
+                EvidenceCount = t.Evidence.Count
+            })
+            .ToListAsync();
+    }
+
+    public async Task<TaskItem> MoveAsync(int taskId, int targetColumnId, int actorId, bool isAdmin, string? blockerReason = null, double? orderIndex = null)
     {
         var task = await GetByIdAsync(taskId);
         if (task == null) throw new KeyNotFoundException("Task not found");
@@ -103,13 +148,41 @@ public class TaskService : ITaskService
         var targetColumn = await _context.TaskColumns.FindAsync(targetColumnId);
         if (targetColumn == null) throw new KeyNotFoundException("Target column not found");
 
-        // 1. Manager Check (if moving Review -> Done)
-        // Need to check current column too.
+        // 0. Restriction on moving OUT of Done
+        if (task.Column.SystemType == TaskColumnType.Done && targetColumn.SystemType != TaskColumnType.Done)
+        {
+            if (!isAdmin && task.OwnerId != actorId)
+            {
+                 throw new UnauthorizedAccessException("Only the task owner (or Admin) can move a task out of Done.");
+            }
+        }
+
+        // 1. Reviewer Check (if moving Review -> Done)
         if (task.Column.SystemType == TaskColumnType.Review && targetColumn.SystemType == TaskColumnType.Done)
         {
-            if (!isManager)
+            // If not Admin, MUST be a reviewer (User requested "Reviewer only" behavior, with exception for Admin)
+            if (!isAdmin)
             {
-                throw new UnauthorizedAccessException("Only Managers can approve tasks from Review to Done.");
+                if (task.OwnerId.HasValue)
+                {
+                    var isReviewer = await _context.UserReviewers
+                        .AnyAsync(ur => ur.UserId == task.OwnerId.Value && ur.ReviewerId == actorId);
+                    
+                    if (!isReviewer)
+                    {
+                         if (task.OwnerId == actorId)
+                             throw new UnauthorizedAccessException("You cannot approve your own task unless you are a designated reviewer.");
+
+                         throw new UnauthorizedAccessException("Only assigned Reviewers can approve tasks from Review to Done.");
+                    }
+                }
+                else
+                {
+                    // If no owner, restrict to Admin (was Manager before, but now strictly Admin as fallback)
+                    // Or should Manager be allowed here? User wants strictness.
+                    // Given the prompt "except admin", we assume only Admin is the exception. 
+                    throw new UnauthorizedAccessException("Task has no owner, only Admins can approve.");
+                }
             }
         }
 
@@ -175,7 +248,7 @@ public class TaskService : ITaskService
         return task;
     }
 
-    public async Task<TaskItem> UpdateAsync(int taskId, string objective, string dod, TaskEvidenceType evidenceType, TaskSize size, int? ownerId, List<string> tags, DateTime? targetDate)
+    public async Task<TaskItem> UpdateAsync(int taskId, string objective, string dod, TaskEvidenceType evidenceType, TaskSize size, int? ownerId, List<string> tags, DateTime? targetDate, DateTime? startDate)
     {
         var task = await GetByIdAsync(taskId);
         if (task == null) throw new KeyNotFoundException("Task not found");
@@ -189,6 +262,7 @@ public class TaskService : ITaskService
         task.OwnerId = ownerId;
         task.Tags = tags;
         task.TargetDate = targetDate;
+        task.StartDate = startDate;
 
         await _context.SaveChangesAsync();
         return task;

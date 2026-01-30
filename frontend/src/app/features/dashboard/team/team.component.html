@@ -82,6 +82,8 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Task
                         Nickname
                     </th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reviewers
+                    </th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions
                 </tr>
             </thead>
@@ -151,6 +153,36 @@
                                     class="text-green-600 hover:text-green-900 text-xs font-bold">Save</button>
                                 <button (click)="cancelEditTaskNickName()"
                                     class="text-gray-600 hover:text-gray-900 text-xs">Cancel</button>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            <div *ngIf="editingReviewer?.memberId !== member.id"
+                                class="flex flex-col items-start gap-1">
+                                <span *ngIf="!member.reviewerNames || member.reviewerNames.length === 0">None</span>
+                                <span *ngFor="let rName of member.reviewerNames"
+                                    class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                                    {{ rName }}
+                                </span>
+                                <button (click)="startEditReviewer(member)"
+                                    class="text-indigo-600 hover:text-indigo-900 text-xs mt-1">Edit</button>
+                            </div>
+                            <div *ngIf="editingReviewer?.memberId === member.id" class="flex flex-col gap-2">
+                                <div class="max-h-40 overflow-y-auto border border-gray-200 rounded p-2 bg-white">
+                                    <div *ngFor="let potentialReviewer of getPotentialReviewers(member.id)"
+                                        class="flex items-center mb-1">
+                                        <input type="checkbox"
+                                            [checked]="editingReviewer!.reviewerIds.includes(potentialReviewer.id)"
+                                            (change)="toggleReviewer(potentialReviewer.id)"
+                                            class="rounded border-gray-300 text-indigo-600 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                                        <span class="ml-2 text-xs text-gray-700">{{ potentialReviewer.fullName }}</span>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button (click)="saveReviewer()"
+                                        class="text-green-600 hover:text-green-900 text-xs font-bold">Save</button>
+                                    <button (click)="cancelEditReviewer()"
+                                        class="text-gray-600 hover:text-gray-900 text-xs">Cancel</button>
+                                </div>
                             </div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm">

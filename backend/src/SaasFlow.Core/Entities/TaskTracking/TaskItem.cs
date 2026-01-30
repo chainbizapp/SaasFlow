@@ -31,6 +31,7 @@ public class TaskItem
     public string? BlockerReason { get; set; }
 
     public DateTime? TargetDate { get; set; }
+    public DateTime? StartDate { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }

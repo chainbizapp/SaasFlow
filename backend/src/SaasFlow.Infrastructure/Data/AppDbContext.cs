@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<Company> Companies { get; set; } = null!;
     public DbSet<Invitation> Invitations { get; set; } = null!;
     public DbSet<User> Users { get; set; } = null!;
+    public DbSet<UserReviewer> UserReviewers { get; set; } = null!;
     public DbSet<LeaveBalance> LeaveBalances { get; set; } = null!;
     public DbSet<LeaveRequest> LeaveRequests { get; set; } = null!;
     public DbSet<LeaveTypeDefinition> LeaveTypes { get; set; } = null!;
@@ -221,6 +222,22 @@ public class AppDbContext : DbContext
             
         modelBuilder.Entity<User>()
             .HasIndex(u => u.CompanyId);
+
+        // UserReviewer configuration
+        modelBuilder.Entity<UserReviewer>()
+            .HasKey(ur => new { ur.UserId, ur.ReviewerId });
+        
+        modelBuilder.Entity<UserReviewer>()
+            .HasOne(ur => ur.User)
+            .WithMany()
+            .HasForeignKey(ur => ur.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<UserReviewer>()
+            .HasOne(ur => ur.Reviewer)
+            .WithMany()
+            .HasForeignKey(ur => ur.ReviewerId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Invitation configuration
         modelBuilder.Entity<Invitation>()

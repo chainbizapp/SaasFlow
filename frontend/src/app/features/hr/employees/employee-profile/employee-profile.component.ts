@@ -47,6 +47,7 @@ interface EmergencyContactForm {
           </div>
           <div class="actions">
             @if (employee()!.status === 'Active') {
+              <button class="btn-secondary" (click)="viewCV()">📄 View CV</button>
               <button class="btn-secondary" (click)="showOffboardModal = true">Offboard</button>
               <button class="btn-primary" (click)="toggleEditMode()">
                 {{ editMode ? 'Cancel Edit' : 'Edit Profile' }}
@@ -1336,6 +1337,13 @@ export class EmployeeProfileComponent implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/app/hr/employees']);
+  }
+
+  viewCV(): void {
+    const id = this.employee()?.id;
+    if (id) {
+      this.router.navigate(['/app/hr/employees', id, 'cv']);
+    }
   }
 
   getInitials(name: string): string {

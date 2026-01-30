@@ -22,7 +22,7 @@ interface NavSection {
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, ChangePasswordModalComponent],
+  imports: [CommonModule, RouterLink, RouterLinkActive],
   template: `
     <div class="h-full flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800">
       <!-- Company Logo & Name -->
@@ -77,52 +77,9 @@ interface NavSection {
           </div>
         }
       </nav>
-
-      <!-- User Profile -->
-      <div class="p-3 border-t border-gray-100 dark:border-gray-800">
-         <div class="flex items-center cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors" 
-              (click)="toggleProfileMenu()" 
-              (keydown.enter)="toggleProfileMenu()" 
-              tabindex="0" 
-              role="button"
-              aria-label="User profile menu">
-           <div class="h-9 w-9 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center text-white font-bold text-sm shrink-0">
-              {{ getInitials() }}
-           </div>
-           <div class="ml-3 overflow-hidden flex-1">
-              <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ user()?.fullName || 'User' }}</p>
-              <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ user()?.jobTitle || user()?.role || 'Employee' }}</p>
-           </div>
-           <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
-           </svg>
-         </div>
-
-         <!-- Profile Popover -->
-         @if (showProfileMenu()) {
-           <div class="absolute bottom-16 left-3 right-3 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 py-1 z-50">
-              <button class="w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2" (click)="openChangePasswordModal()">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
-                </svg>
-                Change Password
-              </button>
-              <div class="h-px bg-gray-100 dark:bg-gray-700 my-1"></div>
-              <button class="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center gap-2" (click)="logout()">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                </svg>
-                Logout
-              </button>
-           </div>
-           <!-- Backdrop -->
-           <div class="fixed inset-0 z-40" (click)="showProfileMenu.set(false)" (keydown.escape)="showProfileMenu.set(false)" tabindex="0" role="button" aria-label="Close menu"></div>
-         }
-      </div>
+      
+      <!-- Bottom padding or logout hint if needed, currently empty as request was to move user profile -->
     </div>
-
-    <!-- Modals -->
-    <app-change-password-modal *ngIf="showChangePasswordModal()" (closeModal)="showChangePasswordModal.set(false)"></app-change-password-modal>
   `
 })
 export class SidebarComponent implements OnInit {
@@ -130,8 +87,6 @@ export class SidebarComponent implements OnInit {
   private companyService = inject(CompanyService);
 
   // Signals for reactive state
-  showProfileMenu = signal(false);
-  showChangePasswordModal = signal(false);
   user = signal<any>(null);
   companyName = signal('SaasFlow');
   companyLogoUrl = signal<string | null>(null);
@@ -182,7 +137,8 @@ export class SidebarComponent implements OnInit {
       items: [
         { label: 'Leave Requests', route: '/app/dashboard', icon: '📝', exact: true },
         { label: 'Calendar', route: '/app/calendar', icon: '📅' },
-        { label: 'Tasks', route: '/app/tasks', icon: '✅' }
+        { label: 'Tasks', route: '/app/tasks', icon: '✅' },
+        { label: 'My CV', route: '/app/hr/my-cv', icon: '📄' }
       ]
     });
 
@@ -260,29 +216,5 @@ export class SidebarComponent implements OnInit {
     section.collapsed = !section.collapsed;
     // Trigger reactivity
     this.navSections.set([...this.navSections()]);
-  }
-
-  toggleProfileMenu() {
-    this.showProfileMenu.update(v => !v);
-  }
-
-  openChangePasswordModal() {
-    this.showProfileMenu.set(false);
-    this.showChangePasswordModal.set(true);
-  }
-
-  logout() {
-    this.authService.logout();
-  }
-
-  getInitials(): string {
-    const currentUser = this.user();
-    if (!currentUser?.fullName) return 'U';
-    return currentUser.fullName
-      .split(' ')
-      .map((n: string) => n[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase();
   }
 }

@@ -90,7 +90,15 @@ export class TaskModalComponent {
     this.currentBoardId = boardId;
     this.currentColumnId = columnId;
     this.isOpen = true;
-    this.taskForm.reset({ evidenceType: 1, size: 1, targetDate: '' });
+
+    // Set default targetDate to Today (Local)
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = (today.getMonth() + 1).toString().padStart(2, '0');
+    const day = today.getDate().toString().padStart(2, '0');
+    const todayStr = `${year}-${month}-${day}`;
+
+    this.taskForm.reset({ evidenceType: 1, size: 1, targetDate: todayStr });
   }
 
   onTargetDateChange(event: any) {
@@ -132,12 +140,22 @@ export class TaskModalComponent {
 
   onSubmit() {
     if (this.taskForm.valid) {
+      const rawValues = this.taskForm.getRawValue();
+      let targetDate = rawValues.targetDate;
+      if (targetDate) {
+        // Fix Timezone: Set to Noon to avoid -7h shift pushing it to previous day
+        const date = new Date(targetDate);
+        date.setHours(12, 0, 0, 0);
+        targetDate = date.toISOString();
+      }
+
       const dto: CreateTaskDto = {
         boardId: this.currentBoardId,
         columnId: this.currentColumnId,
-        ...this.taskForm.getRawValue(),
-        evidenceType: Number(this.taskForm.getRawValue().evidenceType),
-        size: Number(this.taskForm.getRawValue().size)
+        ...rawValues,
+        targetDate: targetDate, // Use the adjusted date
+        evidenceType: Number(rawValues.evidenceType),
+        size: Number(rawValues.size)
       };
 
       this.taskService.createTask(dto).subscribe({

@@ -41,6 +41,7 @@ public class UserDto
     public string? JobTitle { get; set; }
     public int? ApproverId { get; set; }
     public string? ApproverName { get; set; }
+    public int? EmployeeId { get; set; }  // Link to Employee profile (for CV, attendance, etc.)
 }
 
 public class CompanyDto

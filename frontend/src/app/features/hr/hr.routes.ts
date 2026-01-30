@@ -24,6 +24,14 @@ export const HR_ROUTES: Routes = [
         canActivate: [hrAdminGuard]
     },
     {
+        path: 'employees/:employeeId/cv',
+        loadComponent: () => import('./cv/cv-editor.component').then(m => m.CvEditorComponent)
+    },
+    {
+        path: 'my-cv',
+        loadComponent: () => import('./cv/my-cv.component').then(m => m.MyCvComponent)
+    },
+    {
         path: 'org-chart',
         loadComponent: () => import('./employees/org-chart/org-chart.component').then(m => m.OrgChartComponent)
     },

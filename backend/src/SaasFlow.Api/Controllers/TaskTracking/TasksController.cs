@@ -30,7 +30,7 @@ public class TasksController : ControllerBase
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userIdStr == null || !int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-        var task = await _taskService.CreateAsync(dto.BoardId, dto.ColumnId, dto.Objective, dto.DefinitionOfDone, dto.EvidenceType, dto.Size, userId, dto.Tags, dto.TargetDate);
+        var task = await _taskService.CreateAsync(dto.BoardId, dto.ColumnId, dto.Objective, dto.DefinitionOfDone, dto.EvidenceType, dto.Size, userId, dto.Tags, dto.TargetDate, dto.StartDate);
         return CreatedAtAction(nameof(GetTaskById), new { id = task.Id }, task);
     }
 
@@ -46,7 +46,7 @@ public class TasksController : ControllerBase
     public async Task<IActionResult> GetMyBoardTasks()
     {
         var companyId = _companyAccessor.CompanyId;
-        var tasks = await _taskService.GetByBoardAsync(companyId);
+        var tasks = await _taskService.GetBoardSummaryAsync(companyId);
         return Ok(tasks);
     }
     
@@ -56,10 +56,10 @@ public class TasksController : ControllerBase
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userIdStr == null || !int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-        // Check if user has Manager role. 
-        // Assuming "Manager", "Admin", "HRAdmin" etc count. 
-        // For simple check:
-        var isManager = User.IsInRole("Manager") || User.IsInRole("Admin") || User.IsInRole("CompanyAdmin");
+        // Check if user has Admin role to bypass reviewer checks.
+        // User requested "Reviewer only" behavior, with exception for Admin.
+        // So "Manager" role should NOT bypass the reviewer check.
+        var isManager = User.IsInRole("Admin") || User.IsInRole("CompanyAdmin");
 
         try
         {
@@ -68,7 +68,7 @@ public class TasksController : ControllerBase
         }
         catch (UnauthorizedAccessException ex)
         {
-            return Forbid(ex.Message);
+            return StatusCode(403, new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {
@@ -84,7 +84,7 @@ public class TasksController : ControllerBase
 
         try
         {
-            var task = await _taskService.UpdateAsync(id, dto.Objective, dto.DefinitionOfDone, dto.EvidenceType, dto.Size, dto.OwnerId, dto.Tags, dto.TargetDate);
+            var task = await _taskService.UpdateAsync(id, dto.Objective, dto.DefinitionOfDone, dto.EvidenceType, dto.Size, dto.OwnerId, dto.Tags, dto.TargetDate, dto.StartDate);
             return Ok(task);
         }
         catch (KeyNotFoundException)
@@ -169,5 +169,31 @@ public class TasksController : ControllerBase
         var companyId = _companyAccessor.CompanyId;
         await _taskService.DeleteTagAsync(tagName, companyId);
         return NoContent();
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteTask(int id)
+    {
+        try
+        {
+            await _taskService.DeleteAsync(id);
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [HttpPost("{id}/notes")]
+    public async Task<IActionResult> AddNote(int id, [FromBody] AddNoteDto dto)
+    {
+        if (!ModelState.IsValid) return BadRequest(ModelState);
+
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdStr == null || !int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+        await _taskService.AddNoteAsync(id, dto.Content, userId);
+        return Ok();
     }
 }

@@ -260,6 +260,56 @@ export class TeamComponent implements OnInit {
         return this.members.filter(m => m.id !== currentMemberId);
     }
 
+    getPotentialReviewers(currentMemberId: number): TeamMember[] {
+        // Admins should be able to set anyone as reviewer, including the person themselves
+        return this.members;
+    }
+
+    // Reviewer management
+    editingReviewer: { memberId: number; reviewerIds: number[] } | null = null;
+
+    startEditReviewer(member: TeamMember) {
+        this.editingReviewer = { memberId: member.id, reviewerIds: [...(member.reviewerIds || [])] };
+    }
+
+    saveReviewer() {
+        if (!this.editingReviewer) return;
+
+        this.loading = true;
+        this.teamService.updateUserReviewers(
+            this.editingReviewer.memberId,
+            this.editingReviewer.reviewerIds
+        ).subscribe({
+            next: () => {
+                this.loadMembers();
+                this.editingReviewer = null;
+                this.loading = false;
+                this.success = 'Reviewers updated successfully!';
+                setTimeout(() => this.success = null, 3000);
+            },
+            error: () => {
+                this.error = 'Failed to update reviewers.';
+                this.loading = false;
+            }
+        });
+    }
+
+    cancelEditReviewer() {
+        this.editingReviewer = null;
+    }
+
+    // Helper for multi-select (add/remove id)
+    toggleReviewer(reviewerId: number) {
+        if (!this.editingReviewer) return;
+
+        const index = this.editingReviewer.reviewerIds.indexOf(reviewerId);
+        if (index > -1) {
+            this.editingReviewer.reviewerIds.splice(index, 1);
+        } else {
+            this.editingReviewer.reviewerIds.push(reviewerId);
+        }
+    }
+
     // Leave Types management
     createLeaveType() {
         if (!this.newLeaveTypeName) return;

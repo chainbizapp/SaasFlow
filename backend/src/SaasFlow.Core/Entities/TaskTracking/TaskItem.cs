@@ -31,12 +31,14 @@ public class TaskItem
     public string? BlockerReason { get; set; }
 
     public DateTime? TargetDate { get; set; }
+    public DateTime? StartDate { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }
 
     public ICollection<TaskEvidence> Evidence { get; set; } = new List<TaskEvidence>();
     public ICollection<TaskActivityLog> ActivityLogs { get; set; } = new List<TaskActivityLog>();
+    public ICollection<TaskNote> Notes { get; set; } = new List<TaskNote>();
     
     public List<string> Tags { get; set; } = new();
     public double OrderIndex { get; set; }

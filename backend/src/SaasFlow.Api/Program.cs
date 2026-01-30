@@ -121,6 +121,7 @@ try
     builder.Services.AddScoped<IAttendanceService, AttendanceService>();
     builder.Services.AddScoped<IHRRequestService, HRRequestService>();
     builder.Services.AddScoped<IDocumentRequirementService, DocumentRequirementService>();
+    builder.Services.AddScoped<ICVService, CVService>();
 
     // Register Sales Services
 

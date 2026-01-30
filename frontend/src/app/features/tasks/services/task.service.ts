@@ -11,6 +11,7 @@ export interface CreateTaskDto {
     evidenceType: number; // Enum
     size: number; // Enum
     targetDate?: string;
+    startDate?: string;
     tags?: string[];
 }
 
@@ -19,7 +20,7 @@ export interface TaskItem {
     boardId: number;
     columnId: number;
     objective: string;
-    definitionOfDone: string;
+    definitionOfDone?: string;
     evidenceType: number;
     size: number;
     ownerId: number;
@@ -32,14 +33,25 @@ export interface TaskItem {
         systemType: number;
     };
     targetDate?: string;
+    startDate?: string;
     tags?: string[];
     createdAt: string;
     orderIndex?: number;
+    evidenceCount?: number;
     evidence?: {
         id: number;
         value: string;
         type: number;
         uploadedAt: string;
+    }[];
+    notes?: {
+        id: number;
+        content: string;
+        createdById: number;
+        createdBy: {
+            fullName: string;
+        };
+        createdAt: string;
     }[];
 }
 
@@ -49,6 +61,7 @@ export interface UpdateTaskDto {
     evidenceType: number;
     size: number;
     targetDate?: string;
+    startDate?: string;
     ownerId?: number;
     tags?: string[];
 }
@@ -112,5 +125,13 @@ export class TaskService {
 
     deleteTag(tagName: string): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/tags/${tagName}`);
+    }
+
+    deleteTask(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
+
+    addNote(taskId: number, content: string): Observable<void> {
+        return this.http.post<void>(`${this.apiUrl}/${taskId}/notes`, { content });
     }
 }

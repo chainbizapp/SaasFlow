@@ -1,20 +1,21 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../core/services/auth.service';
 import { CompanyService } from '../../core/services/company.service';
+import { TranslationService } from '../../core/services/translation.service';
 import { environment } from '../../../environments/environment';
-import { ChangePasswordModalComponent } from '../../shared/components/change-password-modal/change-password-modal.component';
 
 interface NavItem {
-  label: string;
+  labelKey: string;
   route: string;
   icon: string;
   exact?: boolean;
 }
 
 interface NavSection {
-  title: string;
+  titleKey: string;
   items: NavItem[];
   collapsed?: boolean;
 }
@@ -22,7 +23,7 @@ interface NavSection {
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterLink, RouterLinkActive, TranslateModule],
   template: `
     <div class="h-full flex flex-col bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800">
       <!-- Company Logo & Name -->
@@ -43,13 +44,13 @@ interface NavSection {
 
       <!-- Navigation -->
       <nav class="flex-1 overflow-y-auto py-3 px-3">
-        @for (section of navSections(); track section.title) {
+        @for (section of navSections(); track section.titleKey) {
           <!-- Section Header -->
           <div class="mt-4 first:mt-0">
             <button 
               (click)="toggleSection(section)"
               class="w-full flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
-              <span>{{ section.title }}</span>
+              <span>{{ section.titleKey | translate }}</span>
               <svg 
                 class="w-4 h-4 transition-transform" 
                 [class.rotate-180]="!section.collapsed"
@@ -61,7 +62,7 @@ interface NavSection {
             <!-- Section Items -->
             @if (!section.collapsed) {
             <div class="mt-1 space-y-0.5">
-              @for (item of section.items; track item.label) {
+              @for (item of section.items; track item.labelKey) {
               <a
                 [routerLink]="item.route"
                 routerLinkActive="bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 border-l-2 border-blue-600"
@@ -69,7 +70,7 @@ interface NavSection {
                 class="flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 rounded-lg transition-all hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white group"
               >
                 <span class="mr-3 text-base opacity-70 group-hover:opacity-100">{{ item.icon }}</span>
-                <span class="truncate">{{ item.label }}</span>
+                <span class="truncate">{{ item.labelKey | translate }}</span>
               </a>
               }
             </div>
@@ -85,12 +86,22 @@ interface NavSection {
 export class SidebarComponent implements OnInit {
   private authService = inject(AuthService);
   private companyService = inject(CompanyService);
+  private translationService = inject(TranslationService);
 
   // Signals for reactive state
   user = signal<any>(null);
   companyName = signal('SaasFlow');
   companyLogoUrl = signal<string | null>(null);
   navSections = signal<NavSection[]>([]);
+
+  constructor() {
+    // Re-render when language changes
+    effect(() => {
+      const currentLang = this.translationService.currentLang();
+      // Force update navSections to trigger re-render with new translations
+      this.updateNavSections();
+    });
+  }
 
   ngOnInit() {
     this.user.set(this.authService.getUser());
@@ -133,12 +144,12 @@ export class SidebarComponent implements OnInit {
 
     // Main section - available to all users
     sections.push({
-      title: 'Main',
+      titleKey: 'SIDEBAR.SECTIONS.MAIN',
       items: [
-        { label: 'Leave Requests', route: '/app/dashboard', icon: '📝', exact: true },
-        { label: 'Calendar', route: '/app/calendar', icon: '📅' },
-        { label: 'Tasks', route: '/app/tasks', icon: '✅' },
-        { label: 'My CV', route: '/app/hr/my-cv', icon: '📄' }
+        { labelKey: 'SIDEBAR.MAIN.LEAVE_REQUESTS', route: '/app/dashboard', icon: '📝', exact: true },
+        { labelKey: 'SIDEBAR.MAIN.CALENDAR', route: '/app/calendar', icon: '📅' },
+        { labelKey: 'SIDEBAR.MAIN.TASKS', route: '/app/tasks', icon: '✅' },
+        { labelKey: 'SIDEBAR.MAIN.MY_CV', route: '/app/hr/my-cv', icon: '📄' }
       ]
     });
 
@@ -152,11 +163,11 @@ export class SidebarComponent implements OnInit {
     if (canAccessAdmin) {
       // Admin section
       sections.push({
-        title: 'Administration',
+        titleKey: 'SIDEBAR.SECTIONS.ADMINISTRATION',
         items: [
-          { label: 'Team', route: '/app/team', icon: '👥' },
-          { label: 'Company', route: '/app/company', icon: '🏢' },
-          { label: 'Reports', route: '/app/reports', icon: '📊' }
+          { labelKey: 'SIDEBAR.ADMIN.TEAM', route: '/app/team', icon: '👥' },
+          { labelKey: 'SIDEBAR.ADMIN.COMPANY', route: '/app/company', icon: '🏢' },
+          { labelKey: 'SIDEBAR.ADMIN.REPORTS', route: '/app/reports', icon: '📊' }
         ]
       });
     }
@@ -164,15 +175,15 @@ export class SidebarComponent implements OnInit {
     if (canAccessHR) {
       // HR Module
       sections.push({
-        title: 'HR Management',
+        titleKey: 'SIDEBAR.SECTIONS.HR_MANAGEMENT',
         items: [
-          { label: 'Dashboard', route: '/app/hr/dashboard', icon: '🎯', exact: true },
-          { label: 'Employees', route: '/app/hr/employees', icon: '👨‍💼' },
-          { label: 'Departments', route: '/app/hr/departments', icon: '🏛️' },
-          { label: 'Schedules', route: '/app/hr/schedules', icon: '⏰' },
-          { label: 'Attendance', route: '/app/hr/attendance', icon: '📋' },
-          { label: 'Requests', route: '/app/hr/requests', icon: '📩' },
-          { label: 'Org Chart', route: '/app/hr/org-chart', icon: '🌳' }
+          { labelKey: 'SIDEBAR.HR.DASHBOARD', route: '/app/hr/dashboard', icon: '🎯', exact: true },
+          { labelKey: 'SIDEBAR.HR.EMPLOYEES', route: '/app/hr/employees', icon: '👨‍💼' },
+          { labelKey: 'SIDEBAR.HR.DEPARTMENTS', route: '/app/hr/departments', icon: '🏛️' },
+          { labelKey: 'SIDEBAR.HR.SCHEDULES', route: '/app/hr/schedules', icon: '⏰' },
+          { labelKey: 'SIDEBAR.HR.ATTENDANCE', route: '/app/hr/attendance', icon: '📋' },
+          { labelKey: 'SIDEBAR.HR.REQUESTS', route: '/app/hr/requests', icon: '📩' },
+          { labelKey: 'SIDEBAR.HR.ORG_CHART', route: '/app/hr/org-chart', icon: '🌳' }
         ]
       });
     }
@@ -180,14 +191,14 @@ export class SidebarComponent implements OnInit {
     if (canAccessSales) {
       // Sales Module
       sections.push({
-        title: 'Sales',
+        titleKey: 'SIDEBAR.SECTIONS.SALES',
         items: [
-          { label: 'Dashboard', route: '/app/sales/dashboard', icon: '📈', exact: true },
-          { label: 'Customers', route: '/app/sales/customers', icon: '🤝' },
-          { label: 'Quotations', route: '/app/sales/quotations', icon: '📄' },
-          { label: 'Projects', route: '/app/sales/projects', icon: '🚀' },
-          { label: 'Catalog', route: '/app/sales/catalog', icon: '📦' },
-          { label: 'Notifications', route: '/app/sales/notifications', icon: '🔔' }
+          { labelKey: 'SIDEBAR.SALES.DASHBOARD', route: '/app/sales/dashboard', icon: '📈', exact: true },
+          { labelKey: 'SIDEBAR.SALES.CUSTOMERS', route: '/app/sales/customers', icon: '🤝' },
+          { labelKey: 'SIDEBAR.SALES.QUOTATIONS', route: '/app/sales/quotations', icon: '📄' },
+          { labelKey: 'SIDEBAR.SALES.PROJECTS', route: '/app/sales/projects', icon: '🚀' },
+          { labelKey: 'SIDEBAR.SALES.CATALOG', route: '/app/sales/catalog', icon: '📦' },
+          { labelKey: 'SIDEBAR.SALES.NOTIFICATIONS', route: '/app/sales/notifications', icon: '🔔' }
         ]
       });
     }
@@ -195,16 +206,16 @@ export class SidebarComponent implements OnInit {
     if (canAccessFinance) {
       // Finance Module
       sections.push({
-        title: 'Finance',
+        titleKey: 'SIDEBAR.SECTIONS.FINANCE',
         items: [
-          { label: 'Dashboard', route: '/app/finance/dashboard', icon: '💰', exact: true },
-          { label: 'Invoices', route: '/app/finance/invoices', icon: '📑' },
-          { label: 'Vendors', route: '/app/finance/vendors', icon: '🏪' },
-          { label: 'Bills', route: '/app/finance/bills', icon: '🧾' },
-          { label: 'Receipts', route: '/app/finance/receipts', icon: '📥' },
-          { label: 'Payment Vouchers', route: '/app/finance/payment-vouchers', icon: '💸' },
-          { label: 'Reports', route: '/app/finance/reports', icon: '📊' },
-          { label: 'Chart of Accounts', route: '/app/finance/accounts', icon: '📓' }
+          { labelKey: 'SIDEBAR.FINANCE.DASHBOARD', route: '/app/finance/dashboard', icon: '💰', exact: true },
+          { labelKey: 'SIDEBAR.FINANCE.INVOICES', route: '/app/finance/invoices', icon: '📑' },
+          { labelKey: 'SIDEBAR.FINANCE.VENDORS', route: '/app/finance/vendors', icon: '🏪' },
+          { labelKey: 'SIDEBAR.FINANCE.BILLS', route: '/app/finance/bills', icon: '🧾' },
+          { labelKey: 'SIDEBAR.FINANCE.RECEIPTS', route: '/app/finance/receipts', icon: '📥' },
+          { labelKey: 'SIDEBAR.FINANCE.PAYMENT_VOUCHERS', route: '/app/finance/payment-vouchers', icon: '💸' },
+          { labelKey: 'SIDEBAR.FINANCE.REPORTS', route: '/app/finance/reports', icon: '📊' },
+          { labelKey: 'SIDEBAR.FINANCE.CHART_OF_ACCOUNTS', route: '/app/finance/accounts', icon: '📓' }
         ]
       });
     }

@@ -1,0 +1,221 @@
+{
+    "NAV": {
+        "DASHBOARD": "Dashboard",
+        "TASKS": "Tasks",
+        "HR": "Human Resources",
+        "SALES": "Sales",
+        "FINANCE": "Finance",
+        "SETTINGS": "Settings",
+        "LOGOUT": "Logout"
+    },
+    "COMMON": {
+        "SAVE": "Save",
+        "CANCEL": "Cancel",
+        "DELETE": "Delete",
+        "EDIT": "Edit",
+        "ADD": "Add",
+        "SEARCH": "Search",
+        "LOADING": "Loading...",
+        "LOADING_DETAILS": "Loading details...",
+        "NO_DATA": "No data available",
+        "CONFIRM": "Confirm",
+        "CLOSE": "Close",
+        "YES": "Yes",
+        "NO": "No",
+        "UNASSIGNED": "Unassigned",
+        "ADD_TAG": "Add tag...",
+        "VIEW_ALL": "View All",
+        "SUBMIT": "Submit",
+        "APPROVE": "Approve",
+        "REJECT": "Reject",
+        "DATE": "Date",
+        "TYPE": "Type",
+        "STATUS": "Status",
+        "ACTIONS": "Actions",
+        "EMPLOYEE": "Employee",
+        "REASON": "Reason",
+        "TODAY": "Today",
+        "MORE": "more",
+        "OFF": "Off",
+        "TASK": "Task",
+        "ALL_MEMBERS": "All Members",
+        "SEARCH_TAGS": "Search tags..."
+    },
+    "LEAVE": {
+        "TYPES": {
+            "SICK": "Sick Leave",
+            "VACATION": "Vacation",
+            "PERSONAL": "Personal",
+            "OTHER": "Other",
+            "MATERNITY_LEAVE": "Maternity Leave"
+        },
+        "DAYS_AVAILABLE": "Days Available",
+        "DAYS_USED_OF": "days used of",
+        "LEAVE": "Leave",
+        "STATUS": {
+            "APPROVED": "Approved",
+            "PENDING": "Pending",
+            "REJECTED": "Rejected"
+        }
+    },
+    "TASKS": {
+        "TITLE": "Task Board",
+        "NEW_TASK": "New Task",
+        "EDIT_TASK": "Edit Task",
+        "DELETE_TASK": "Delete Task",
+        "NO_TASKS": "No tasks",
+        "NO_TASKS_FOUND": "No tasks found matching your criteria.",
+        "KANBAN": "Kanban",
+        "LIST": "List",
+        "DASHBOARD": "Dashboard",
+        "WIP_LIMIT": "WIP Limit",
+        "SET_WIP": "Set WIP Limit",
+        "STATUS": {
+            "OPEN": "Open",
+            "IN_PROGRESS": "In Progress",
+            "DONE": "Done",
+            "ON_HOLD": "On Hold"
+        },
+        "DETAIL": {
+            "OBJECTIVE": "Objective",
+            "OBJECTIVE_PLACEHOLDER": "What needs to be done?",
+            "DESCRIPTION": "Description",
+            "ASSIGNEE": "Assignee",
+            "REVIEWER": "Reviewer",
+            "START_DATE": "Start Date",
+            "DUE_DATE": "Due Date",
+            "TARGET_DATE": "Target Date",
+            "PRIORITY": "Priority",
+            "STAGE": "Stage",
+            "STATUS": "Status",
+            "SIZE": "Size",
+            "TAGS": "Tags",
+            "DEFINITION_OF_DONE": "Definition of Done",
+            "DOD_PLACEHOLDER": "List the criteria for completion...",
+            "EVIDENCE_TYPE": "Evidence Type",
+            "SIZE_AUTO": "Size (Auto-calculated)"
+        },
+        "TABS": {
+            "GENERAL": "General Information",
+            "EVIDENCE": "Evidence & Attachments"
+        },
+        "SIZE": {
+            "S": "S (1 day)",
+            "M": "M (2 days)",
+            "L": "L (>2 days)"
+        },
+        "EVIDENCE": {
+            "LINK": "Link",
+            "FILE": "File",
+            "SCREENSHOT": "Screenshot"
+        },
+        "DUE": {
+            "TODAY": "Due today",
+            "OVERDUE": "overdue",
+            "LEFT": "left"
+        },
+        "ADMIN_DASHBOARD": {
+            "TITLE": "Admin Task Dashboard",
+            "SUBTITLE": "Real-time performance metrics and throughput analysis.",
+            "LAST_UPDATED": "Last Updated",
+            "GO_TO_BOARD": "Go to Board",
+            "ANALYZING": "Analyzing...",
+            "GENERATE_AI_REPORT": "Generate AI Report",
+            "COMPLETION_RATE": "Completion Rate",
+            "DONE": "Done",
+            "TASKS_CLOSED": "Tasks officially closed",
+            "ACTIVE": "Active",
+            "IN_PROGRESS_REVIEW": "In Progress or Review",
+            "BLOCKED": "Blocked",
+            "REQUIRES_ATTENTION": "Requires attention",
+            "CLEAR_PIPELINE": "Clear pipeline",
+            "WEEKLY_THROUGHPUT": "Weekly Team Throughput",
+            "TASKS_COMPLETED_7DAYS": "Tasks Completed (Last 7 Days)",
+            "PER_MEMBER": "Per Member",
+            "NO_ACTIVITY": "No member activity recorded this week",
+            "VELOCITY_MIX": "Velocity Mix",
+            "SMALL_TASKS": "Small Tasks",
+            "MEDIUM_TASKS": "Medium Tasks",
+            "LARGE_TASKS": "Large Tasks",
+            "RECENT_THROUGHPUT": "Recent Throughput",
+            "TASKS": "tasks"
+        }
+    },
+    "DASHBOARD": {
+        "TITLE": "Dashboard",
+        "OVERVIEW": "Overview",
+        "WELCOME": "Welcome",
+        "NEW_LEAVE_REQUEST": "New Leave Request",
+        "RECENT_REQUESTS": "Recent Requests",
+        "PENDING_APPROVALS": "Pending Approvals",
+        "SUBMIT_REQUEST": "Submit Request",
+        "END_TO": "End To",
+        "HALF_DAY": "Half Day",
+        "ONLY_SINGLE_DAY": "only for single day",
+        "LEAVE_TYPE": "Leave Type",
+        "DATES": "Dates",
+        "REQUESTED": "Requested"
+    },
+    "CALENDAR": {
+        "TITLE": "Leave Calendar",
+        "LEAVE_DETAILS": "Leave Details",
+        "START_DATE": "Start Date",
+        "END_DATE": "End Date",
+        "WEEKDAYS": {
+            "SUN": "Sun",
+            "MON": "Mon",
+            "TUE": "Tue",
+            "WED": "Wed",
+            "THU": "Thu",
+            "FRI": "Fri",
+            "SAT": "Sat"
+        }
+    },
+    "SIDEBAR": {
+        "SECTIONS": {
+            "MAIN": "Main",
+            "ADMINISTRATION": "Administration",
+            "HR_MANAGEMENT": "HR Management",
+            "SALES": "Sales",
+            "FINANCE": "Finance"
+        },
+        "MAIN": {
+            "LEAVE_REQUESTS": "Leave Requests",
+            "CALENDAR": "Calendar",
+            "TASKS": "Tasks",
+            "MY_CV": "My CV"
+        },
+        "ADMIN": {
+            "TEAM": "Team",
+            "COMPANY": "Company",
+            "REPORTS": "Reports"
+        },
+        "HR": {
+            "DASHBOARD": "Dashboard",
+            "EMPLOYEES": "Employees",
+            "DEPARTMENTS": "Departments",
+            "SCHEDULES": "Schedules",
+            "ATTENDANCE": "Attendance",
+            "REQUESTS": "Requests",
+            "ORG_CHART": "Org Chart"
+        },
+        "SALES": {
+            "DASHBOARD": "Dashboard",
+            "CUSTOMERS": "Customers",
+            "QUOTATIONS": "Quotations",
+            "PROJECTS": "Projects",
+            "CATALOG": "Catalog",
+            "NOTIFICATIONS": "Notifications"
+        },
+        "FINANCE": {
+            "DASHBOARD": "Dashboard",
+            "INVOICES": "Invoices",
+            "VENDORS": "Vendors",
+            "BILLS": "Bills",
+            "RECEIPTS": "Receipts",
+            "PAYMENT_VOUCHERS": "Payment Vouchers",
+            "REPORTS": "Reports",
+            "CHART_OF_ACCOUNTS": "Chart of Accounts"
+        }
+    }
+}

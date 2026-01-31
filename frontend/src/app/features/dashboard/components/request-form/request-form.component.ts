@@ -1,25 +1,26 @@
 import { Component, inject, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
 import { RequestsService } from '../../../../core/services/requests.service';
 
 @Component({
   selector: 'app-request-form',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   template: `
     <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm h-full">
-      <h3 class="text-lg font-bold text-gray-800 mb-6">New Leave Request</h3>
+      <h3 class="text-lg font-bold text-gray-800 mb-6">{{ 'DASHBOARD.NEW_LEAVE_REQUEST' | translate }}</h3>
       
       <form class="space-y-4" (ngSubmit)="onSubmit()">
         <!-- Date Inputs (FR-005) -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label for="startDate" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+            <label for="startDate" class="block text-sm font-medium text-gray-700 mb-1">{{ 'COMMON.DATE' | translate }}</label>
             <input id="startDate" type="date" [(ngModel)]="startDate" name="startDate" (ngModelChange)="onDateChange()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
           </div>
           <div>
-            <label for="endDate" class="block text-sm font-medium text-gray-700 mb-1">End To</label>
+            <label for="endDate" class="block text-sm font-medium text-gray-700 mb-1">{{ 'DASHBOARD.END_TO' | translate }}</label>
             <input id="endDate" type="date" [(ngModel)]="endDate" name="endDate" (ngModelChange)="onDateChange()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" [disabled]="isHalfDay">
           </div>
         </div>
@@ -31,8 +32,8 @@ import { RequestsService } from '../../../../core/services/requests.service';
                     class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     [disabled]="isMultipleDays">
                 <label for="halfDay" class="ml-2 block text-sm text-gray-700 cursor-pointer" [class.text-gray-400]="isMultipleDays">
-                    Half Day
-                    <span *ngIf="isMultipleDays" class="text-xs text-gray-400 ml-1">(only for single day)</span>
+                    {{ 'DASHBOARD.HALF_DAY' | translate }}
+                    <span *ngIf="isMultipleDays" class="text-xs text-gray-400 ml-1">({{ 'DASHBOARD.ONLY_SINGLE_DAY' | translate }})</span>
                 </label>
             </div>
             
@@ -52,23 +53,23 @@ import { RequestsService } from '../../../../core/services/requests.service';
 
         <!-- Leave Type (FR-005) -->
         <div>
-           <label for="leaveType" class="block text-sm font-medium text-gray-700 mb-1">Leave Type</label>
+           <label for="leaveType" class="block text-sm font-medium text-gray-700 mb-1">{{ 'DASHBOARD.LEAVE_TYPE' | translate }}</label>
            <select id="leaveType" [(ngModel)]="leaveType" name="leaveType" class="h-[42px] w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-white">
-              <option value="Sick">Sick Leave</option>
-              <option value="Vacation">Vacation</option>
-              <option value="Personal">Personal</option>
+              <option value="Sick">{{ 'LEAVE.TYPES.SICK' | translate }}</option>
+              <option value="Vacation">{{ 'LEAVE.TYPES.VACATION' | translate }}</option>
+              <option value="Personal">{{ 'LEAVE.TYPES.PERSONAL' | translate }}</option>
            </select>
         </div>
 
         <!-- Reason (FR-005) -->
         <div>
-           <label for="reason" class="block text-sm font-medium text-gray-700 mb-1">Reason</label>
+           <label for="reason" class="block text-sm font-medium text-gray-700 mb-1">{{ 'COMMON.REASON' | translate }}</label>
            <textarea id="reason" [(ngModel)]="reason" name="reason" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all resize-none"></textarea>
         </div>
 
         <!-- Submit Button -->
         <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 rounded-lg transition-colors shadow-md hover:shadow-lg">
-           Submit Request
+           {{ 'DASHBOARD.SUBMIT_REQUEST' | translate }}
         </button>
       </form>
     </div>
@@ -127,4 +128,3 @@ export class RequestFormComponent {
     });
   }
 }
-

@@ -12,6 +12,8 @@ Auto-generated from all feature plans. Last updated: 2026-01-12
 - .NET 10 (C#) + Angular 18 + Entity Framework Core, Npgsql, QuestPDF (PDF generation), ClosedXML (Excel export) (012-finance-accounting)
 - C# (.NET 10), TypeScript (Angular 18+) + QuestPDF (Backend), Angular Standard Forms (Frontend) (014-employee-cv-pdf)
 - PostgreSQL (Entity Framework Core) (014-employee-cv-pdf)
+- Angular 18+ (TypeScript), C# .NET 10 (Minimal Backend impact if any) + `@ngx-translate/core` (or equivalent runtime i18n library suitable for Angular 18), `luxon` (or native `Intl` API) for date formatting. (015-dual-language-support)
+- LocalStorage (Key: `user-locale`), Static Assets (`src/assets/i18n/*.json`). (015-dual-language-support)
 
 - .NET 10 (C#) / Angular (Latest Stable) / TypeScript 5.x (003-user-auth-company)
 
@@ -31,9 +33,9 @@ npm test && npm run lint
 .NET 10 (C#) / Angular (Latest Stable) / TypeScript 5.x: Follow standard conventions
 
 ## Recent Changes
+- 015-dual-language-support: Added Angular 18+ (TypeScript), C# .NET 10 (Minimal Backend impact if any) + `@ngx-translate/core` (or equivalent runtime i18n library suitable for Angular 18), `luxon` (or native `Intl` API) for date formatting.
 - 014-employee-cv-pdf: Added C# (.NET 10), TypeScript (Angular 18+) + QuestPDF (Backend), Angular Standard Forms (Frontend)
 - 012-finance-accounting: Added .NET 10 (C#) + Angular 18 + Entity Framework Core, Npgsql, QuestPDF (PDF generation), ClosedXML (Excel export)
-- 011-sales-department: Added .NET 10 (C#) for Backend, Angular 18+ (TypeScript) for Frontend
 
 
 <!-- MANUAL ADDITIONS START -->

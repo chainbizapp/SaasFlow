@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { CdkDragDrop, moveItemInArray, transferArrayItem, DragDropModule } from '@angular/cdk/drag-drop';
+import { TranslateModule } from '@ngx-translate/core';
 import { TaskService, TaskItem } from '../../services/task.service';
 import { TeamService, TeamMember } from '../../../../core/services/team.service';
 import { TaskCardComponent } from '../task-card/task-card.component';
@@ -20,7 +21,7 @@ interface BoardColumn {
 @Component({
   selector: 'app-board',
   standalone: true,
-  imports: [CommonModule, DragDropModule, RouterModule, TaskCardComponent, TaskModalComponent, TaskDetailComponent],
+  imports: [CommonModule, DragDropModule, RouterModule, TranslateModule, TaskCardComponent, TaskModalComponent, TaskDetailComponent],
   styles: [`
     .cdk-drag-preview {
       box-sizing: border-box;
@@ -45,7 +46,7 @@ interface BoardColumn {
         
         <!-- Left Title & Actions -->
         <div class="flex items-center gap-6 w-full md:w-auto">
-          <h1 class="text-xl font-bold text-gray-800">Task Board</h1>
+          <h1 class="text-3xl font-extrabold text-gray-900">{{ 'TASKS.TITLE' | translate }}</h1>
           
           <!-- View Switcher -->
           <div class="flex bg-gray-100 p-1 rounded-lg">
@@ -55,7 +56,7 @@ interface BoardColumn {
               [class.shadow-sm]="viewMode === 'kanban'"
               [class.text-blue-600]="viewMode === 'kanban'"
               class="px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-2 text-gray-600 hover:text-gray-900">
-              <i class="bi bi-kanban"></i> Kanban
+              <i class="bi bi-kanban"></i> {{ 'TASKS.KANBAN' | translate }}
             </button>
             <button 
               (click)="setViewMode('list')"
@@ -63,14 +64,14 @@ interface BoardColumn {
               [class.shadow-sm]="viewMode === 'list'"
               [class.text-blue-600]="viewMode === 'list'"
               class="px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-2 text-gray-600 hover:text-gray-900">
-              <i class="bi bi-list-task"></i> List
+              <i class="bi bi-list-task"></i> {{ 'TASKS.LIST' | translate }}
             </button>
           </div>
 
           <a *ngIf="isManager" 
              routerLink="performance" 
              class="hidden md:flex px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-600 hover:text-blue-600 hover:border-blue-200 transition-all items-center gap-2 shadow-sm">
-            <i class="bi bi-speedometer2"></i> Dashboard
+            <i class="bi bi-speedometer2"></i> {{ 'TASKS.DASHBOARD' | translate }}
           </a>
         </div>
 
@@ -83,7 +84,7 @@ interface BoardColumn {
                 <i class="bi bi-tag text-gray-400 text-xs"></i>
                 <input 
                   type="text" 
-                  placeholder="Search tags..." 
+                  [placeholder]="'COMMON.SEARCH_TAGS' | translate" 
                   (input)="onTagSearch($event)"
                   class="w-full bg-transparent outline-none border-none text-xs font-medium text-gray-700 ml-2 placeholder-gray-400 focus:ring-0">
              </div>
@@ -94,7 +95,7 @@ interface BoardColumn {
              <div class="flex items-center h-[50px] bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-colors">
                 <i class="bi bi-funnel text-gray-400 text-xs pl-3"></i>
                 <select (change)="onFilterChange($event)" class="h-full bg-transparent outline-none cursor-pointer text-xs font-medium text-gray-700 pl-2 pr-8 appearance-none border-none focus:ring-0">
-                  <option value="">All Members</option>
+                  <option value="">{{ 'COMMON.ALL_MEMBERS' | translate }}</option>
                   <option *ngFor="let member of members" [value]="member.id">{{ member.taskNickName || member.fullName }}</option>
                 </select>
                 <i class="bi bi-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 pointer-events-none"></i>
@@ -104,7 +105,7 @@ interface BoardColumn {
           <div class="h-6 w-px bg-gray-200 mx-2 hidden md:block"></div>
 
           <button (click)="openNewTaskModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center gap-2 font-semibold text-sm active:scale-95">
-            <i class="bi bi-plus-lg text-xs"></i> New Task
+            <i class="bi bi-plus-lg text-xs"></i> {{ 'TASKS.NEW_TASK' | translate }}
           </button>
         </div>
       </div>
@@ -154,7 +155,7 @@ interface BoardColumn {
 
             <!-- Empty State Placeholder -->
             <div *ngIf="col.filteredTasks.length === 0" class="h-full flex items-center justify-center text-gray-400 text-xs italic pointer-events-none">
-                No tasks
+                {{ 'TASKS.NO_TASKS' | translate }}
             </div>
 
           </div>
@@ -167,11 +168,11 @@ interface BoardColumn {
           <table class="w-full text-left border-collapse">
             <thead class="sticky top-0 bg-gray-50">
               <tr class="text-gray-500 text-xs font-semibold uppercase tracking-wider">
-                <th class="px-6 py-4 border-b">Task</th>
-                <th class="px-6 py-4 border-b">Status</th>
-                <th class="px-6 py-4 border-b">Assignee</th>
-                <th class="px-6 py-4 border-b">Size</th>
-                <th class="px-6 py-4 border-b">Due Date</th>
+                <th class="px-6 py-4 border-b">{{ 'COMMON.TASK' | translate }}</th>
+                <th class="px-6 py-4 border-b">{{ 'COMMON.STATUS' | translate }}</th>
+                <th class="px-6 py-4 border-b">{{ 'TASKS.DETAIL.ASSIGNEE' | translate }}</th>
+                <th class="px-6 py-4 border-b">{{ 'TASKS.DETAIL.SIZE' | translate }}</th>
+                <th class="px-6 py-4 border-b">{{ 'TASKS.DETAIL.DUE_DATE' | translate }}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
@@ -212,7 +213,7 @@ interface BoardColumn {
               </tr>
               <tr *ngIf="allTasks.length === 0">
                 <td colspan="5" class="px-6 py-12 text-center text-gray-400 italic">
-                  No tasks found matching your criteria.
+                  {{ 'TASKS.NO_TASKS_FOUND' | translate }}
                 </td>
               </tr>
             </tbody>

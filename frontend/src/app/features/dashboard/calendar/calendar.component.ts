@@ -1,6 +1,8 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CalendarService, CalendarLeave, CalendarMember } from '../../../core/services/calendar.service';
+import { TranslationService } from '../../../core/services/translation.service';
 
 interface CalendarDay {
     date: Date;
@@ -14,12 +16,14 @@ interface CalendarDay {
 @Component({
     selector: 'app-calendar',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, TranslateModule],
     templateUrl: './calendar.component.html',
     styleUrls: ['./calendar.component.css']
 })
 export class CalendarComponent implements OnInit {
     private calendarService = inject(CalendarService);
+    private translateService = inject(TranslateService);
+    private translationService = inject(TranslationService);
 
     currentDate = new Date();
     currentMonth = this.currentDate.getMonth();
@@ -33,7 +37,7 @@ export class CalendarComponent implements OnInit {
     loading = false;
     error: string | null = null;
 
-    weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    weekDayKeys = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
     // Leave type colors
     leaveColors: { [key: string]: string } = {
@@ -166,7 +170,8 @@ export class CalendarComponent implements OnInit {
     }
 
     getMonthName(): string {
-        return new Date(this.currentYear, this.currentMonth).toLocaleString('default', { month: 'long', year: 'numeric' });
+        const locale = this.translationService.currentLang() === 'th' ? 'th-TH' : 'en-US';
+        return new Date(this.currentYear, this.currentMonth).toLocaleString(locale, { month: 'long', year: 'numeric' });
     }
 
     getLeaveColor(leaveType: string): string {
@@ -191,6 +196,15 @@ export class CalendarComponent implements OnInit {
         return name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase();
     }
 
+    getLeaveTypeKey(leaveType: string): string {
+        // Convert "Sick" -> "SICK", "Maternity Leave" -> "MATERNITY_LEAVE"
+        return leaveType.toUpperCase().replace(/\s+/g, '_');
+    }
+
+    getStatusKey(status: string): string {
+        return status.toUpperCase();
+    }
+
     getLeaveTooltip(leave: CalendarLeave): string {
         const startDate = new Date(leave.startDate).toLocaleDateString();
         const endDate = new Date(leave.endDate).toLocaleDateString();
@@ -203,7 +217,7 @@ export class CalendarComponent implements OnInit {
         }
 
         if (leave.reason) {
-            tooltip += `\n\nReason: ${leave.reason}`;
+            tooltip += `\n\n${this.translateService.instant('COMMON.REASON')}: ${leave.reason}`;
         }
 
         return tooltip;

@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { Observable } from 'rxjs';
 import { LeaveBalance } from '../../core/models';
@@ -14,6 +15,7 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [
     CommonModule,
+    TranslateModule,
     BalanceCardComponent,
     RequestFormComponent,
     RecentRequestsComponent,
@@ -23,7 +25,7 @@ import { AuthService } from '../../core/services/auth.service';
     <div class="space-y-8">
       <!-- Welcome Section -->
       <div>
-        <h2 class="text-2xl font-bold text-gray-800">Overview</h2>
+        <h2 class="text-2xl font-bold text-gray-800">{{ 'DASHBOARD.OVERVIEW' | translate }}</h2>
       </div>
 
       <!-- Balance Cards (US1) -->

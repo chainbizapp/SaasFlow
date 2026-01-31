@@ -1,16 +1,17 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 import { RequestsService } from '../../../../core/services/requests.service';
 import { LeaveRequest } from '../../../../core/models/leave-request.model';
 
 @Component({
   selector: 'app-approvals-widget',
   standalone: true,
-  imports: [CommonModule, DatePipe],
+  imports: [CommonModule, TranslateModule, DatePipe],
   template: `
     <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm h-full" *ngIf="pendingRequests.length > 0">
       <h3 class="text-lg font-bold text-gray-800 mb-6 flex items-center">
-        <span>Pending Approvals</span>
+        <span>{{ 'DASHBOARD.PENDING_APPROVALS' | translate }}</span>
         <span class="ml-2 bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">
             {{ pendingRequests.length }}
         </span>
@@ -20,25 +21,25 @@ import { LeaveRequest } from '../../../../core/models/leave-request.model';
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
             <tr>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Leave Type</th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dates</th>
-              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
-              <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'COMMON.EMPLOYEE' | translate }}</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'DASHBOARD.LEAVE_TYPE' | translate }}</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'DASHBOARD.DATES' | translate }}</th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'COMMON.REASON' | translate }}</th>
+              <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'COMMON.ACTIONS' | translate }}</th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
             <tr *ngFor="let req of pendingRequests" class="hover:bg-gray-50">
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="text-sm font-medium text-gray-900">{{ req.userName }}</div>
-                <div class="text-xs text-gray-500">Requested: {{ req.createdAt | date:'shortDate' }}</div>
+                <div class="text-xs text-gray-500">{{ 'DASHBOARD.REQUESTED' | translate }}: {{ req.createdAt | date:'shortDate' }}</div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                  {{ req.type }}
+                  {{ 'LEAVE.TYPES.' + req.type.toUpperCase() | translate }}
                 </span>
                 <div *ngIf="req.isHalfDay" class="text-xs text-gray-500 mt-1">
-                   Half Day ({{ req.halfDaySession }})
+                   {{ 'DASHBOARD.HALF_DAY' | translate }} ({{ req.halfDaySession }})
                 </div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -55,12 +56,12 @@ import { LeaveRequest } from '../../../../core/models/leave-request.model';
                 <div class="flex justify-end space-x-2">
                     <button (click)="reject(req.id)" [disabled]="actionLoading === req.id"
                         class="text-red-600 hover:text-red-900 disabled:opacity-50 transition-colors">
-                        Reject
+                        {{ 'COMMON.REJECT' | translate }}
                     </button>
                     <span class="text-gray-300">|</span>
                     <button (click)="approve(req.id)" [disabled]="actionLoading === req.id"
                         class="text-blue-600 hover:text-blue-900 disabled:opacity-50 font-medium transition-colors">
-                        Approve
+                        {{ 'COMMON.APPROVE' | translate }}
                     </button>
                 </div>
               </td>

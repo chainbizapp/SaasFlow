@@ -1,0 +1,221 @@
+{
+    "NAV": {
+        "DASHBOARD": "ภาพรวม",
+        "TASKS": "งานที่ต้องทำ",
+        "HR": "ฝ่ายบุคคล",
+        "SALES": "ฝ่ายขาย",
+        "FINANCE": "การเงิน",
+        "SETTINGS": "ตั้งค่า",
+        "LOGOUT": "ออกจากระบบ"
+    },
+    "COMMON": {
+        "SAVE": "บันทึก",
+        "CANCEL": "ยกเลิก",
+        "DELETE": "ลบ",
+        "EDIT": "แก้ไข",
+        "ADD": "เพิ่ม",
+        "SEARCH": "ค้นหา",
+        "LOADING": "กำลังโหลด...",
+        "LOADING_DETAILS": "กำลังโหลดรายละเอียด...",
+        "NO_DATA": "ไม่มีข้อมูล",
+        "CONFIRM": "ยืนยัน",
+        "CLOSE": "ปิด",
+        "YES": "ใช่",
+        "NO": "ไม่",
+        "UNASSIGNED": "ยังไม่มอบหมาย",
+        "ADD_TAG": "เพิ่มแท็ก...",
+        "VIEW_ALL": "ดูทั้งหมด",
+        "SUBMIT": "ส่ง",
+        "APPROVE": "อนุมัติ",
+        "REJECT": "ปฏิเสธ",
+        "DATE": "วันที่",
+        "TYPE": "ประเภท",
+        "STATUS": "สถานะ",
+        "ACTIONS": "ดำเนินการ",
+        "EMPLOYEE": "พนักงาน",
+        "REASON": "เหตุผล",
+        "TODAY": "วันนี้",
+        "MORE": "เพิ่มเติม",
+        "OFF": "หยุด",
+        "TASK": "งาน",
+        "ALL_MEMBERS": "สมาชิกทั้งหมด",
+        "SEARCH_TAGS": "ค้นหาแท็ก..."
+    },
+    "LEAVE": {
+        "TYPES": {
+            "SICK": "ลาป่วย",
+            "VACATION": "ลาพักร้อน",
+            "PERSONAL": "ลากิจ",
+            "OTHER": "อื่นๆ",
+            "MATERNITY_LEAVE": "ลาคลอด"
+        },
+        "DAYS_AVAILABLE": "วันคงเหลือ",
+        "DAYS_USED_OF": "วันที่ใช้ไปจาก",
+        "LEAVE": "ลา",
+        "STATUS": {
+            "APPROVED": "อนุมัติแล้ว",
+            "PENDING": "รอดำเนินการ",
+            "REJECTED": "ปฏิเสธ"
+        }
+    },
+    "TASKS": {
+        "TITLE": "กระดานงาน",
+        "NEW_TASK": "งานใหม่",
+        "EDIT_TASK": "แก้ไขงาน",
+        "DELETE_TASK": "ลบงาน",
+        "NO_TASKS": "ไม่มีงาน",
+        "NO_TASKS_FOUND": "ไม่พบงานที่ตรงกับเงื่อนไข",
+        "KANBAN": "คันบัง",
+        "LIST": "รายการ",
+        "DASHBOARD": "แดชบอร์ด",
+        "WIP_LIMIT": "จำกัด WIP",
+        "SET_WIP": "ตั้งค่า WIP",
+        "STATUS": {
+            "OPEN": "เปิด",
+            "IN_PROGRESS": "กำลังดำเนินการ",
+            "DONE": "เสร็จสิ้น",
+            "ON_HOLD": "รอดำเนินการ"
+        },
+        "DETAIL": {
+            "OBJECTIVE": "วัตถุประสงค์",
+            "OBJECTIVE_PLACEHOLDER": "ต้องทำอะไร?",
+            "DESCRIPTION": "รายละเอียด",
+            "ASSIGNEE": "ผู้รับผิดชอบ",
+            "REVIEWER": "ผู้ตรวจสอบ",
+            "START_DATE": "วันที่เริ่ม",
+            "DUE_DATE": "วันครบกำหนด",
+            "TARGET_DATE": "วันที่กำหนด",
+            "PRIORITY": "ความสำคัญ",
+            "STAGE": "ขั้นตอน",
+            "STATUS": "สถานะ",
+            "SIZE": "ขนาด",
+            "TAGS": "แท็ก",
+            "DEFINITION_OF_DONE": "เกณฑ์ความสำเร็จ",
+            "DOD_PLACEHOLDER": "ระบุเกณฑ์สำหรับการเสร็จสิ้น...",
+            "EVIDENCE_TYPE": "ประเภทหลักฐาน",
+            "SIZE_AUTO": "ขนาด (คำนวณอัตโนมัติ)"
+        },
+        "TABS": {
+            "GENERAL": "ข้อมูลทั่วไป",
+            "EVIDENCE": "หลักฐานและไฟล์แนบ"
+        },
+        "SIZE": {
+            "S": "S (1 วัน)",
+            "M": "M (2 วัน)",
+            "L": "L (>2 วัน)"
+        },
+        "EVIDENCE": {
+            "LINK": "ลิงก์",
+            "FILE": "ไฟล์",
+            "SCREENSHOT": "ภาพหน้าจอ"
+        },
+        "DUE": {
+            "TODAY": "ครบกำหนดวันนี้",
+            "OVERDUE": "เลยกำหนด",
+            "LEFT": "เหลืออีก"
+        },
+        "ADMIN_DASHBOARD": {
+            "TITLE": "แดชบอร์ดผู้ดูแล",
+            "SUBTITLE": "ตัวชี้วัดประสิทธิภาพและการวิเคราะห์แบบเรียลไทม์",
+            "LAST_UPDATED": "อัพเดทล่าสุด",
+            "GO_TO_BOARD": "ไปยังกระดาน",
+            "ANALYZING": "กำลังวิเคราะห์...",
+            "GENERATE_AI_REPORT": "สร้างรายงาน AI",
+            "COMPLETION_RATE": "อัตราความสำเร็จ",
+            "DONE": "เสร็จสิ้น",
+            "TASKS_CLOSED": "งานที่ปิดแล้ว",
+            "ACTIVE": "กำลังดำเนินการ",
+            "IN_PROGRESS_REVIEW": "กำลังดำเนินการหรือตรวจสอบ",
+            "BLOCKED": "ติดขัด",
+            "REQUIRES_ATTENTION": "ต้องการความใส่ใจ",
+            "CLEAR_PIPELINE": "ไม่มีงานติดขัด",
+            "WEEKLY_THROUGHPUT": "ประสิทธิภาพทีมรายสัปดาห์",
+            "TASKS_COMPLETED_7DAYS": "งานที่เสร็จ (7 วันที่ผ่านมา)",
+            "PER_MEMBER": "ต่อสมาชิก",
+            "NO_ACTIVITY": "ไม่มีกิจกรรมของสมาชิกในสัปดาห์นี้",
+            "VELOCITY_MIX": "สัดส่วนงาน",
+            "SMALL_TASKS": "งานเล็ก",
+            "MEDIUM_TASKS": "งานกลาง",
+            "LARGE_TASKS": "งานใหญ่",
+            "RECENT_THROUGHPUT": "ประสิทธิภาพล่าสุด",
+            "TASKS": "งาน"
+        }
+    },
+    "DASHBOARD": {
+        "TITLE": "ภาพรวม",
+        "OVERVIEW": "ภาพรวม",
+        "WELCOME": "ยินดีต้อนรับ",
+        "NEW_LEAVE_REQUEST": "ขอลาใหม่",
+        "RECENT_REQUESTS": "คำขอล่าสุด",
+        "PENDING_APPROVALS": "รอการอนุมัติ",
+        "SUBMIT_REQUEST": "ส่งคำขอ",
+        "END_TO": "ถึงวันที่",
+        "HALF_DAY": "ครึ่งวัน",
+        "ONLY_SINGLE_DAY": "เฉพาะวันเดียว",
+        "LEAVE_TYPE": "ประเภทการลา",
+        "DATES": "วันที่",
+        "REQUESTED": "วันที่ขอ"
+    },
+    "CALENDAR": {
+        "TITLE": "ปฏิทินการลา",
+        "LEAVE_DETAILS": "รายละเอียดการลา",
+        "START_DATE": "วันที่เริ่ม",
+        "END_DATE": "วันที่สิ้นสุด",
+        "WEEKDAYS": {
+            "SUN": "อา.",
+            "MON": "จ.",
+            "TUE": "อ.",
+            "WED": "พ.",
+            "THU": "พฤ.",
+            "FRI": "ศ.",
+            "SAT": "ส."
+        }
+    },
+    "SIDEBAR": {
+        "SECTIONS": {
+            "MAIN": "หลัก",
+            "ADMINISTRATION": "จัดการระบบ",
+            "HR_MANAGEMENT": "บริหารทรัพยากรบุคคล",
+            "SALES": "ฝ่ายขาย",
+            "FINANCE": "การเงิน"
+        },
+        "MAIN": {
+            "LEAVE_REQUESTS": "คำขอลา",
+            "CALENDAR": "ปฏิทิน",
+            "TASKS": "งานที่ต้องทำ",
+            "MY_CV": "ประวัติของฉัน"
+        },
+        "ADMIN": {
+            "TEAM": "ทีมงาน",
+            "COMPANY": "บริษัท",
+            "REPORTS": "รายงาน"
+        },
+        "HR": {
+            "DASHBOARD": "ภาพรวม",
+            "EMPLOYEES": "พนักงาน",
+            "DEPARTMENTS": "แผนก",
+            "SCHEDULES": "ตารางเวลา",
+            "ATTENDANCE": "การลงเวลา",
+            "REQUESTS": "คำขอ",
+            "ORG_CHART": "โครงสร้างองค์กร"
+        },
+        "SALES": {
+            "DASHBOARD": "ภาพรวม",
+            "CUSTOMERS": "ลูกค้า",
+            "QUOTATIONS": "ใบเสนอราคา",
+            "PROJECTS": "โปรเจกต์",
+            "CATALOG": "แคตตาล็อก",
+            "NOTIFICATIONS": "การแจ้งเตือน"
+        },
+        "FINANCE": {
+            "DASHBOARD": "ภาพรวม",
+            "INVOICES": "ใบแจ้งหนี้",
+            "VENDORS": "ผู้จัดจำหน่าย",
+            "BILLS": "บิล",
+            "RECEIPTS": "ใบเสร็จ",
+            "PAYMENT_VOUCHERS": "ใบสำคัญจ่าย",
+            "REPORTS": "รายงาน",
+            "CHART_OF_ACCOUNTS": "ผังบัญชี"
+        }
+    }
+}

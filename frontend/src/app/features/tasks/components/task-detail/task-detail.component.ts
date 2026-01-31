@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Output, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
 import { TaskService, TaskItem, UpdateTaskDto } from '../../services/task.service';
 import { TeamService, TeamMember } from '../../../../core/services/team.service';
 import { environment } from '../../../../../environments/environment';
@@ -8,7 +9,7 @@ import { environment } from '../../../../../environments/environment';
 @Component({
     selector: 'app-task-detail',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule, TranslateModule],
     template: `
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm" *ngIf="isOpen">
       <div class="bg-white rounded-xl shadow-2xl w-full max-w-7xl h-[85vh] flex flex-col overflow-hidden">
@@ -20,7 +21,7 @@ import { environment } from '../../../../../environments/environment';
                 <i class="bi bi-pencil-square"></i>
              </div>
              <div>
-               <h2 class="text-lg font-bold text-gray-800">Edit Task</h2>
+               <h2 class="text-lg font-bold text-gray-800">{{ 'TASKS.EDIT_TASK' | translate }}</h2>
              </div>
           </div>
           <div class="flex items-center gap-3">
@@ -30,7 +31,7 @@ import { environment } from '../../../../../environments/environment';
             </button>
             <button (click)="onSubmit()" 
                     class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-bold rounded-lg text-sm px-4 py-2 focus:outline-none shadow-md transition-all">
-                Save
+                {{ 'COMMON.SAVE' | translate }}
             </button>
             <div class="w-px h-6 bg-gray-300 mx-1"></div>
             <button (click)="close()" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all">
@@ -42,7 +43,7 @@ import { environment } from '../../../../../environments/environment';
         <div *ngIf="loading" class="flex-grow flex items-center justify-center">
             <div class="text-center">
                 <div class="animate-spin inline-block w-10 h-10 border-[3px] border-current border-t-transparent text-blue-600 rounded-full mb-3" role="status"></div>
-                <p class="text-sm text-gray-500 font-medium">Loading details...</p>
+                <p class="text-sm text-gray-500 font-medium">{{ 'COMMON.LOADING_DETAILS' | translate }}</p>
             </div>
         </div>
         
@@ -50,195 +51,241 @@ import { environment } from '../../../../../environments/environment';
             <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="flex w-full h-full">
                 
                 <!-- Main Content (Left) -->
-                <div class="flex-1 overflow-y-auto bg-white p-6 md:p-8 space-y-8">
+                <div class="flex-1 flex flex-col overflow-hidden bg-white">
                     
-                    <!-- Objective -->
-                    <div>
-                        <label class="block text-gray-700 text-sm font-bold mb-2 flex items-center gap-2">
-                           <i class="bi bi-card-heading text-blue-500"></i> Objective
-                        </label>
-                        <input type="text" formControlName="objective" 
-                               placeholder="What needs to be done?"
-                               class="w-full text-lg font-semibold placeholder-gray-300 border-none border-b-2 border-gray-200 focus:border-blue-500 focus:ring-0 px-0 py-2 transition-colors bg-transparent">
+                    <!-- Tab Navigation -->
+                    <div class="border-b border-gray-200 px-6 pt-4 flex-shrink-0">
+                        <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                            <button type="button" 
+                                    (click)="activeTab = 'general'"
+                                    [class.border-blue-500]="activeTab === 'general'"
+                                    [class.text-blue-600]="activeTab === 'general'"
+                                    [class.border-transparent]="activeTab !== 'general'"
+                                    [class.text-gray-500]="activeTab !== 'general'"
+                                    class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors hover:text-gray-700 hover:border-gray-300">
+                                {{ 'TASKS.TABS.GENERAL' | translate }}
+                            </button>
+                            <button type="button" 
+                                    (click)="activeTab = 'evidence'"
+                                    [class.border-blue-500]="activeTab === 'evidence'"
+                                    [class.text-blue-600]="activeTab === 'evidence'"
+                                    [class.border-transparent]="activeTab !== 'evidence'"
+                                    [class.text-gray-500]="activeTab !== 'evidence'"
+                                    class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors hover:text-gray-700 hover:border-gray-300">
+                                {{ 'TASKS.TABS.EVIDENCE' | translate }}
+                            </button>
+                        </nav>
                     </div>
 
-                    <!-- Meta Fields Grid -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 bg-gray-50 p-4 rounded-xl border border-gray-100">
-                        <!-- Status -->
-                        <div>
-                            <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Status</label>
-                            <div class="bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm flex items-center gap-2">
-                                <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
-                                <span class="font-bold text-gray-700 text-sm">{{ task.column?.name }}</span>
-                            </div>
-                        </div>
-
-                        <!-- Assignee -->
-                        <div>
-                            <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Assignee</label>
-                            <div class="relative">
-                                <select formControlName="ownerId" 
-                                        class="appearance-none w-full bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 pr-8 shadow-sm">
-                                    <option [value]="null">Unassigned</option>
-                                    <option *ngFor="let member of members" [value]="member.id">
-                                        {{ member.taskNickName || member.fullName }}
-                                    </option>
-                                </select>
-                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
-                                    <i class="bi bi-person-fill"></i>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Size & Date -->
-                        <div class="flex gap-4">
-                            <div class="flex-1">
-                                <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Size</label>
-                                <div class="flex gap-1">
-                                    <label class="flex-1 cursor-pointer">
-                                        <input type="radio" formControlName="size" [value]="1" class="peer sr-only">
-                                        <div class="text-center py-2 border rounded-md text-xs font-semibold text-gray-500 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-white transition-all">S</div>
-                                    </label>
-                                    <label class="flex-1 cursor-pointer">
-                                        <input type="radio" formControlName="size" [value]="2" class="peer sr-only">
-                                        <div class="text-center py-2 border rounded-md text-xs font-semibold text-gray-500 peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-600 hover:bg-white transition-all">M</div>
-                                    </label>
-                                    <label class="flex-1 cursor-pointer">
-                                        <input type="radio" formControlName="size" [value]="3" class="peer sr-only">
-                                        <div class="text-center py-2 border rounded-md text-xs font-semibold text-gray-500 peer-checked:bg-purple-50 peer-checked:border-purple-500 peer-checked:text-purple-600 hover:bg-white transition-all">L</div>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="flex-1">
-                                <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Start Date</label>
-                                <input type="date" formControlName="startDate" 
-                                       class="bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 py-2 shadow-sm">
-                            </div>
-
-                             <div class="flex-1">
-                                <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Due Date</label>
-                                <input type="date" formControlName="targetDate" 
-                                       class="bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 py-2 shadow-sm">
-                            </div>
-                        </div>
-
-                        <!-- Tags -->
-                        <div>
-                            <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">Tags</label>
-                            <div class="flex flex-wrap gap-1.5 mb-2" *ngIf="tags.length > 0">
-                                <span *ngFor="let tag of tags; let i = index" class="animate-fadeIn bg-blue-50 text-blue-700 text-[11px] font-semibold px-2 py-0.5 rounded border border-blue-100 flex items-center gap-1 group">
-                                    {{ tag }}
-                                    <button type="button" (click)="removeTag(i)" class="text-blue-300 hover:text-red-500 focus:outline-none">
-                                        <i class="bi bi-x"></i>
-                                    </button>
-                                </span>
-                            </div>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
-                                    <i class="bi bi-tag text-gray-400 text-sm"></i>
-                                </div>
-                                <input #tagInput type="text" 
-                                       (input)="onTagInput($event)"
-                                       (focus)="onTagFocus()"
-                                       (keydown.enter)="$event.preventDefault(); addTag($event)"
-                                       (blur)="showTagSuggestions = false"
-                                       placeholder="Add tag..." 
-                                       class="bg-white border border-gray-200 text-gray-700 text-xs rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-8 p-2 shadow-sm">
-                                
-                                 <!-- Suggestions Dropdown -->
-                                <div *ngIf="showTagSuggestions && filteredTags.length > 0" 
-                                     class="absolute top-full mt-1 left-0 z-50 w-full bg-white border border-gray-200 rounded-lg shadow-xl max-h-32 overflow-y-auto">
-                                    <div *ngFor="let tag of filteredTags" 
-                                         (mousedown)="$event.preventDefault(); selectTag(tag, tagInput)"
-                                         class="flex items-center justify-between px-3 py-2 hover:bg-gray-50 cursor-pointer text-xs text-gray-700">
-                                        {{ tag }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Description -->
-                    <div>
-                        <label class="block text-gray-700 text-sm font-bold mb-2 flex items-center gap-2">
-                            <i class="bi bi-list-check text-blue-500"></i> Definition of Done
-                        </label>
-                        <textarea formControlName="definitionOfDone" 
-                                  placeholder="List the criteria for completion..."
-                                  class="w-full h-32 p-4 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition-all resize-none text-gray-700 leading-relaxed"></textarea>
-                    </div>
-
-                    <!-- Evidence Section -->
-                    <div class="pt-6 border-t border-gray-100">
-                        <label class="block text-gray-700 text-sm font-bold mb-4 flex items-center gap-2">
-                            <i class="bi bi-paperclip text-blue-500"></i> Evidence & Attachments
-                        </label>
+                    <div class="flex-1 overflow-y-auto p-6 md:p-8">
                         
-                        <div class="bg-gray-50 rounded-xl border border-gray-200 p-5">
-                            <!-- Helper -->
-                            <div class="flex items-start gap-3 mb-6 bg-blue-50/50 p-3 rounded-lg border border-blue-100/50">
-                                <i class="bi bi-info-circle-fill text-blue-400 mt-0.5"></i>
-                                <div class="text-xs text-blue-800">
-                                    <p class="font-semibold mb-1">Quick Tip</p>
-                                    <p class="opacity-80">You can paste screenshots directly from your clipboard (Ctrl+V) anywhere in this window.</p>
+                        <!-- General Tab -->
+                        <div *ngIf="activeTab === 'general'" class="space-y-8 animate-fadeIn">
+                             <!-- Objective -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2 flex items-center gap-2">
+                                   <i class="bi bi-card-heading text-blue-500"></i> {{ 'TASKS.DETAIL.OBJECTIVE' | translate }}
+                                </label>
+                                <input type="text" formControlName="objective" 
+                                       placeholder="What needs to be done?"
+                                       class="w-full text-lg font-semibold placeholder-gray-300 border-none border-b-2 border-gray-200 focus:border-blue-500 focus:ring-0 px-0 py-2 transition-colors bg-transparent">
+                            </div>
+
+                            <!-- Meta Fields Grid -->
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                <!-- Status -->
+                                <div>
+                                    <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">{{ 'TASKS.DETAIL.STATUS' | translate }}</label>
+                                    <div class="bg-white p-2.5 rounded-lg border border-gray-200 shadow-sm flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                                        <span class="font-bold text-gray-700 text-sm">{{ task.column?.name }}</span>
+                                    </div>
+                                </div>
+
+                                <!-- Assignee -->
+                                <div>
+                                    <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">{{ 'TASKS.DETAIL.ASSIGNEE' | translate }}</label>
+                                    <div class="relative">
+                                        <select formControlName="ownerId" 
+                                                class="appearance-none w-full bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2.5 pr-8 shadow-sm">
+                                            <option [value]="null">{{ 'COMMON.UNASSIGNED' | translate }}</option>
+                                            <option *ngFor="let member of members" [value]="member.id">
+                                                {{ member.taskNickName || member.fullName }}
+                                            </option>
+                                        </select>
+                                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                                            <i class="bi bi-person-fill"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Size & Date -->
+                                <div class="flex gap-4">
+                                    <div class="flex-1">
+                                        <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">{{ 'TASKS.DETAIL.SIZE' | translate }}</label>
+                                        <div class="flex gap-1">
+                                            <label class="flex-1 cursor-pointer">
+                                                <input type="radio" formControlName="size" [value]="1" class="peer sr-only">
+                                                <div class="text-center py-2 border rounded-md text-xs font-semibold text-gray-500 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600 hover:bg-white transition-all">S</div>
+                                            </label>
+                                            <label class="flex-1 cursor-pointer">
+                                                <input type="radio" formControlName="size" [value]="2" class="peer sr-only">
+                                                <div class="text-center py-2 border rounded-md text-xs font-semibold text-gray-500 peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-600 hover:bg-white transition-all">M</div>
+                                            </label>
+                                            <label class="flex-1 cursor-pointer">
+                                                <input type="radio" formControlName="size" [value]="3" class="peer sr-only">
+                                                <div class="text-center py-2 border rounded-md text-xs font-semibold text-gray-500 peer-checked:bg-purple-50 peer-checked:border-purple-500 peer-checked:text-purple-600 hover:bg-white transition-all">L</div>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex-1">
+                                        <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">{{ 'TASKS.DETAIL.START_DATE' | translate }}</label>
+                                        <input type="date" formControlName="startDate" 
+                                               class="bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 py-2 shadow-sm">
+                                    </div>
+
+                                     <div class="flex-1">
+                                        <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">{{ 'TASKS.DETAIL.DUE_DATE' | translate }}</label>
+                                        <input type="date" formControlName="targetDate" 
+                                               class="bg-white border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 py-2 shadow-sm">
+                                    </div>
+                                </div>
+
+                                <!-- Tags -->
+                                <div>
+                                    <label class="block text-gray-600 text-xs font-bold mb-1.5 ml-1">{{ 'TASKS.DETAIL.TAGS' | translate }}</label>
+                                    <div class="flex flex-wrap gap-1.5 mb-2" *ngIf="tags.length > 0">
+                                        <span *ngFor="let tag of tags; let i = index" class="animate-fadeIn bg-blue-50 text-blue-700 text-[11px] font-semibold px-2 py-0.5 rounded border border-blue-100 flex items-center gap-1 group">
+                                            {{ tag }}
+                                            <button type="button" (click)="removeTag(i)" class="text-blue-300 hover:text-red-500 focus:outline-none">
+                                                <i class="bi bi-x"></i>
+                                            </button>
+                                        </span>
+                                    </div>
+                                    <div class="relative">
+                                        <div class="absolute inset-y-0 left-0 flex items-center pl-2 pointer-events-none">
+                                            <i class="bi bi-tag text-gray-400 text-sm"></i>
+                                        </div>
+                                        <input #tagInput type="text" 
+                                               (input)="onTagInput($event)"
+                                               (focus)="onTagFocus()"
+                                               (keydown.enter)="$event.preventDefault(); addTag($event)"
+                                               (blur)="showTagSuggestions = false"
+                                               placeholder="Add tag..." 
+                                               class="bg-white border border-gray-200 text-gray-700 text-xs rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full pl-8 p-2 shadow-sm">
+                                        
+                                         <!-- Suggestions Dropdown -->
+                                        <div *ngIf="showTagSuggestions && filteredTags.length > 0" 
+                                             class="absolute top-full mt-1 left-0 z-50 w-full bg-white border border-gray-200 rounded-lg shadow-xl max-h-32 overflow-y-auto">
+                                            <div *ngFor="let tag of filteredTags" 
+                                                 (mousedown)="$event.preventDefault(); selectTag(tag, tagInput)"
+                                                 class="flex items-center justify-between px-3 py-2 hover:bg-gray-50 cursor-pointer text-xs text-gray-700">
+                                                {{ tag }}
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="flex flex-col gap-4">
-                                <!-- Inputs -->
-                                <div class="flex gap-4 items-end">
-                                    <div class="w-1/3">
-                                        <label class="block text-xs font-semibold text-gray-500 mb-1">Type</label>
-                                        <select formControlName="evidenceType" 
-                                                class="w-full bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
-                                            <option [value]="1">Link (URL)</option>
-                                            <option [value]="2">File Upload</option>
-                                            <option [value]="3">Screenshot</option>
-                                        </select>
-                                    </div>
+                            <!-- Description -->
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2 flex items-center gap-2">
+                                    <i class="bi bi-list-check text-blue-500"></i> {{ 'TASKS.DETAIL.DEFINITION_OF_DONE' | translate }}
+                                </label>
+                                <textarea formControlName="definitionOfDone" 
+                                          placeholder="List the criteria for completion..."
+                                          class="w-full h-32 p-4 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-100 focus:border-blue-400 transition-all resize-none text-gray-700 leading-relaxed"></textarea>
+                            </div>
+                        </div>
 
-                                    <div class="flex-grow">
-                                        <!-- Link Input -->
-                                        <div *ngIf="editForm.get('evidenceType')?.value == 1" class="flex gap-2">
-                                            <input #evidenceUrl type="url" placeholder="https://example.com/proof" 
-                                                   class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
-                                            <button type="button" (click)="onUploadEvidence(null, evidenceUrl.value); evidenceUrl.value=''" 
-                                                    class="text-white bg-blue-600 hover:bg-blue-700 font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none shadow-sm transition-colors whitespace-nowrap">
-                                                Add Link
-                                            </button>
-                                        </div>
-
-                                        <!-- File Button -->
-                                        <div *ngIf="editForm.get('evidenceType')?.value != 1">
-                                            <input type="file" (change)="onFileSelected($event)" #fileInput class="hidden">
-                                            <button type="button" (click)="fileInput.click()" 
-                                                    class="w-full text-gray-600 bg-white border border-gray-300 hover:bg-gray-50 hover:border-gray-400 focus:ring-4 focus:outline-none focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center gap-2 transition-all">
-                                                <i class="bi" [class.bi-file-earmark-arrow-up]="editForm.get('evidenceType')?.value == 2" [class.bi-camera]="editForm.get('evidenceType')?.value == 3"></i>
-                                                {{ editForm.get('evidenceType')?.value == 2 ? 'Choose File' : 'Upload Screenshot' }}
-                                            </button>
-                                        </div>
+                        <!-- Evidence Tab -->
+                        <div *ngIf="activeTab === 'evidence'" class="animate-fadeIn">
+                            
+                            <div class="bg-gray-50 rounded-xl border border-gray-200 p-5">
+                                <!-- Helper -->
+                                <div class="flex items-start gap-3 mb-6 bg-blue-50/50 p-3 rounded-lg border border-blue-100/50">
+                                    <i class="bi bi-info-circle-fill text-blue-400 mt-0.5"></i>
+                                    <div class="text-xs text-blue-800">
+                                        <p class="font-semibold mb-1">Quick Tip</p>
+                                        <p class="opacity-80">You can paste screenshots directly from your clipboard (Ctrl+V) anywhere in this window.</p>
                                     </div>
                                 </div>
-                                
-                                <!-- Evidence List -->
-                                <div *ngIf="task.evidence && task.evidence.length > 0" class="mt-4">
-                                    <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Attached Files</p>
-                                    <div class="grid grid-cols-1 gap-2">
-                                        <div *ngFor="let ev of task.evidence" class="group flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:shadow-sm hover:border-blue-300 transition-all">
-                                            <div class="flex items-center gap-3 overflow-hidden">
-                                                <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-gray-500 flex-shrink-0">
-                                                    <i class="bi" [class.bi-link-45deg]="ev.type === 1" [class.bi-file-earmark-text]="ev.type !== 1"></i>
-                                                </div>
-                                                <div class="flex flex-col overflow-hidden">
-                                                    <a [href]="getEvidenceUrl(ev.value)" target="_blank" class="text-sm font-medium text-gray-700 hover:text-blue-600 truncate transition-colors">{{ ev.value }}</a>
-                                                    <span class="text-[10px] text-gray-400">{{ ev.uploadedAt | date:'MMM d, h:mm a' }}</span>
+
+                                <div class="flex flex-col gap-4">
+                                    <!-- Inputs -->
+                                    <div class="flex gap-4 items-end">
+                                        <div class="w-1/3">
+                                            <label class="block text-xs font-semibold text-gray-500 mb-1">Type</label>
+                                            <select formControlName="evidenceType" 
+                                                    class="w-full bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
+                                                <option [value]="1">Link (URL)</option>
+                                                <option [value]="2">File Upload</option>
+                                                <option [value]="3">Screenshot</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="flex-grow">
+                                            <!-- Link Input -->
+                                            <div *ngIf="editForm.get('evidenceType')?.value == 1" class="flex gap-2">
+                                                <input #evidenceUrl type="url" placeholder="https://example.com/proof" 
+                                                       class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5">
+                                                <button type="button" (click)="onUploadEvidence(null, evidenceUrl.value); evidenceUrl.value=''" 
+                                                        class="text-white bg-blue-600 hover:bg-blue-700 font-medium rounded-lg text-sm px-5 py-2.5 focus:outline-none shadow-sm transition-colors whitespace-nowrap">
+                                                    Add Link
+                                                </button>
+                                            </div>
+
+                                            <!-- File Button -->
+                                            <div *ngIf="editForm.get('evidenceType')?.value != 1">
+                                                <input type="file" (change)="onFileSelected($event)" #fileInput class="hidden">
+                                                <button type="button" (click)="fileInput.click()" 
+                                                        class="w-full text-gray-600 bg-white border border-gray-300 hover:bg-gray-50 hover:border-gray-400 focus:ring-4 focus:outline-none focus:ring-gray-100 font-medium rounded-lg text-sm px-5 py-2.5 text-center inline-flex items-center justify-center gap-2 transition-all">
+                                                    <i class="bi" [class.bi-file-earmark-arrow-up]="editForm.get('evidenceType')?.value == 2" [class.bi-camera]="editForm.get('evidenceType')?.value == 3"></i>
+                                                    {{ editForm.get('evidenceType')?.value == 2 ? 'Choose File' : 'Upload Screenshot' }}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Image Carousel -->
+                                    <div *ngIf="hasImages" class="mt-6">
+                                        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Images & Screenshots</p>
+                                        <div class="flex overflow-x-auto gap-4 p-1 pb-4 snap-x">
+                                            <div *ngFor="let img of imageEvidence" class="snap-center flex-shrink-0 relative group">
+                                                <a [href]="getEvidenceUrl(img.value)" target="_blank" class="block bg-white p-2 rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all">
+                                                    <img [src]="getEvidenceUrl(img.value)" class="h-40 w-auto rounded object-cover" alt="Evidence">
+                                                </a>
+                                                <button type="button" (click)="onDeleteEvidence(img.id)" 
+                                                        class="absolute -top-2 -right-2 bg-white text-red-500 shadow-md p-1.5 rounded-full hover:bg-red-50 transition-all opacity-0 group-hover:opacity-100 z-10 border border-gray-100" title="Delete Image">
+                                                    <i class="bi bi-trash text-sm"></i>
+                                                </button>
+                                                <div class="absolute bottom-2 left-2 right-2 bg-black/50 backdrop-blur-sm text-white text-[10px] px-2 py-1 rounded truncate pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity">
+                                                    {{ img.value }}
                                                 </div>
                                             </div>
-                                            <button type="button" (click)="onDeleteEvidence(ev.id)" 
-                                                    class="text-gray-400 hover:text-red-500 p-2 rounded-full hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100" title="Delete">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Other Attachments List -->
+                                    <div *ngIf="otherEvidence.length > 0" class="mt-4">
+                                        <p class="text-xs font-bold text-gray-500 uppercase tracking-widest mb-3">Documents & Links</p>
+                                        <div class="grid grid-cols-1 gap-2">
+                                            <div *ngFor="let ev of otherEvidence" class="group flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:shadow-sm hover:border-blue-300 transition-all">
+                                                <div class="flex items-center gap-3 overflow-hidden">
+                                                    <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-gray-500 flex-shrink-0">
+                                                        <i class="bi" [class.bi-link-45deg]="ev.type === 1" [class.bi-file-earmark-text]="ev.type !== 1"></i>
+                                                    </div>
+                                                    <div class="flex flex-col overflow-hidden">
+                                                        <a [href]="getEvidenceUrl(ev.value)" target="_blank" class="text-sm font-medium text-gray-700 hover:text-blue-600 truncate transition-colors">{{ ev.value }}</a>
+                                                        <span class="text-[10px] text-gray-400">{{ ev.uploadedAt | date:'MMM d, h:mm a' }}</span>
+                                                    </div>
+                                                </div>
+                                                <button type="button" (click)="onDeleteEvidence(ev.id)" 
+                                                        class="text-gray-400 hover:text-red-500 p-2 rounded-full hover:bg-red-50 transition-colors" title="Delete Evidence">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -312,6 +359,7 @@ export class TaskDetailComponent {
     availableTags: string[] = [];
     filteredTags: string[] = [];
     showTagSuggestions = false;
+    activeTab: 'general' | 'evidence' = 'general';
 
     constructor(
         private fb: FormBuilder,
@@ -570,5 +618,30 @@ export class TaskDetailComponent {
                 error: (err) => console.error('Failed to update task', err)
             });
         }
+    }
+
+    get imageEvidence() {
+        if (!this.task?.evidence) return [];
+        return this.task.evidence.filter((e: any) => this.isImage(e));
+    }
+
+    get otherEvidence() {
+        if (!this.task?.evidence) return [];
+        return this.task.evidence.filter((e: any) => !this.isImage(e));
+    }
+
+    get hasImages() {
+        return this.imageEvidence.length > 0;
+    }
+
+    isImage(evidence: any): boolean {
+        // Type 3 is explicit screenshot
+        if (evidence.type === 3) return true;
+        // Type 2 is file, check extension
+        if (evidence.type === 2 && evidence.value) {
+            const val = evidence.value.toLowerCase();
+            return val.endsWith('.png') || val.endsWith('.jpg') || val.endsWith('.jpeg') || val.endsWith('.gif') || val.endsWith('.webp');
+        }
+        return false;
     }
 }

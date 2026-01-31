@@ -6,11 +6,12 @@ import { NotificationBadgeComponent } from '../../features/sales/notifications/n
 import { CompanySwitcherComponent } from '../../features/finance/shared/components/company-switcher/company-switcher.component';
 import { AuthService } from '../../core/services/auth.service';
 import { ChangePasswordModalComponent } from '../../shared/components/change-password-modal/change-password-modal.component';
+import { LanguageSwitcherComponent } from '../../shared/components/language-switcher/language-switcher.component';
 
 @Component({
    selector: 'app-main-layout',
    standalone: true,
-   imports: [RouterOutlet, CommonModule, SidebarComponent, NotificationBadgeComponent, CompanySwitcherComponent, ChangePasswordModalComponent],
+   imports: [RouterOutlet, CommonModule, SidebarComponent, NotificationBadgeComponent, CompanySwitcherComponent, ChangePasswordModalComponent, LanguageSwitcherComponent],
    template: `
     <div class="flex h-screen bg-transparent">
       <!-- Desktop Sidebar -->
@@ -59,9 +60,10 @@ import { ChangePasswordModalComponent } from '../../shared/components/change-pas
            
            <!-- Header Actions -->
            <div class="flex items-center gap-4">
-              <app-company-switcher></app-company-switcher>
+               <app-company-switcher></app-company-switcher>
               <div class="h-6 w-px bg-gray-200"></div>
               <app-notification-badge></app-notification-badge>
+              <app-language-switcher></app-language-switcher>
               
               <!-- User Profile Dropdown -->
               <div class="relative">

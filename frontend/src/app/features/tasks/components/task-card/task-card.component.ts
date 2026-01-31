@@ -1,11 +1,12 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { TaskItem } from '../../services/task.service';
 
 @Component({
   selector: 'app-task-card',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslateModule],
   styles: [`
     :host {
       display: block;
@@ -40,7 +41,7 @@ import { TaskItem } from '../../services/task.service';
                 {{ (task.owner?.taskNickName || task.owner?.fullName || '?').charAt(0) }}
              </div>
              <span class="text-[11px] text-gray-500 truncate max-w-[80px]">
-               {{ task.owner?.taskNickName || 'Unassigned' }}
+               {{ task.owner?.taskNickName || ('COMMON.UNASSIGNED' | translate) }}
              </span>
           </div>
           
@@ -56,6 +57,8 @@ import { TaskItem } from '../../services/task.service';
 export class TaskCardComponent {
   @Input() task!: TaskItem;
 
+  private translateService = inject(TranslateService);
+
   getRemainingDaysText(): string {
     if (!this.task.targetDate) return '';
     const target = new Date(this.task.targetDate);
@@ -65,9 +68,9 @@ export class TaskCardComponent {
     const diffTime = target.getTime() - today.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-    if (diffDays === 0) return 'Due today';
-    if (diffDays < 0) return `${Math.abs(diffDays)}d overdue`;
-    return `${diffDays}d left`;
+    if (diffDays === 0) return this.translateService.instant('TASKS.DUE.TODAY');
+    if (diffDays < 0) return `${Math.abs(diffDays)}d ${this.translateService.instant('TASKS.DUE.OVERDUE')}`;
+    return `${diffDays}d ${this.translateService.instant('TASKS.DUE.LEFT')}`;
   }
 
   isDelayed(): boolean {

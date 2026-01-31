@@ -134,4 +134,8 @@ export class TaskService {
     addNote(taskId: number, content: string): Observable<void> {
         return this.http.post<void>(`${this.apiUrl}/${taskId}/notes`, { content });
     }
+
+    generateAiSummaryReport(): Observable<Blob> {
+        return this.http.get(`${this.apiUrl}/reports/ai-summary`, { responseType: 'blob' });
+    }
 }

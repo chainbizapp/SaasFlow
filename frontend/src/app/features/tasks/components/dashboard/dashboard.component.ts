@@ -13,9 +13,17 @@ import { TaskService } from '../../services/task.service';
           <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Admin Task Dashboard</h1>
           <p class="text-gray-500 mt-1">Real-time performance metrics and throughput analysis.</p>
         </div>
-        <div class="text-right">
-            <span class="text-xs font-bold uppercase text-gray-400 block mb-1">Last Updated</span>
-            <span class="text-sm font-medium text-gray-600">{{ today | date:'medium' }}</span>
+        <div class="text-right flex flex-col items-end gap-2">
+            <button (click)="generateReport()" 
+                    [disabled]="isGeneratingReport"
+                    class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg shadow-sm text-sm font-bold transition-all disabled:opacity-50">
+                <i class="bi" [ngClass]="isGeneratingReport ? 'bi-hourglass-split animate-spin' : 'bi-stars'"></i>
+                {{ isGeneratingReport ? 'Analyzing...' : 'Generate AI Report' }}
+            </button>
+            <div>
+                <span class="text-xs font-bold uppercase text-gray-400 block mb-1">Last Updated</span>
+                <span class="text-sm font-medium text-gray-600">{{ today | date:'medium' }}</span>
+            </div>
         </div>
       </div>
       
@@ -177,8 +185,29 @@ import { TaskService } from '../../services/task.service';
 export class TaskDashboardComponent implements OnInit {
   metrics: any = null;
   today = new Date();
+  isGeneratingReport = false;
 
   constructor(private taskService: TaskService) { }
+
+  generateReport() {
+    this.isGeneratingReport = true;
+    this.taskService.generateAiSummaryReport().subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Weekly_AI_Summary_${new Date().toISOString().split('T')[0]}.pdf`;
+        link.click();
+        window.URL.revokeObjectURL(url);
+        this.isGeneratingReport = false;
+      },
+      error: (err) => {
+        console.error('Report generation failed', err);
+        alert('Failed to generate report. Please try again later.');
+        this.isGeneratingReport = false;
+      }
+    });
+  }
 
   ngOnInit() {
     this.taskService.getBoards().subscribe(boards => {

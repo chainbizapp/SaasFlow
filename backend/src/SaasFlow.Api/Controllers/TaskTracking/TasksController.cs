@@ -13,12 +13,33 @@ namespace SaasFlow.Api.Controllers.TaskTracking;
 public class TasksController : ControllerBase
 {
     private readonly ITaskService _taskService;
-    private readonly ICurrentCompanyAccessor _companyAccessor; // Tenant check if needed at controller level, mostly managed by Context, but good to have
+    private readonly ICurrentCompanyAccessor _companyAccessor; 
+    private readonly IAiReportingService _aiReportingService;
 
-    public TasksController(ITaskService taskService, ICurrentCompanyAccessor companyAccessor)
+    public TasksController(ITaskService taskService, ICurrentCompanyAccessor companyAccessor, IAiReportingService aiReportingService)
     {
         _taskService = taskService;
         _companyAccessor = companyAccessor;
+        _aiReportingService = aiReportingService;
+    }
+
+    [HttpGet("reports/ai-summary")]
+    public async Task<IActionResult> GenerateAiSummaryReport()
+    {
+        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userIdStr == null || !int.TryParse(userIdStr, out int userId)) return Unauthorized();
+
+        var companyId = _companyAccessor.CompanyId;
+        
+        try
+        {
+            var pdfBytes = await _aiReportingService.GenerateTaskSummaryReportAsync(companyId, userId);
+            return File(pdfBytes, "application/pdf", $"Task_Summary_{DateTime.UtcNow:yyyyMMdd}.pdf");
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, new { message = ex.Message });
+        }
     }
 
     [HttpPost]

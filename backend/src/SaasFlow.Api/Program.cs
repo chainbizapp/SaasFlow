@@ -186,6 +186,7 @@ try
     // Register Task Tracking Services
     builder.Services.AddScoped<SaasFlow.Core.Interfaces.TaskTracking.ITaskService, SaasFlow.Infrastructure.Services.TaskTracking.TaskService>();
     builder.Services.AddScoped<SaasFlow.Core.Interfaces.TaskTracking.ITaskEvidenceService, SaasFlow.Infrastructure.Services.TaskTracking.TaskEvidenceService>();
+    builder.Services.AddScoped<SaasFlow.Core.Interfaces.TaskTracking.IAiReportingService, SaasFlow.Infrastructure.Services.TaskTracking.AiReportingService>();
 
     // Authorization Policies
     builder.Services.AddAuthorization(options =>

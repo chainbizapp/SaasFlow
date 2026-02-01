@@ -93,39 +93,54 @@ Your writing style:
 - Focus on outcomes, risks, and next actions
 - Avoid technical jargon unless necessary
 ");
-        sb.AppendLine(@"กรุณาสรุปรายงานประจำสัปดาห์ในมุมมองผู้บริหาร โดยมีโครงสร้างดังนี้:
+        sb.AppendLine(@"กรุณาสรุปเป็น “Executive Weekly Insight Brief” โดยใช้โครงสร้างดังนี้:
+1. Project & Focus Area
+- ระบุชื่อ Project / Product ที่ทีมกำลังทำอยู่
+- สรุปว่าในสัปดาห์นี้ทีมโฟกัสเรื่องใดเป็นหลัก
+  (เช่น Feature ใหม่, ปรับปรุงระบบ, แก้ไขปัญหาหน้างาน, สนับสนุนลูกค้า)
 
-1. Executive Summary
-- ภาพรวมความคืบหน้าของสัปดาห์นี้
-- จำนวนงานทั้งหมด / งานที่เสร็จ / งานที่ยังไม่เสร็จ
-- ภาพรวมสุขภาพของทีม (เช่น ปกติ / เสี่ยง / ดีมาก)
+2. Delivery Snapshot
+- จำนวนงานทั้งหมด
+- งานที่ปิดได้ในสัปดาห์นี้
+- งานที่ยังดำเนินการอยู่
+- สรุประดับพลังการส่งมอบของทีม
+  (เช่น เดินหน้าได้ดี / ปริมาณงานหนาแน่น / ควรติดตามบางจุด)
 
-2. Key Achievements (งานที่เสร็จแล้วที่สำคัญ)
-- สรุปเฉพาะงานที่มีผลต่อระบบหลัก, ลูกค้า, หรือธุรกิจ
-- เขียนเป็น Bullet สั้น กระชับ
-
-3. Work in Progress & Upcoming
-- งานที่ยังไม่เสร็จ แยกตามกลุ่มงานหรือธีม
+3. Ongoing Work & Near-Term Outlook
+- กลุ่มงานที่ยังทำอยู่ 
 - ระบุงานที่มี Target Date ใกล้เข้ามา
+- ภาพรวมว่างานกำลังไหลไปได้ตามแผนหรือไม่
 
-4. Risk & Attention Points
-- งานที่อาจมีความเสี่ยง (เช่น Size ใหญ่, หลายงานในกลุ่มเดียวกัน)
-- ถ้าไม่มีความเสี่ยง ให้ระบุว่า “ไม่พบงานที่ Blocked หรือมีความเสี่ยงสูง”
+4. Attention & Support Signals
+- จุดที่ควรให้ความสนใจเป็นพิเศษ เช่น:
+  • งานขนาดใหญ่หลายชิ้นในกลุ่มเดียวกัน
+  • ภาระงานที่อาจกระจุกตัว
+- หากไม่พบความเสี่ยง ให้ระบุ:
+  “ไม่พบงานที่ Blocked หรือสัญญาณความเสี่ยงเชิงโครงสร้างในสัปดาห์นี้”
 
-5. Team Contribution Summary
-- สรุปผลงานราย Owner แบบย่อ
-- ไม่ต้องใช้ตัวเลขละเอียด เน้นภาพรวมผลงาน
+5. Team Workload & Engagement View
+- สะท้อนภาพรวมการมีส่วนร่วมของทีมราย Owner
+- อธิบายน้ำหนักงานในเชิงคุณภาพ (สูง / ปกติ / เบา)
+- หากพบ Owner ที่มีความเคลื่อนไหวน้อย:
+  • อย่าใช้ถ้อยคำเชิงลบ
+  • ให้เขียนในมุมมองการสนับสนุน เช่น
+    “อาจอยู่ระหว่างรอปัจจัยบางอย่าง หรือมีภารกิจอื่นร่วมด้วย ซึ่งสามารถติดตามเพื่อช่วยสนับสนุนได้”
 
-6. Next Week Focus / Recommendation
-- ข้อเสนอแนะเชิงบริหาร
-- โฟกัสงานที่ควรเร่งหรือควรติดตามเป็นพิเศษ
+6. Management Focus for Next Week
+- งานหรือกลุ่มงานที่ควรให้ความสำคัญในสัปดาห์ถัดไป
+- ข้อเสนอแนะเชิงบริหาร เช่น:
+  • จุดที่ควรเร่ง
+  • จุดที่ควรช่วยปลดล็อก
+  • การจัดสมดุลภาระงานของทีมในแต่ละ Project
 
 เงื่อนไข:
 - เขียนเป็นภาษาไทย
-- ใช้โทนรายงานผู้บริหาร (Director / Management)
-- ไม่ต้องอธิบายโครงสร้างข้อมูล JSON
-- ไม่ต้องใส่รายละเอียดเชิงเทคนิคมากเกินไป
-- ความยาวไม่เกิน 1–2 หน้า A4");
+- ใช้โทน Executive / Director
+- เป็น Insight เพื่อการตัดสินใจ ไม่ใช่รายงานตรวจสอบ
+- หลีกเลี่ยงการตำหนิรายบุคคล
+- ไม่ต้องอธิบายโครงสร้าง JSON
+- ไม่ต้องลงรายละเอียดเชิงเทคนิค
+- ความยาวกระชับ อ่านจบภายใน 3–5 นาที");
         sb.AppendLine();
 
         sb.AppendLine("Task Data:");
@@ -136,8 +151,9 @@ Your writing style:
             var owner = t.Owner?.FullName ?? "Unassigned";
             var date = t.CompletedAt.HasValue ? $"Completed: {t.CompletedAt.Value:yyyy-MM-dd}" : $"Created: {t.CreatedAt:yyyy-MM-dd}";
             var blocked = t.IsBlocked ? $"(BLOCKED: {t.BlockerReason})" : "";
+            var project = !string.IsNullOrEmpty(t.ProjectName) ? $"[Project: {t.ProjectName}] " : "";
             
-            sb.AppendLine($"- [{status}] {t.Objective} (Owner: {owner}) {date} {blocked}");
+            sb.AppendLine($"- {project}[{status}] {t.Objective} (Owner: {owner}) {date} {blocked}");
         }
 
         if (inactiveUsers.Any())
@@ -247,7 +263,54 @@ Your writing style:
                         x.Item().PaddingBottom(10);
 
                         x.Item().Text("AI Generated Summary").Bold().FontSize(14);
-                        x.Item().Text(summary).LineHeight(1.5f);
+                        
+                        // Parse and render Markdown-like summary
+                        var lines = summary.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
+                        foreach (var line in lines)
+                        {
+                            if (string.IsNullOrWhiteSpace(line))
+                            {
+                                x.Item().PaddingBottom(5);
+                                continue;
+                            }
+
+                            if (line.StartsWith("### "))
+                            {
+                                x.Item().PaddingTop(10).Text(line.Substring(4)).Bold().FontSize(13);
+                            }
+                            else if (line.StartsWith("## "))
+                            {
+                                x.Item().PaddingTop(10).Text(line.Substring(3)).Bold().FontSize(14);
+                            }
+                            else if (line.StartsWith("# "))
+                            {
+                                x.Item().PaddingTop(15).Text(line.Substring(2)).Bold().FontSize(16);
+                            }
+                            else if (System.Text.RegularExpressions.Regex.IsMatch(line, @"^\d+\.\s"))
+                            {
+                                // Numbered list / Header sections (e.g. 1. Executive Summary)
+                                x.Item().PaddingTop(8).Text(line).Bold().FontSize(12);
+                            }
+                            else
+                            {
+                                // Handle bold text (**text**) within the line
+                                x.Item().Text(text =>
+                                {
+                                    var parts = line.Split("**");
+                                    for (int i = 0; i < parts.Length; i++)
+                                    {
+                                        if (i % 2 == 1) // Odd parts are bold
+                                        {
+                                            text.Span(parts[i]).Bold();
+                                        }
+                                        else
+                                        {
+                                            text.Span(parts[i]);
+                                        }
+                                    }
+                                });
+                            }
+                        }
                         
                         x.Item().PaddingVertical(20);
 

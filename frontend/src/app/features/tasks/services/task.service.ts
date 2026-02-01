@@ -12,6 +12,8 @@ export interface CreateTaskDto {
     size: number; // Enum
     targetDate?: string;
     startDate?: string;
+    projectName?: string;
+    ownerId?: number;
     tags?: string[];
 }
 
@@ -34,6 +36,7 @@ export interface TaskItem {
     };
     targetDate?: string;
     startDate?: string;
+    projectName?: string;
     tags?: string[];
     createdAt: string;
     orderIndex?: number;
@@ -53,6 +56,13 @@ export interface TaskItem {
         };
         createdAt: string;
     }[];
+    activityLogs?: {
+        id: number;
+        action: string;
+        details?: string;
+        actorId: number;
+        timestamp: string;
+    }[];
 }
 
 export interface UpdateTaskDto {
@@ -62,8 +72,20 @@ export interface UpdateTaskDto {
     size: number;
     targetDate?: string;
     startDate?: string;
+    projectName?: string;
     ownerId?: number;
     tags?: string[];
+}
+
+export interface ActivityLog {
+    id: number;
+    taskId: number;
+    taskObjective: string;
+    action: string;
+    details?: string;
+    actorId: number;
+    actorName: string;
+    timestamp: string;
 }
 
 @Injectable({
@@ -137,5 +159,9 @@ export class TaskService {
 
     generateAiSummaryReport(): Observable<Blob> {
         return this.http.get(`${this.apiUrl}/reports/ai-summary`, { responseType: 'blob' });
+    }
+
+    getRecentActivity(): Observable<ActivityLog[]> {
+        return this.http.get<ActivityLog[]>(`${this.apiUrl}/activity`);
     }
 }

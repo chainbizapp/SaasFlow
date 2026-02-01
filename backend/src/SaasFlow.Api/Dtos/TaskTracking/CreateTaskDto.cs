@@ -18,5 +18,7 @@ public class CreateTaskDto
     public TaskSize Size { get; set; }
     public DateTime? TargetDate { get; set; }
     public DateTime? StartDate { get; set; }
+    public string? ProjectName { get; set; }
+    public int? OwnerId { get; set; }
     public List<string> Tags { get; set; } = new();
 }

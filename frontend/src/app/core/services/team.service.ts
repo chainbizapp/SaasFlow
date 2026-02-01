@@ -97,4 +97,8 @@ export class TeamService {
     deleteLeaveType(id: number): Observable<void> {
         return this.http.delete<void>(`${this.leaveTypesUrl}/${id}`);
     }
+
+    deleteMember(userId: number): Observable<void> {
+        return this.http.delete<void>(`${this.usersUrl}/${userId}`);
+    }
 }

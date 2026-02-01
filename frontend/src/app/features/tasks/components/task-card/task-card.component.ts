@@ -22,6 +22,13 @@ import { TaskItem } from '../../services/task.service';
       </div>
 
       <div class="pl-2">
+        <div *ngIf="task.projectName" class="mb-1.5 flex items-start">
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-100 tracking-tight max-w-full">
+                <i class="bi bi-folder2-open text-[9px] opacity-75"></i>
+                <span class="truncate">{{ task.projectName }}</span>
+            </span>
+        </div>
+
         <!-- Title -->
         <div class="text-[13px] font-semibold text-gray-800 mb-2.5 leading-snug group-hover:text-blue-700 transition-colors">
             {{ task.objective }}

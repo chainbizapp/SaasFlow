@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { TranslateModule } from '@ngx-translate/core';
 import { TaskService, TaskItem, UpdateTaskDto } from '../../services/task.service';
 import { TeamService, TeamMember } from '../../../../core/services/team.service';
+import { ProjectService } from '../../../../core/services/sales/project.service';
 import { environment } from '../../../../../environments/environment';
 
 @Component({
@@ -12,29 +13,38 @@ import { environment } from '../../../../../environments/environment';
     imports: [CommonModule, ReactiveFormsModule, TranslateModule],
     template: `
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm" *ngIf="isOpen">
-      <div class="bg-white rounded-xl shadow-2xl w-full max-w-7xl h-[85vh] flex flex-col overflow-hidden">
+      <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="bg-white rounded-xl shadow-2xl w-full max-w-7xl h-[85vh] flex flex-col overflow-hidden">
         
         <!-- Header -->
-        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex-shrink-0">
-          <div class="flex items-center gap-3">
-             <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+        <div class="flex justify-between items-center px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex-shrink-0 gap-4">
+          <div class="flex items-center gap-4 flex-grow min-w-0">
+             <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0">
                 <i class="bi bi-pencil-square"></i>
              </div>
-             <div>
-               <h2 class="text-lg font-bold text-gray-800">{{ 'TASKS.EDIT_TASK' | translate }}</h2>
+             <div class="flex-shrink-0">
+               <h2 class="text-lg font-bold text-gray-800 whitespace-nowrap">{{ 'TASKS.EDIT_TASK' | translate }}</h2>
+             </div>
+             
+             <div class="w-px h-8 bg-gray-300 mx-2 flex-shrink-0"></div>
+
+             <div class="flex-grow flex flex-col justify-center min-w-0">
+                <input type="text" formControlName="objective" 
+                       placeholder="What needs to be done?"
+                       class="w-full text-base font-semibold text-gray-800 placeholder-gray-400 border-none p-0 focus:ring-0 bg-transparent h-6 leading-6 truncate">
              </div>
           </div>
-          <div class="flex items-center gap-3">
+
+          <div class="flex items-center gap-3 flex-shrink-0">
             <button type="button" (click)="deleteTask()" 
                     class="text-red-500 hover:text-red-700 hover:bg-red-50 font-medium rounded-lg text-sm px-3 py-2 transition-colors border border-transparent hover:border-red-200" title="Delete Task">
                 <i class="bi bi-trash"></i>
             </button>
-            <button (click)="onSubmit()" 
+            <button type="submit" 
                     class="text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-bold rounded-lg text-sm px-4 py-2 focus:outline-none shadow-md transition-all">
                 {{ 'COMMON.SAVE' | translate }}
             </button>
             <div class="w-px h-6 bg-gray-300 mx-1"></div>
-            <button (click)="close()" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all">
+            <button type="button" (click)="close()" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all">
                 <i class="bi bi-x-lg text-sm"></i>
             </button>
           </div>
@@ -48,13 +58,13 @@ import { environment } from '../../../../../environments/environment';
         </div>
         
         <div *ngIf="!loading && task" class="flex-grow flex overflow-hidden">
-            <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="flex w-full h-full">
+            <div class="flex w-full h-full">
                 
                 <!-- Main Content (Left) -->
                 <div class="flex-1 flex flex-col overflow-hidden bg-white">
                     
                     <!-- Tab Navigation -->
-                    <div class="border-b border-gray-200 px-6 pt-4 flex-shrink-0">
+                    <div class="border-b border-gray-200 px-6 pt-0 flex-shrink-0">
                         <nav class="-mb-px flex space-x-8" aria-label="Tabs">
                             <button type="button" 
                                     (click)="activeTab = 'general'"
@@ -81,14 +91,29 @@ import { environment } from '../../../../../environments/environment';
                         
                         <!-- General Tab -->
                         <div *ngIf="activeTab === 'general'" class="space-y-8 animate-fadeIn">
-                             <!-- Objective -->
-                            <div>
+
+                             <!-- Project Name -->
+                             <div class="relative">
                                 <label class="block text-gray-700 text-sm font-bold mb-2 flex items-center gap-2">
-                                   <i class="bi bi-card-heading text-blue-500"></i> {{ 'TASKS.DETAIL.OBJECTIVE' | translate }}
+                                   <i class="bi bi-folder-fill text-indigo-500"></i> {{ 'TASKS.DETAIL.PROJECT_NAME' | translate }}
                                 </label>
-                                <input type="text" formControlName="objective" 
-                                       placeholder="What needs to be done?"
-                                       class="w-full text-lg font-semibold placeholder-gray-300 border-none border-b-2 border-gray-200 focus:border-blue-500 focus:ring-0 px-0 py-2 transition-colors bg-transparent">
+                                <input type="text" formControlName="projectName" 
+                                       placeholder="e.g. LeaveFlow Phase 2"
+                                       (focus)="onProjectFocus()"
+                                       (input)="onProjectInput($event)"
+                                       (blur)="delayHideProjectSuggestions()"
+                                       class="w-full text-base placeholder-gray-300 border-none border-b-2 border-gray-200 focus:border-indigo-500 focus:ring-0 px-0 py-2 transition-colors bg-transparent">
+                                
+                                <div *ngIf="showProjectSuggestions" class="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl max-h-48 overflow-y-auto">
+                                    <div *ngFor="let proj of filteredProjects" 
+                                         (mousedown)="$event.preventDefault(); selectProject(proj)"
+                                         class="px-4 py-2 hover:bg-gray-50 cursor-pointer text-sm text-gray-700 flex items-center gap-2">
+                                        <i class="bi bi-folder2-open text-gray-400"></i> {{ proj }}
+                                    </div>
+                                    <div *ngIf="filteredProjects.length === 0" class="px-4 py-2 text-xs text-gray-500 italic">
+                                        Type to create a new project name...
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- Meta Fields Grid -->
@@ -296,30 +321,41 @@ import { environment } from '../../../../../environments/environment';
 
                 <!-- Right Sidebar (Notes) -->
                 <div class="w-96 border-l border-gray-200 bg-gray-50/50 flex flex-col flex-shrink-0">
-                    <div class="px-5 py-4 border-b border-gray-200 bg-gray-50">
-                        <label class="block text-gray-700 text-sm font-bold flex items-center gap-2">
-                            <i class="bi bi-chat-left-text text-blue-500"></i> Activity & Notes
-                        </label>
-                    </div>
+                <div class="px-5 h-[54px] flex items-center border-b border-gray-200 bg-gray-50">
+                    <label class="block text-gray-700 text-sm font-bold flex items-center gap-2">
+                        <i class="bi bi-chat-left-text text-blue-500"></i> {{ 'TASKS.DETAIL.NOTES' | translate }}
+                    </label>
+                </div>
 
                     <!-- Note List -->
                     <div class="flex-grow overflow-y-auto p-4 space-y-4">
-                        <div *ngIf="!task.notes || task.notes.length === 0" class="text-center py-10 text-gray-400 text-sm italic">
+                        <div *ngIf="combinedActivity.length === 0" class="text-center py-10 text-gray-400 text-sm italic">
                             <i class="bi bi-chat-square-dots block text-2xl mb-2 opacity-50"></i>
-                            No activity yet.
+                            {{ 'TASKS.DETAIL.NO_NOTES' | translate }}
                         </div>
                         
-                        <div *ngFor="let note of task.notes" class="flex gap-3 group">
-                            <div class="flex-shrink-0 w-8 h-8 rounded-full bg-white border border-gray-200 text-blue-600 flex items-center justify-center text-xs font-bold shadow-sm">
-                                    {{ note.createdBy?.fullName?.charAt(0) || 'U' }}
+                        <div *ngFor="let item of combinedActivity" class="flex gap-3 group">
+                            <!-- Avatar -->
+                            <div class="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-sm"
+                                 [ngClass]="item.type === 'note' ? 'bg-white border border-gray-200 text-blue-600' : 'bg-gray-100 border border-gray-200 text-gray-500'">
+                                <i *ngIf="item.type === 'log'" class="bi bi-clock-history"></i>
+                                <span *ngIf="item.type === 'note'">{{ item.initials }}</span>
                             </div>
+                            
                             <div class="flex-grow min-w-0">
                                 <div class="flex items-center justify-between mb-1">
-                                    <span class="text-xs font-bold text-gray-700">{{ note.createdBy?.fullName || 'Unknown' }}</span>
-                                    <span class="text-[10px] text-gray-400">{{ note.createdAt | date:'MMM d, h:mm a' }}</span>
+                                    <span class="text-xs font-bold text-gray-700">{{ item.userName }}</span>
+                                    <span class="text-[10px] text-gray-400">{{ item.date | date:'MMM d, h:mm a' }}</span>
                                 </div>
-                                <div class="bg-white p-3 rounded-lg rounded-tl-none border border-gray-200 shadow-sm text-sm text-gray-700 whitespace-pre-wrap break-words">
-                                    {{ note.content }}
+                                
+                                <!-- Note Content -->
+                                <div *ngIf="item.type === 'note'" class="bg-white p-3 rounded-lg rounded-tl-none border border-gray-200 shadow-sm text-sm text-gray-700 whitespace-pre-wrap break-words">
+                                    {{ item.content }}
+                                </div>
+
+                                <!-- Log Content -->
+                                <div *ngIf="item.type === 'log'" class="text-xs text-gray-600 italic">
+                                    <span class="font-semibold">{{ item.action }}:</span> {{ item.details }}
                                 </div>
                             </div>
                         </div>
@@ -329,7 +365,7 @@ import { environment } from '../../../../../environments/environment';
                     <div class="p-4 border-t border-gray-200 bg-white">
                         <div class="relative">
                             <textarea #noteInput
-                                   placeholder="Type a note..."
+                                   [placeholder]="'TASKS.DETAIL.NOTES_PLACEHOLDER' | translate"
                                    (keydown.enter)="$event.preventDefault(); onAddNote(noteInput)"
                                    class="w-full bg-gray-50 border border-gray-200 text-gray-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-3 pr-10 resize-none h-24 focus:bg-white transition-colors"></textarea>
                             <button type="button" (click)="onAddNote(noteInput)" 
@@ -337,13 +373,12 @@ import { environment } from '../../../../../environments/environment';
                                 <i class="bi bi-send-fill text-xs"></i>
                             </button>
                         </div>
-                        <p class="text-[10px] text-gray-400 mt-2 text-center">Press Enter to send</p>
+                        <p class="text-[10px] text-gray-400 mt-2 text-center">{{ 'TASKS.DETAIL.NOTES_SEND_HINT' | translate }}</p>
                     </div>
                 </div>
-
-            </form>
-        </div>
-      </div>
+                </div>
+            </div>
+      </form>
     </div>
   `
 })
@@ -361,13 +396,20 @@ export class TaskDetailComponent {
     showTagSuggestions = false;
     activeTab: 'general' | 'evidence' = 'general';
 
+    // Project Suggestions
+    projects: string[] = [];
+    filteredProjects: string[] = [];
+    showProjectSuggestions = false;
+
     constructor(
         private fb: FormBuilder,
         private taskService: TaskService,
-        private teamService: TeamService
+        private teamService: TeamService,
+        private projectService: ProjectService
     ) {
         this.editForm = this.fb.group({
             objective: ['', Validators.required],
+            projectName: [''],
             definitionOfDone: ['', Validators.required],
             evidenceType: [1, Validators.required],
             size: [1, Validators.required],
@@ -426,6 +468,7 @@ export class TaskDetailComponent {
                 this.task = task;
                 this.editForm.patchValue({
                     objective: task.objective,
+                    projectName: task.projectName,
                     definitionOfDone: task.definitionOfDone,
                     evidenceType: task.evidenceType,
                     size: task.size,
@@ -630,10 +673,77 @@ export class TaskDetailComponent {
         return this.task.evidence.filter((e: any) => !this.isImage(e));
     }
 
+    get combinedActivity() {
+        if (!this.task) return [];
+
+        const notes = (this.task.notes || []).map((n: any) => ({
+            type: 'note',
+            id: n.id,
+            userName: n.createdBy?.fullName || 'Unknown',
+            initials: n.createdBy?.fullName?.charAt(0) || 'U',
+            date: n.createdAt && !n.createdAt.endsWith('Z') ? n.createdAt + 'Z' : n.createdAt,
+            content: n.content
+        }));
+
+        const logs = (this.task.activityLogs || []).map((l: any) => {
+            const member = this.members.find(m => m.id === l.actorId);
+            const userName = member ? (member.taskNickName || member.fullName) : 'Unknown';
+
+            return {
+                type: 'log',
+                id: l.id,
+                userName: userName,
+                initials: '',
+                date: l.timestamp && !l.timestamp.endsWith('Z') ? l.timestamp + 'Z' : l.timestamp,
+                action: l.action,
+                details: l.details
+            };
+        });
+
+        // Merge and sort new to old
+        return [...notes, ...logs].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }
+
     get hasImages() {
         return this.imageEvidence.length > 0;
     }
 
+    onProjectFocus() {
+        if (!this.projects.length) {
+            this.projectService.getList(1, 100).subscribe(res => {
+                this.projects = res.items.map(p => p.name);
+                this.filteredProjects = this.projects;
+            });
+        } else {
+            this.filteredProjects = this.projects;
+        }
+        this.showProjectSuggestions = true;
+    }
+
+    onProjectInput(event: any) {
+        const value = (event.target.value || '').toLowerCase().trim();
+        if (value) {
+            this.filteredProjects = this.projects.filter(p =>
+                p.toLowerCase().includes(value)
+            );
+        } else {
+            this.filteredProjects = this.projects;
+        }
+        this.showProjectSuggestions = true;
+    }
+
+    selectProject(project: string) {
+        this.editForm.patchValue({ projectName: project });
+        this.showProjectSuggestions = false;
+    }
+
+    delayHideProjectSuggestions() {
+        setTimeout(() => {
+            this.showProjectSuggestions = false;
+        }, 200);
+    }
+
+    // ... existing helpers ...
     isImage(evidence: any): boolean {
         // Type 3 is explicit screenshot
         if (evidence.type === 3) return true;

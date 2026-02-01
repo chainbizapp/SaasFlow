@@ -93,7 +93,12 @@
             "DEFINITION_OF_DONE": "เกณฑ์ความสำเร็จ",
             "DOD_PLACEHOLDER": "ระบุเกณฑ์สำหรับการเสร็จสิ้น...",
             "EVIDENCE_TYPE": "ประเภทหลักฐาน",
-            "SIZE_AUTO": "ขนาด (คำนวณอัตโนมัติ)"
+            "SIZE_AUTO": "ขนาด (คำนวณอัตโนมัติ)",
+            "PROJECT_NAME": "ชื่อโครงการ",
+            "NOTES": "กิจกรรมและบันทึก",
+            "NOTES_PLACEHOLDER": "พิมพ์บันทึก...",
+            "NOTES_SEND_HINT": "กด Enter เพื่อส่ง",
+            "NO_NOTES": "ยังไม่มีกิจกรรม"
         },
         "TABS": {
             "GENERAL": "ข้อมูลทั่วไป",
@@ -138,6 +143,7 @@
             "MEDIUM_TASKS": "งานกลาง",
             "LARGE_TASKS": "งานใหญ่",
             "RECENT_THROUGHPUT": "ประสิทธิภาพล่าสุด",
+            "RECENT_ACTIVITY": "ประวัติกิจกรรมล่าสุด",
             "TASKS": "งาน"
         }
     },
@@ -216,6 +222,106 @@
             "PAYMENT_VOUCHERS": "ใบสำคัญจ่าย",
             "REPORTS": "รายงาน",
             "CHART_OF_ACCOUNTS": "ผังบัญชี"
+        }
+    },
+    "TEAM": {
+        "TITLE": "การจัดการทีม",
+        "SUBTITLE": "จัดการสมาชิกในทีมและนโยบายการลา",
+        "TABS": {
+            "MEMBERS": "เวลาและสมาชิก",
+            "INVITATIONS": "คำเชิญ",
+            "LEAVE_TYPES": "ประเภทการลา"
+        },
+        "MEMBERS": {
+            "SEARCH": "ค้นหาสมาชิก...",
+            "COLUMNS": {
+                "MEMBER": "สมาชิก",
+                "ROLE": "บทบาทและสิทธิ์",
+                "WORKFLOW": "การตั้งค่าเวิร์กโฟลว์",
+                "ACTIONS": "การดำเนินการ"
+            },
+            "ROLL_UP": {
+                "REPORTS_TO": "รายงานต่อ",
+                "REVIEWERS": "ผู้ตรวจสอบ"
+            },
+            "ACTIONS": {
+                "VIEW_BALANCES": "ดูวันลาคงเหลือ",
+                "HIDE_BALANCES": "ซ่อนวันลาคงเหลือ",
+                "REMOVE_TITLE": "ลบออกจากทีม"
+            },
+            "EMPTY": {
+                "TITLE": "ไม่มีสมาชิกในทีม",
+                "SUBTITLE": "เริ่มต้นด้วยการเชิญสมาชิกใหม่"
+            },
+            "BALANCE": {
+                "TOTAL": "ทั้งหมด",
+                "USED": "ใช้ไป",
+                "REMAINING": "คงเหลือ"
+            }
+        },
+        "INVITATIONS": {
+            "INVITE_BTN": "เชิญสมาชิกใหม่",
+            "EMAIL_PLACEHOLDER": "ใส่อีเมล",
+            "SEND": "ส่งคำเชิญ",
+            "SENDING": "กำลังส่ง...",
+            "GENERATED": "สร้างลิงก์คำเชิญเรียบร้อยแล้ว",
+            "COPY": "คัดลอกลิงก์",
+            "COPIED": "คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว!",
+            "COLUMNS": {
+                "EMAIL": "อีเมล",
+                "SENT": "วันที่ส่ง",
+                "EXPIRY": "หมดอายุ",
+                "STATUS": "สถานะ"
+            },
+            "STATUS": {
+                "USED": "ใช้แล้ว",
+                "ACTIVE": "ใช้งานอยู่"
+            },
+            "EMPTY": "ไม่พบคำเชิญ"
+        },
+        "LEAVE_TYPES": {
+            "ADD_TITLE": "เพิ่มประเภทการลา",
+            "NAME_LABEL": "ชื่อ",
+            "NAME_PLACEHOLDER": "เช่น ลาคลอด",
+            "ALLOWANCE_LABEL": "จำนวนวันเริ่มต้น (วัน)",
+            "CREATE_BTN": "สร้างประเภท",
+            "COLUMNS": {
+                "TYPE": "ประเภทการลา",
+                "DAYS": "วัน/ปี",
+                "ACTIONS": "การดำเนินการ"
+            },
+            "EMPTY": "ยังไม่มีการกำหนดประเภทการลา"
+        },
+        "MODALS": {
+            "REMOVE_MEMBER_TITLE": "ลบสมาชิกออกจากทีม",
+            "REMOVE_MEMBER_MSG": "คุณแน่ใจหรือไม่ว่าต้องการลบ {{name}} ออกจากทีม? การกระทำนี้ไม่สามารถย้อนกลับได้",
+            "DELETE_LEAVE_TYPE_MSG": "คุณแน่ใจหรือไม่ว่าต้องการลบประเภทการลานี้?"
+        },
+        "MESSAGES": {
+            "LOAD_MEMBERS_ERROR": "โหลดข้อมูลสมาชิกทีมไม่สำเร็จ",
+            "LOAD_INVITATIONS_ERROR": "โหลดข้อมูลคำเชิญไม่สำเร็จ",
+            "LOAD_LEAVE_TYPES_ERROR": "โหลดประเภทการลาไม่สำเร็จ",
+            "MEMBER_EXISTS": "ผู้ใช้นี้เป็นสมาชิกในทีมอยู่แล้ว",
+            "CREATE_LEAVE_TYPE_SUCCESS": "สร้างประเภทการลาเรียบร้อยแล้ว!",
+            "CREATE_LEAVE_TYPE_ERROR": "สร้างประเภทการลาไม่สำเร็จ",
+            "DELETE_LEAVE_TYPE_SUCCESS": "ลบประเภทการลาเรียบร้อยแล้ว!",
+            "DELETE_LEAVE_TYPE_ERROR": "ลบประเภทการลาไม่สำเร็จ",
+            "UPDATE_ROLE_SUCCESS": "อัปเดตบทบาทเรียบร้อยแล้ว!",
+            "UPDATE_ROLE_ERROR": "อัปเดตบทบาทไม่สำเร็จ โปรดลองอีกครั้ง",
+            "UPDATE_NICKNAME_SUCCESS": "อัปเดตชื่อเล่นงานเรียบร้อยแล้ว!",
+            "UPDATE_NICKNAME_ERROR": "อัปเดตชื่อเล่นไม่สำเร็จ",
+            "UPDATE_APPROVER_SUCCESS": "อัปเดตผู้อนุมัติเรียบร้อยแล้ว!",
+            "UPDATE_APPROVER_ERROR": "อัปเดตผู้อนุมัติไม่สำเร็จ",
+            "UPDATE_REVIEWER_SUCCESS": "อัปเดตผู้ตรวจสอบเรียบร้อยแล้ว!",
+            "UPDATE_REVIEWER_ERROR": "อัปเดตผู้ตรวจสอบไม่สำเร็จ",
+            "UPDATE_BALANCE_SUCCESS": "อัปเดตวันลาคงเหลือเรียบร้อยแล้ว!",
+            "UPDATE_BALANCE_ERROR": "อัปเดตวันลาคงเหลือไม่สำเร็จ",
+            "UPDATE_LEAVE_TYPE_SUCCESS": "อัปเดตประเภทการลาเรียบร้อยแล้ว!",
+            "UPDATE_LEAVE_TYPE_ERROR": "อัปเดตประเภทการลาไม่สำเร็จ",
+            "INVITATION_SENT_SUCCESS": "ส่งคำเชิญเรียบร้อยแล้ว!",
+            "CREATE_INVITATION_ERROR": "ส่งคำเชิญไม่สำเร็จ",
+            "REMOVE_MEMBER_SUCCESS": "ลบ {{name}} ออกจากทีมแล้ว",
+            "DELETE_MEMBER_ERROR": "ลบสมาชิกไม่สำเร็จ"
         }
     }
 }

@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { TaskService } from '../../services/task.service';
+import { TaskService, ActivityLog } from '../../services/task.service';
 import { TranslationService } from '../../../../core/services/translation.service';
 
 @Component({
@@ -187,6 +187,32 @@ import { TranslationService } from '../../../../core/services/translation.servic
               </div>
             </div>
           </div>
+
+          <!-- Activity Log -->
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex-grow">
+            <h2 class="text-lg font-bold text-gray-900 mb-6">{{ 'TASKS.ADMIN_DASHBOARD.RECENT_ACTIVITY' | translate }}</h2>
+            <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                <div *ngFor="let log of activityLogs" class="flex gap-3 items-start group">
+                    <div class="mt-1 flex-shrink-0">
+                        <div class="w-8 h-8 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-500 group-hover:bg-white group-hover:border-gray-200 transition-colors">
+                             <i class="bi" [ngClass]="getActionIcon(log.action)"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-900 leading-snug">
+                            <span class="font-bold">{{ log.actorName }}</span> 
+                            <span class="text-gray-500 font-normal mx-1"> {{ log.action }} </span>
+                            <span class="font-bold text-indigo-600 block sm:inline">{{ log.taskObjective }}</span>
+                        </p>
+                        <p class="text-xs text-gray-500 mt-1 pl-1 border-l-2 border-gray-100">{{ log.details }}</p>
+                        <p class="text-[10px] text-gray-400 mt-1 font-mono">{{ log.timestamp | date:'MMM d, HH:mm' }}</p>
+                    </div>
+                </div>
+                 <div *ngIf="activityLogs.length === 0" class="text-center text-gray-400 py-8 text-sm">
+                    {{ 'TASKS.ADMIN_DASHBOARD.NO_ACTIVITY' | translate }}
+                </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -196,6 +222,7 @@ export class TaskDashboardComponent implements OnInit {
   private translationService = inject(TranslationService);
 
   metrics: any = null;
+  activityLogs: ActivityLog[] = [];
   today = new Date();
   isGeneratingReport = false;
 
@@ -231,6 +258,23 @@ export class TaskDashboardComponent implements OnInit {
         this.loadMetrics(boards[0].id);
       }
     });
+    this.loadActivity();
+  }
+
+  loadActivity() {
+    this.taskService.getRecentActivity().subscribe(logs => {
+      this.activityLogs = logs;
+    });
+  }
+
+  getActionIcon(action: string): string {
+    const a = action.toLowerCase();
+    if (a.includes('created')) return 'bi-plus-lg text-green-600';
+    if (a.includes('moved')) return 'bi-arrow-right text-blue-600';
+    if (a.includes('blocked')) return 'bi-exclamation-triangle-fill text-red-500';
+    if (a.includes('updated')) return 'bi-pencil text-amber-500';
+    if (a.includes('deleted')) return 'bi-trash text-red-600';
+    return 'bi-activity text-gray-400';
   }
 
   loadMetrics(boardId: number) {

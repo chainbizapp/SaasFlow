@@ -20,6 +20,7 @@ public class UpdateTaskDto
 
     public DateTime? TargetDate { get; set; }
     public DateTime? StartDate { get; set; }
+    public string? ProjectName { get; set; }
 
     public int? OwnerId { get; set; }
     

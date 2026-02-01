@@ -4,6 +4,7 @@ using SaasFlow.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace SaasFlow.Api.Controllers;
 
@@ -206,6 +207,30 @@ public class UsersController : CompanyScopedController
             await _context.UserReviewers.AddRangeAsync(newReviewers);
         }
 
+        await _context.SaveChangesAsync();
+        
+        return Ok();
+    }
+
+    /// <summary>
+    /// Delete a user from the company (Admin only)
+    /// </summary>
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("{userId}")]
+    public async Task<ActionResult> DeleteUser(int userId)
+    {
+        var user = await _context.Users
+            .FirstOrDefaultAsync(u => u.Id == userId && u.CompanyId == CurrentCompanyId);
+
+        if (user == null)
+            return NotFound("User not found");
+
+        // Prevent deleting self (using ClaimTypes from System.Security.Claims)
+        var currentUserIdClaim = User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier);
+        if (currentUserIdClaim != null && user.Id == int.Parse(currentUserIdClaim))
+            return BadRequest("You cannot delete yourself.");
+
+        _context.Users.Remove(user);
         await _context.SaveChangesAsync();
         
         return Ok();

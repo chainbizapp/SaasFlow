@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { InvitationService, Invitation } from '../../../core/services/invitation.service';
 import { TeamService, TeamMember, LeaveType } from '../../../core/services/team.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -8,7 +9,7 @@ import { AuthService } from '../../../core/services/auth.service';
 @Component({
     selector: 'app-team',
     standalone: true,
-    imports: [CommonModule, DatePipe, FormsModule],
+    imports: [CommonModule, DatePipe, FormsModule, TranslateModule],
     templateUrl: './team.component.html',
     styleUrls: ['./team.component.css']
 })
@@ -16,6 +17,7 @@ export class TeamComponent implements OnInit {
     private invitationService = inject(InvitationService);
     private teamService = inject(TeamService);
     private authService = inject(AuthService);
+    private translate = inject(TranslateService);
 
     // Tab state
     activeTab: 'members' | 'invitations' | 'leaveTypes' = 'members';
@@ -56,13 +58,15 @@ export class TeamComponent implements OnInit {
         }
     }
 
+    // ... (rest of the methods, mostly unchanged until deleteMember)
+
     loadMembers() {
         this.teamService.getCompanyMembers().subscribe({
             next: (members) => {
                 this.members = members;
             },
             error: () => {
-                this.error = 'Failed to load team members.';
+                this.error = this.translate.instant('TEAM.MESSAGES.LOAD_MEMBERS_ERROR');
             }
         });
     }
@@ -73,7 +77,7 @@ export class TeamComponent implements OnInit {
                 this.invitations = invitations;
             },
             error: () => {
-                this.error = 'Failed to load invitations.';
+                this.error = this.translate.instant('TEAM.MESSAGES.LOAD_INVITATIONS_ERROR');
             }
         });
     }
@@ -84,13 +88,27 @@ export class TeamComponent implements OnInit {
                 this.leaveTypes = leaveTypes;
             },
             error: () => {
-                this.error = 'Failed to load leave types.';
+                this.error = this.translate.instant('TEAM.MESSAGES.LOAD_LEAVE_TYPES_ERROR');
             }
         });
     }
 
     createInvitation() {
         if (!this.inviteEmail) return;
+
+        // Check for duplicate in existing members
+        const duplicateMember = this.members.find(m => m.email.toLowerCase() === this.inviteEmail.toLowerCase());
+        if (duplicateMember) {
+            this.error = this.translate.instant('TEAM.MESSAGES.MEMBER_EXISTS');
+            return;
+        }
+
+        // Check for duplicate in active invitations
+        const duplicateInvite = this.invitations.find(i => (i.email || '').toLowerCase() === this.inviteEmail.toLowerCase() && !i.isUsed);
+        if (duplicateInvite) {
+            this.error = this.translate.instant('TEAM.MESSAGES.CREATE_INVITATION_ERROR');
+            return;
+        }
 
         this.loading = true;
         this.generatedLink = null;
@@ -101,11 +119,11 @@ export class TeamComponent implements OnInit {
                 this.invitations.unshift(res.invitation);
                 this.loading = false;
                 this.inviteEmail = '';
-                this.success = 'Invitation sent successfully!';
+                this.success = this.translate.instant('TEAM.MESSAGES.INVITATION_SENT_SUCCESS');
                 setTimeout(() => this.success = null, 3000);
             },
             error: (err) => {
-                this.error = typeof err.error === 'string' ? err.error : 'Failed to create invitation.';
+                this.error = typeof err.error === 'string' ? err.error : this.translate.instant('TEAM.MESSAGES.CREATE_INVITATION_ERROR');
                 this.loading = false;
             }
         });
@@ -117,6 +135,59 @@ export class TeamComponent implements OnInit {
             this.showCopiedMessage = true;
             setTimeout(() => this.showCopiedMessage = false, 3000);
         }
+    }
+
+    // Confirmation Modal State
+    confirmModal = {
+        isOpen: false,
+        title: '',
+        message: '',
+        type: 'warning' as 'info' | 'success' | 'warning',
+        action: () => { }
+    };
+
+    openConfirm(title: string, message: string, action: () => void, type: 'info' | 'success' | 'warning' = 'warning') {
+        this.confirmModal = {
+            isOpen: true,
+            title,
+            message,
+            type,
+            action
+        };
+    }
+
+    onConfirmModal() {
+        this.confirmModal.isOpen = false;
+        this.confirmModal.action();
+    }
+
+    deleteMember(member: TeamMember) {
+        this.translate.get('TEAM.MODALS.REMOVE_MEMBER_MSG', { name: member.fullName }).subscribe(msg => {
+            this.translate.get('TEAM.MODALS.REMOVE_MEMBER_TITLE').subscribe(title => {
+                this.openConfirm(
+                    title,
+                    msg,
+                    () => this.performDeleteMember(member),
+                    'warning'
+                );
+            });
+        });
+    }
+
+    performDeleteMember(member: TeamMember) {
+        this.loading = true;
+        this.teamService.deleteMember(member.id).subscribe({
+            next: () => {
+                this.members = this.members.filter(m => m.id !== member.id);
+                this.loading = false;
+                this.success = this.translate.instant('TEAM.MESSAGES.REMOVE_MEMBER_SUCCESS', { name: member.fullName });
+                setTimeout(() => this.success = null, 3000);
+            },
+            error: (err) => {
+                this.error = typeof err.error === 'string' ? err.error : this.translate.instant('TEAM.MESSAGES.DELETE_MEMBER_ERROR');
+                this.loading = false;
+            }
+        });
     }
 
     // Members management
@@ -142,11 +213,11 @@ export class TeamComponent implements OnInit {
                 this.loadMembers();
                 this.editingBalance = null;
                 this.loading = false;
-                this.success = 'Balance updated successfully!';
+                this.success = this.translate.instant('TEAM.MESSAGES.UPDATE_BALANCE_SUCCESS');
                 setTimeout(() => this.success = null, 3000);
             },
             error: () => {
-                this.error = 'Failed to update balance.';
+                this.error = this.translate.instant('TEAM.MESSAGES.UPDATE_BALANCE_ERROR');
                 this.loading = false;
             }
         });
@@ -181,11 +252,11 @@ export class TeamComponent implements OnInit {
                 this.loadMembers();
                 this.editingRole = null;
                 this.loading = false;
-                this.success = 'Role updated successfully!';
+                this.success = this.translate.instant('TEAM.MESSAGES.UPDATE_ROLE_SUCCESS');
                 setTimeout(() => this.success = null, 3000);
             },
             error: () => {
-                this.error = 'Failed to update role. Please try again.';
+                this.error = this.translate.instant('TEAM.MESSAGES.UPDATE_ROLE_ERROR');
                 this.loading = false;
             }
         });
@@ -207,11 +278,11 @@ export class TeamComponent implements OnInit {
                 this.loadMembers();
                 this.editingApprover = null;
                 this.loading = false;
-                this.success = 'Approver updated successfully!';
+                this.success = this.translate.instant('TEAM.MESSAGES.UPDATE_APPROVER_SUCCESS');
                 setTimeout(() => this.success = null, 3000);
             },
             error: () => {
-                this.error = 'Failed to update approver.';
+                this.error = this.translate.instant('TEAM.MESSAGES.UPDATE_APPROVER_ERROR');
                 this.loading = false;
             }
         });
@@ -237,11 +308,11 @@ export class TeamComponent implements OnInit {
                 this.loadMembers();
                 this.editingTaskNickName = null;
                 this.loading = false;
-                this.success = 'Task nickname updated successfully!';
+                this.success = this.translate.instant('TEAM.MESSAGES.UPDATE_NICKNAME_SUCCESS');
                 setTimeout(() => this.success = null, 3000);
             },
             error: () => {
-                this.error = 'Failed to update task nickname.';
+                this.error = this.translate.instant('TEAM.MESSAGES.UPDATE_NICKNAME_ERROR');
                 this.loading = false;
             }
         });
@@ -284,11 +355,11 @@ export class TeamComponent implements OnInit {
                 this.loadMembers();
                 this.editingReviewer = null;
                 this.loading = false;
-                this.success = 'Reviewers updated successfully!';
+                this.success = this.translate.instant('TEAM.MESSAGES.UPDATE_REVIEWER_SUCCESS');
                 setTimeout(() => this.success = null, 3000);
             },
             error: () => {
-                this.error = 'Failed to update reviewers.';
+                this.error = this.translate.instant('TEAM.MESSAGES.UPDATE_REVIEWER_ERROR');
                 this.loading = false;
             }
         });
@@ -324,12 +395,12 @@ export class TeamComponent implements OnInit {
                 this.newLeaveTypeName = '';
                 this.newLeaveTypeDefaultDays = 10;
                 this.loading = false;
-                this.success = 'Leave type created successfully!';
+                this.success = this.translate.instant('TEAM.MESSAGES.CREATE_LEAVE_TYPE_SUCCESS');
                 this.loadMembers(); // Refresh to show new balances
                 setTimeout(() => this.success = null, 3000);
             },
             error: (err) => {
-                this.error = typeof err.error === 'string' ? err.error : 'Failed to create leave type.';
+                this.error = typeof err.error === 'string' ? err.error : this.translate.instant('TEAM.MESSAGES.CREATE_LEAVE_TYPE_ERROR');
                 this.loading = false;
             }
         });
@@ -351,11 +422,11 @@ export class TeamComponent implements OnInit {
                 this.loadLeaveTypes();
                 this.editingLeaveType = null;
                 this.loading = false;
-                this.success = 'Leave type updated successfully!';
+                this.success = this.translate.instant('TEAM.MESSAGES.UPDATE_LEAVE_TYPE_SUCCESS');
                 setTimeout(() => this.success = null, 3000);
             },
             error: () => {
-                this.error = 'Failed to update leave type.';
+                this.error = this.translate.instant('TEAM.MESSAGES.UPDATE_LEAVE_TYPE_ERROR');
                 this.loading = false;
             }
         });
@@ -366,20 +437,22 @@ export class TeamComponent implements OnInit {
     }
 
     deleteLeaveType(id: number) {
-        if (!confirm('Are you sure you want to delete this leave type?')) return;
+        this.translate.get('TEAM.MODALS.DELETE_LEAVE_TYPE_MSG').subscribe(msg => {
+            if (!confirm(msg)) return;
 
-        this.loading = true;
-        this.teamService.deleteLeaveType(id).subscribe({
-            next: () => {
-                this.leaveTypes = this.leaveTypes.filter(lt => lt.id !== id);
-                this.loading = false;
-                this.success = 'Leave type deleted successfully!';
-                setTimeout(() => this.success = null, 3000);
-            },
-            error: () => {
-                this.error = 'Failed to delete leave type.';
-                this.loading = false;
-            }
+            this.loading = true;
+            this.teamService.deleteLeaveType(id).subscribe({
+                next: () => {
+                    this.leaveTypes = this.leaveTypes.filter(lt => lt.id !== id);
+                    this.loading = false;
+                    this.success = this.translate.instant('TEAM.MESSAGES.DELETE_LEAVE_TYPE_SUCCESS');
+                    setTimeout(() => this.success = null, 3000);
+                },
+                error: () => {
+                    this.error = this.translate.instant('TEAM.MESSAGES.DELETE_LEAVE_TYPE_ERROR');
+                    this.loading = false;
+                }
+            });
         });
     }
 }

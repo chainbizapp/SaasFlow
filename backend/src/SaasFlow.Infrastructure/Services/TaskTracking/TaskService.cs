@@ -15,7 +15,7 @@ public class TaskService : ITaskService
         _context = context;
     }
 
-    public async Task<TaskItem> CreateAsync(int boardId, int columnId, string objective, string dod, TaskEvidenceType evidenceType, TaskSize size, int ownerId, List<string> tags, DateTime? targetDate = null, DateTime? startDate = null)
+    public async Task<TaskItem> CreateAsync(int boardId, int columnId, string objective, string dod, TaskEvidenceType evidenceType, TaskSize size, int ownerId, List<string> tags, DateTime? targetDate = null, DateTime? startDate = null, string? projectName = null)
     {
         await EnsureTagsExistAsync(tags, boardId);
 
@@ -31,6 +31,7 @@ public class TaskService : ITaskService
             Tags = tags,
             TargetDate = targetDate,
             StartDate = startDate,
+            ProjectName = projectName,
             CreatedAt = DateTime.UtcNow
         };
         
@@ -59,6 +60,7 @@ public class TaskService : ITaskService
             .Include(t => t.Owner)
             .Include(t => t.Notes)
                 .ThenInclude(n => n.CreatedBy)
+            .Include(t => t.ActivityLogs)
             .FirstOrDefaultAsync(t => t.Id == id);
     }
 
@@ -135,7 +137,8 @@ public class TaskService : ITaskService
                 CreatedAt = t.CreatedAt,
                 Tags = t.Tags,
                 OrderIndex = t.OrderIndex,
-                EvidenceCount = t.Evidence.Count
+                EvidenceCount = t.Evidence.Count,
+                ProjectName = t.ProjectName
             })
             .ToListAsync();
     }
@@ -248,7 +251,7 @@ public class TaskService : ITaskService
         return task;
     }
 
-    public async Task<TaskItem> UpdateAsync(int taskId, string objective, string dod, TaskEvidenceType evidenceType, TaskSize size, int? ownerId, List<string> tags, DateTime? targetDate, DateTime? startDate)
+    public async Task<TaskItem> UpdateAsync(int taskId, string objective, string dod, TaskEvidenceType evidenceType, TaskSize size, int? ownerId, List<string> tags, DateTime? targetDate, DateTime? startDate, string? projectName)
     {
         var task = await GetByIdAsync(taskId);
         if (task == null) throw new KeyNotFoundException("Task not found");
@@ -263,6 +266,7 @@ public class TaskService : ITaskService
         task.Tags = tags;
         task.TargetDate = targetDate;
         task.StartDate = startDate;
+        task.ProjectName = projectName;
 
         await _context.SaveChangesAsync();
         return task;
@@ -454,6 +458,7 @@ public class TaskService : ITaskService
         await _context.SaveChangesAsync();
     }
 
+
     private async Task EnsureTagsExistAsync(List<string> tags, int boardId)
     {
         if (tags == null || !tags.Any()) return;
@@ -480,5 +485,37 @@ public class TaskService : ITaskService
             _context.TaskTags.AddRange(newTags);
             await _context.SaveChangesAsync();
         }
+    }
+
+    public async Task<IEnumerable<Core.Models.TaskTracking.TaskActivityLogItem>> GetRecentActivityAsync(int companyId, int count = 20)
+    {
+        // 1. Resolve Default/Main Board
+        var board = await _context.TaskBoards.FirstOrDefaultAsync(b => b.CompanyId == companyId);
+        if (board == null) return new List<Core.Models.TaskTracking.TaskActivityLogItem>();
+
+        var query = from log in _context.TaskActivityLogs
+                    join user in _context.Users on log.ActorId equals user.Id into users
+                    from user in users.DefaultIfEmpty()
+                    where log.Task.BoardId == board.Id
+                    orderby log.Timestamp descending
+                    select new Core.Models.TaskTracking.TaskActivityLogItem
+                    {
+                        Id = log.Id,
+                        TaskId = log.TaskId,
+                        TaskObjective = log.Task.Objective,
+                        Action = log.Action,
+                        Details = log.Details,
+                        ActorId = log.ActorId,
+                        ActorName = user != null ? (user.TaskNickName ?? user.FullName) : "Unknown",
+
+                        Timestamp = log.Timestamp
+                    };
+
+        var result = await query.Take(count).ToListAsync();
+        
+        // Ensure Kind is UTC so that frontend parses it correctly as UTC and converts to local time
+        result.ForEach(item => item.Timestamp = DateTime.SpecifyKind(item.Timestamp, DateTimeKind.Utc));
+        
+        return result;
     }
 }

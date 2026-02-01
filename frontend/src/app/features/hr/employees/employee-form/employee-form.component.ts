@@ -698,6 +698,18 @@ export class EmployeeFormComponent implements OnInit {
   }
 
   nextStep(): void {
+    if (this.currentStep === 0) {
+      // Check duplicate name
+      const duplicate = this.employees().find(e =>
+        e.fullName.toLowerCase().trim() === this.form.fullName.toLowerCase().trim()
+      );
+      if (duplicate) {
+        this.error.set(`An employee with the name "${duplicate.fullName}" already exists.`);
+        return;
+      }
+      this.error.set('');
+    }
+
     if (this.currentStep < this.steps.length - 1 && this.canProceed()) {
       this.currentStep++;
     }

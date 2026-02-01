@@ -2868,6 +2868,10 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Property<int?>("OwnerId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("ProjectName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<int>("Size")
                         .HasColumnType("integer");
 

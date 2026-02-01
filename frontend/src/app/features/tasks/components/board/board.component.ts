@@ -5,6 +5,7 @@ import { CdkDragDrop, moveItemInArray, transferArrayItem, DragDropModule } from 
 import { TranslateModule } from '@ngx-translate/core';
 import { TaskService, TaskItem } from '../../services/task.service';
 import { TeamService, TeamMember } from '../../../../core/services/team.service';
+import { ProjectService } from '../../../../core/services/sales/project.service';
 import { TaskCardComponent } from '../task-card/task-card.component';
 import { TaskModalComponent } from '../task-modal/task-modal.component';
 import { TaskDetailComponent } from '../task-detail/task-detail.component';
@@ -47,7 +48,46 @@ interface BoardColumn {
         <!-- Left Title & Actions -->
         <div class="flex items-center gap-6 w-full md:w-auto">
           <h1 class="text-3xl font-extrabold text-gray-900">{{ 'TASKS.TITLE' | translate }}</h1>
-          
+
+          <!-- Member Filter (Styled) -->
+          <div class="relative group">
+             <div class="flex items-center h-[50px] bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-colors">
+                <i class="bi bi-folder2-open text-gray-400 text-xs pl-3"></i>
+                <select (change)="onProjectFilterChange($event)" class="h-full bg-transparent outline-none cursor-pointer text-xs font-medium text-gray-700 pl-2 pr-8 appearance-none border-none focus:ring-0 w-32">
+                  <option value="">{{ 'All Projects' }}</option>
+                  <option *ngFor="let proj of projects" [value]="proj">{{ proj }}</option>
+                </select>
+                <i class="bi bi-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 pointer-events-none"></i>
+             </div>
+          </div>
+          <!-- Member Filter (Styled) -->
+          <div class="relative group">
+             <div class="flex items-center h-[50px] bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-colors">
+                <i class="bi bi-funnel text-gray-400 text-xs pl-3"></i>
+                <select (change)="onFilterChange($event)" class="h-full bg-transparent outline-none cursor-pointer text-xs font-medium text-gray-700 pl-2 pr-8 appearance-none border-none focus:ring-0 w-32">
+                  <option value="">{{ 'COMMON.ALL_MEMBERS' | translate }}</option>
+                  <option *ngFor="let member of members" [value]="member.id">{{ member.taskNickName || member.fullName }}</option>
+                </select>
+                <i class="bi bi-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 pointer-events-none"></i>
+             </div>
+          </div>      
+              <!-- Tag Search -->
+          <div class="relative group">
+             <div class="flex items-center h-[50px] bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-colors px-3 w-32">
+                <i class="bi bi-tag text-gray-400 text-xs"></i>
+                <input 
+                  type="text" 
+                  [placeholder]="'COMMON.SEARCH_TAGS' | translate" 
+                  (input)="onTagSearch($event)"
+                  class="w-full bg-transparent outline-none border-none text-xs font-medium text-gray-700 ml-2 placeholder-gray-400 focus:ring-0">
+             </div>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-4 mt-4 md:mt-0 w-full md:w-auto justify-end">
+             
+
           <!-- View Switcher -->
           <div class="flex bg-gray-100 p-1 rounded-lg">
             <button 
@@ -73,36 +113,8 @@ interface BoardColumn {
              class="hidden md:flex px-3 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-600 hover:text-blue-600 hover:border-blue-200 transition-all items-center gap-2 shadow-sm">
             <i class="bi bi-speedometer2"></i> {{ 'TASKS.DASHBOARD' | translate }}
           </a>
-        </div>
 
-        <!-- Right Controls -->
-        <div class="flex items-center gap-4 mt-4 md:mt-0 w-full md:w-auto justify-end">
-             
-          <!-- Tag Search -->
-          <div class="relative group">
-             <div class="flex items-center h-[50px] bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-colors px-3 w-48">
-                <i class="bi bi-tag text-gray-400 text-xs"></i>
-                <input 
-                  type="text" 
-                  [placeholder]="'COMMON.SEARCH_TAGS' | translate" 
-                  (input)="onTagSearch($event)"
-                  class="w-full bg-transparent outline-none border-none text-xs font-medium text-gray-700 ml-2 placeholder-gray-400 focus:ring-0">
-             </div>
-          </div>
-
-          <!-- Member Filter (Styled) -->
-          <div class="relative group">
-             <div class="flex items-center h-[50px] bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-colors">
-                <i class="bi bi-funnel text-gray-400 text-xs pl-3"></i>
-                <select (change)="onFilterChange($event)" class="h-full bg-transparent outline-none cursor-pointer text-xs font-medium text-gray-700 pl-2 pr-8 appearance-none border-none focus:ring-0">
-                  <option value="">{{ 'COMMON.ALL_MEMBERS' | translate }}</option>
-                  <option *ngFor="let member of members" [value]="member.id">{{ member.taskNickName || member.fullName }}</option>
-                </select>
-                <i class="bi bi-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 pointer-events-none"></i>
-             </div>
-          </div>
-
-          <div class="h-6 w-px bg-gray-200 mx-2 hidden md:block"></div>
+         <div class="h-6 w-px bg-gray-200 mx-0 hidden md:block"></div> 
 
           <button (click)="openNewTaskModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center gap-2 font-semibold text-sm active:scale-95">
             <i class="bi bi-plus-lg text-xs"></i> {{ 'TASKS.NEW_TASK' | translate }}
@@ -232,18 +244,22 @@ export class BoardComponent implements OnInit {
 
   columns: BoardColumn[] = [];
   members: TeamMember[] = [];
+  projects: string[] = []; // List of available projects
   selectedMemberId: number | null = null;
+  selectedProjectName: string = '';
   tagSearchQuery: string = '';
   currentBoardId: number | null = null;
   viewMode: 'kanban' | 'list' = 'kanban';
 
   constructor(
     private taskService: TaskService,
-    private teamService: TeamService
+    private teamService: TeamService,
+    private projectService: ProjectService
   ) { }
 
   ngOnInit() {
     this.loadMembers();
+    this.loadProjects();
     this.loadBoards();
   }
 
@@ -251,6 +267,18 @@ export class BoardComponent implements OnInit {
     this.teamService.getCompanyMembers().subscribe(members => {
       this.members = members;
     });
+  }
+
+  loadProjects() {
+    // Load projects for filter
+    this.projectService.getList(1, 100).subscribe(res => {
+      this.projects = res.items.map(p => p.name);
+    });
+  }
+
+  onProjectFilterChange(event: any) {
+    this.selectedProjectName = event.target.value || '';
+    this.applyFilter();
   }
 
   onFilterChange(event: any) {
@@ -278,6 +306,11 @@ export class BoardComponent implements OnInit {
         tasks = tasks.filter(t =>
           t.tags?.some(tag => tag.toLowerCase().includes(this.tagSearchQuery))
         );
+      }
+
+      // 3. Project Filter
+      if (this.selectedProjectName) {
+        tasks = tasks.filter(t => t.projectName === this.selectedProjectName);
       }
 
       col.filteredTasks = tasks;
@@ -395,7 +428,7 @@ export class BoardComponent implements OnInit {
     if (!this.currentBoardId) return;
     const backlog = this.columns.find(c => c.name === 'Backlog') || this.columns[0];
     if (backlog) {
-      this.taskModal.open(this.currentBoardId, backlog.id);
+      this.taskModal.open(this.currentBoardId, backlog.id, this.selectedProjectName);
     }
   }
 

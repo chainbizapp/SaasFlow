@@ -21,6 +21,7 @@ public class TaskBoardItem
     public DateTime? TargetDate { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime CreatedAt { get; set; }
+    public string? ProjectName { get; set; }
     
     public List<string> Tags { get; set; } = new();
     public double OrderIndex { get; set; }

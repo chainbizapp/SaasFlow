@@ -51,7 +51,10 @@ public class TasksController : ControllerBase
         var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userIdStr == null || !int.TryParse(userIdStr, out int userId)) return Unauthorized();
 
-        var task = await _taskService.CreateAsync(dto.BoardId, dto.ColumnId, dto.Objective, dto.DefinitionOfDone, dto.EvidenceType, dto.Size, userId, dto.Tags, dto.TargetDate, dto.StartDate);
+        // Use requested OwnerId if provided, otherwise default to creator (userId)
+        int assignedOwnerId = dto.OwnerId.HasValue ? dto.OwnerId.Value : userId;
+
+        var task = await _taskService.CreateAsync(dto.BoardId, dto.ColumnId, dto.Objective, dto.DefinitionOfDone, dto.EvidenceType, dto.Size, assignedOwnerId, dto.Tags, dto.TargetDate, dto.StartDate, dto.ProjectName);
         return CreatedAtAction(nameof(GetTaskById), new { id = task.Id }, task);
     }
 
@@ -105,7 +108,7 @@ public class TasksController : ControllerBase
 
         try
         {
-            var task = await _taskService.UpdateAsync(id, dto.Objective, dto.DefinitionOfDone, dto.EvidenceType, dto.Size, dto.OwnerId, dto.Tags, dto.TargetDate, dto.StartDate);
+            var task = await _taskService.UpdateAsync(id, dto.Objective, dto.DefinitionOfDone, dto.EvidenceType, dto.Size, dto.OwnerId, dto.Tags, dto.TargetDate, dto.StartDate, dto.ProjectName);
             return Ok(task);
         }
         catch (KeyNotFoundException)
@@ -145,6 +148,27 @@ public class TasksController : ControllerBase
         var companyId = _companyAccessor.CompanyId;
         var metrics = await _taskService.GetDashboardMetricsAsync(companyId);
         return Ok(metrics);
+    }
+
+    [HttpGet("activity")]
+    public async Task<IActionResult> GetRecentActivity()
+    {
+        var companyId = _companyAccessor.CompanyId;
+        var logs = await _taskService.GetRecentActivityAsync(companyId);
+        
+        var result = logs.Select(l => new TaskActivityLogDto
+        {
+            Id = l.Id,
+            TaskId = l.TaskId,
+            TaskObjective = l.TaskObjective,
+            Action = l.Action,
+            Details = l.Details,
+            ActorId = l.ActorId,
+            ActorName = l.ActorName,
+            Timestamp = l.Timestamp
+        });
+
+        return Ok(result);
     }
 
     [HttpGet("boards")]

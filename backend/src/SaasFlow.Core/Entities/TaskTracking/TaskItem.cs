@@ -32,6 +32,9 @@ public class TaskItem
 
     public DateTime? TargetDate { get; set; }
     public DateTime? StartDate { get; set; }
+    
+    [MaxLength(100)]
+    public string? ProjectName { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? CompletedAt { get; set; }

@@ -2,472 +2,209 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { EmployeeService, EmployeeSummary, PagedResult, EmployeeListFilter } from '../../../../core/services/employee.service';
 import { DepartmentService, Department } from '../../../../core/services/department.service';
 
 @Component({
   selector: 'app-employee-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslateModule],
   template: `
-    <div class="employee-list-container">
-      <header class="page-header">
-        <div class="header-content">
-          <h1>Employee Directory</h1>
-          <p>Manage your organization's workforce</p>
+    <div class="h-full flex flex-col bg-gray-50/50">
+      
+      <!-- Top Bar -->
+      <div class="flex flex-col md:flex-row justify-between items-center px-6 py-4 bg-white border-b border-gray-200 flex-shrink-0 gap-4">
+        
+        <!-- Left Title -->
+        <div>
+          <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Employee Directory</h1>
         </div>
-        <div class="header-actions">
-          <button class="btn-secondary" (click)="exportEmployees()" [disabled]="exporting()">
-            {{ exporting() ? 'Exporting...' : 'Export Excel' }}
-          </button>
-          <button class="btn-primary" (click)="addEmployee()">
-            <span class="icon">+</span> Add Employee
-          </button>
-        </div>
-      </header>
 
-      <!-- Filters -->
-      <div class="filters-bar">
-        <div class="search-box">
-          <input type="text" 
-                 [(ngModel)]="filter.search" 
-                 (ngModelChange)="onSearchChange()"
-                 placeholder="Search by name, ID, or email...">
-          <span class="search-icon">🔍</span>
+        <!-- Right Controls -->
+        <div class="flex items-center gap-4 flex-wrap justify-end flex-1">
+          <!-- Search -->
+          <div class="relative group">
+             <div class="flex items-center h-[36px] bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-colors px-3 w-64">
+                <i class="bi bi-search text-gray-400 text-xs"></i>
+                <input 
+                  type="text" 
+                  [(ngModel)]="filter.search" 
+                  (ngModelChange)="onSearchChange()"
+                  placeholder="Search employees..." 
+                  class="w-full bg-transparent outline-none border-none text-xs font-medium text-gray-700 ml-2 placeholder-gray-400 focus:ring-0">
+             </div>
+          </div>
+
+          <!-- Divider -->
+          <div class="h-6 w-px bg-gray-200 hidden md:block"></div>
+
+          <!-- Actions -->
+          <button (click)="exportEmployees()" [disabled]="exporting()" 
+            class="h-[36px] px-3 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-600 hover:text-gray-900 hover:border-gray-300 shadow-sm transition-all flex items-center gap-2">
+            <i class="bi bi-download"></i> {{ exporting() ? 'Exporting...' : 'Export' }}
+          </button>
+
+          <button (click)="addEmployee()" 
+            class="h-[36px] bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center gap-2 font-semibold text-xs active:scale-95">
+            <i class="bi bi-plus-lg"></i> Add Employee
+          </button>
         </div>
-        <select [(ngModel)]="filter.departmentId" (ngModelChange)="loadEmployees()">
+      </div>
+
+      <!-- Filters & Stats Bar -->
+      <div class="px-6 py-3 bg-white border-b border-gray-100 flex items-center gap-4 overflow-x-auto">
+        <!-- Dept Filter -->
+        <select [(ngModel)]="filter.departmentId" (ngModelChange)="loadEmployees()" 
+          class="text-xs border-gray-200 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 pl-2 pr-8 bg-gray-50 text-gray-600 font-medium cursor-pointer">
           <option [ngValue]="undefined">All Departments</option>
           @for (dept of departments(); track dept.id) {
             <option [ngValue]="dept.id">{{ dept.name }}</option>
           }
         </select>
-        <select [(ngModel)]="filter.status" (ngModelChange)="loadEmployees()">
+
+        <!-- Status Filter -->
+        <select [(ngModel)]="filter.status" (ngModelChange)="loadEmployees()" 
+          class="text-xs border-gray-200 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 pl-2 pr-8 bg-gray-50 text-gray-600 font-medium cursor-pointer">
           <option value="">All Statuses</option>
           <option value="Active">Active</option>
           <option value="OnLeave">On Leave</option>
           <option value="Probation">Probation</option>
           <option value="Inactive">Inactive</option>
         </select>
-        <label class="checkbox-filter">
-          <input type="checkbox" [(ngModel)]="filter.includeInactive" (ngModelChange)="loadEmployees()">
+
+        <!-- Inactive Toggle -->
+        <label class="flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-600 select-none">
+          <input type="checkbox" [(ngModel)]="filter.includeInactive" (ngModelChange)="loadEmployees()" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-3.5 w-3.5">
           <span>Include Inactive</span>
         </label>
-      </div>
 
-      <!-- Stats Cards -->
-      <div class="stats">
-        <div class="stat-card">
-          <span class="stat-value">{{ result()?.totalCount || 0 }}</span>
-          <span class="stat-label">Total Employees</span>
-        </div>
-        <div class="stat-card active">
-          <span class="stat-value">{{ activeCount() }}</span>
-          <span class="stat-label">Active</span>
-        </div>
-        <div class="stat-card">
-          <span class="stat-value">{{ result()?.items?.length || 0 }}</span>
-          <span class="stat-label">This Page</span>
-        </div>
-      </div>
+        <div class="flex-grow"></div>
 
-      <!-- Employee Table -->
-      <div class="table-container">
-        @if (loading()) {
-          <div class="loading">Loading employees...</div>
-        } @else if (!result()?.items?.length) {
-          <div class="empty-state">
-            @if (filter.search || filter.departmentId || filter.status) {
-              <p>No employees found matching your filters.</p>
-              <button class="btn-secondary" (click)="clearFilters()">Clear Filters</button>
-            } @else {
-              <p>No employees yet. Add your first team member!</p>
-              <button class="btn-primary" (click)="addEmployee()">Add Employee</button>
-            }
+        <!-- Stats Pills -->
+        <div class="flex items-center gap-3">
+          <div class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-md text-[10px] font-bold border border-blue-100 shadow-sm">
+             {{ activeCount() }} Active
           </div>
-        } @else {
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th (click)="toggleSort('code')" class="sortable">
-                  ID {{ getSortIcon('code') }}
-                </th>
-                <th (click)="toggleSort('name')" class="sortable">
-                  Name {{ getSortIcon('name') }}
-                </th>
-                <th>Department</th>
-                <th>Job Title</th>
-                <th (click)="toggleSort('hiredate')" class="sortable">
-                  Hire Date {{ getSortIcon('hiredate') }}
-                </th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (employee of result()!.items; track employee.id) {
-                <tr [class.inactive]="employee.status !== 'Active'" (click)="viewEmployee(employee)">
-                  <td>
-                    <span class="employee-code">{{ employee.employeeCode }}</span>
-                  </td>
-                  <td>
-                    <div class="employee-info">
-                      <div class="avatar" [style.background-color]="getAvatarColor(employee.fullName)">
-                        {{ getInitials(employee.fullName) }}
-                      </div>
-                      <div class="name-email">
-                        <span class="name">{{ employee.fullName }}</span>
-                        <span class="email">{{ employee.email }}</span>
-                      </div>
-                    </div>
-                  </td>
-                  <td>{{ employee.department || '-' }}</td>
-                  <td>{{ employee.jobTitle || '-' }}</td>
-                  <td>{{ formatDate(employee.hireDate) }}</td>
-                  <td>
-                    <span class="status-badge" [class]="employee.status.toLowerCase()">
-                      {{ employee.status }}
-                    </span>
-                  </td>
-                  <td>
-                    <button class="btn-icon" (click)="viewEmployee(employee); $event.stopPropagation()" title="View">👁️</button>
-                    <button class="btn-icon" (click)="editEmployee(employee); $event.stopPropagation()" title="Edit">✏️</button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-
-          <!-- Pagination -->
-          @if (result()!.totalPages > 1) {
-            <div class="pagination">
-              <button class="btn-page" (click)="goToPage(1)" [disabled]="filter.page === 1">⟪</button>
-              <button class="btn-page" (click)="goToPage(filter.page! - 1)" [disabled]="filter.page === 1">←</button>
-              <span class="page-info">Page {{ filter.page }} of {{ result()!.totalPages }}</span>
-              <button class="btn-page" (click)="goToPage(filter.page! + 1)" [disabled]="filter.page === result()!.totalPages">→</button>
-              <button class="btn-page" (click)="goToPage(result()!.totalPages)" [disabled]="filter.page === result()!.totalPages">⟫</button>
-            </div>
-          }
-        }
+          <div class="px-2.5 py-1 bg-gray-100 text-gray-600 rounded-md text-[10px] font-bold border border-gray-200">
+             {{ result()?.totalCount || 0 }} Total
+          </div>
+        </div>
       </div>
+
+      <!-- Main Content List -->
+      <div class="flex-grow overflow-y-auto p-6">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden min-h-[400px]">
+          @if (loading()) {
+            <div class="flex flex-col items-center justify-center p-12 text-gray-400">
+              <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
+              <p class="text-xs">Loading directory...</p>
+            </div>
+          } @else if (!result()?.items?.length) {
+            <div class="flex flex-col items-center justify-center p-12 text-center">
+              <div class="bg-gray-100 rounded-full p-4 mb-4">
+                <i class="bi bi-people text-2xl text-gray-400"></i>
+              </div>
+              <h3 class="text-sm font-semibold text-gray-900">No employees found</h3>
+              <p class="text-xs text-gray-500 mt-1 max-w-[200px]">
+                @if (filter.search || filter.departmentId || filter.status) {
+                  Try adjusting your filters or search terms.
+                } @else {
+                  Get started by adding your first employee.
+                }
+              </p>
+              @if (filter.search || filter.departmentId || filter.status) {
+                <button (click)="clearFilters()" class="mt-4 text-xs text-blue-600 font-medium hover:text-blue-800">Clear all filters</button>
+              }
+            </div>
+          } @else {
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-gray-50/80 sticky top-0 z-10">
+                <tr>
+                  <th (click)="toggleSort('code')" class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700 group">
+                    ID <span class="ml-1 text-[10px] text-gray-400 group-hover:text-gray-600 transition-colors">{{ getSortIcon('code') }}</span>
+                  </th>
+                  <th (click)="toggleSort('name')" class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700 group w-1/3">
+                    Name <span class="ml-1 text-[10px] text-gray-400 group-hover:text-gray-600 transition-colors">{{ getSortIcon('name') }}</span>
+                  </th>
+                  <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Department</th>
+                  <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Job Title</th>
+                  <th (click)="toggleSort('hiredate')" class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700 group">
+                    Hire Date <span class="ml-1 text-[10px] text-gray-400 group-hover:text-gray-600 transition-colors">{{ getSortIcon('hiredate') }}</span>
+                  </th>
+                  <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                  <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100">
+                @for (employee of result()!.items; track employee.id) {
+                  <tr (click)="viewEmployee(employee)" class="hover:bg-blue-50/30 cursor-pointer transition-colors group" [class.opacity-60]="employee.status === 'Inactive'">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="font-mono text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded">{{ employee.employeeCode }}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex items-center gap-3">
+                         <div class="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-white shadow-sm" [style.background-color]="getAvatarColor(employee.fullName)">
+                           {{ getInitials(employee.fullName) }}
+                         </div>
+                         <div>
+                           <div class="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors">{{ employee.fullName }}</div>
+                           <div class="text-xs text-gray-500">{{ employee.email }}</div>
+                         </div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ employee.department || '-' }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ employee.jobTitle || '-' }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-500">{{ formatDate(employee.hireDate) }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
+                        [ngClass]="{
+                          'bg-green-100 text-green-700': employee.status === 'Active',
+                          'bg-yellow-100 text-yellow-700': employee.status === 'OnLeave',
+                          'bg-blue-100 text-blue-700': employee.status === 'Probation',
+                          'bg-red-100 text-red-700': employee.status === 'Inactive'
+                        }">
+                        {{ employee.status }}
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                      <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button (click)="viewEmployee(employee); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-blue-600 rounded hover:bg-blue-50 transition-colors" title="View Details">
+                          <i class="bi bi-eye"></i>
+                        </button>
+                        <button (click)="editEmployee(employee); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-indigo-600 rounded hover:bg-indigo-50 transition-colors" title="Edit">
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          
+          <!-- Pagination Footer -->
+          @if (result() && result()!.totalPages > 1) {
+             <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between">
+               <span class="text-xs text-gray-500">
+                 Page <span class="font-medium text-gray-900">{{ filter.page }}</span> of <span class="font-medium text-gray-900">{{ result()!.totalPages }}</span>
+               </span>
+               <div class="flex items-center gap-2">
+                 <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 text-xs" (click)="goToPage(filter.page! - 1)" [disabled]="filter.page === 1">
+                   <i class="bi bi-chevron-left"></i>
+                 </button>
+                 <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 text-xs" (click)="goToPage(filter.page! + 1)" [disabled]="filter.page === result()!.totalPages">
+                   <i class="bi bi-chevron-right"></i>
+                 </button>
+               </div>
+             </div>
+          }
+        </div>
+      </div>
+
     </div>
   `,
-  styles: [`
-    .employee-list-container {
-      padding: 24px;
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    .page-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-
-    .header-content h1 {
-      margin: 0;
-      font-size: 28px;
-      color: #1e293b;
-    }
-
-    .header-content p {
-      margin: 4px 0 0;
-      color: #64748b;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      color: white;
-      border: none;
-      padding: 14px 24px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      transition: all 0.2s;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
-    }
-
-    .filters-bar {
-      display: flex;
-      gap: 16px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-
-    .search-box {
-      position: relative;
-      flex: 1;
-      min-width: 250px;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 12px 16px 12px 44px;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      font-size: 14px;
-      background: white;
-    }
-
-    .search-box .search-icon {
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      opacity: 0.5;
-    }
-
-    .filters-bar select {
-      padding: 12px 16px;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      font-size: 14px;
-      background: white;
-      min-width: 150px;
-    }
-
-    .checkbox-filter {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 0 16px;
-      color: #64748b;
-      cursor: pointer;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: white;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    }
-
-    .stat-card.active {
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      color: white;
-    }
-
-    .stat-label {
-      display: block;
-      font-size: 13px;
-      opacity: 0.8;
-      margin-bottom: 8px;
-    }
-
-    .stat-value {
-      font-size: 28px;
-      font-weight: 600;
-    }
-
-    .table-container {
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      overflow: hidden;
-    }
-
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .data-table th {
-      text-align: left;
-      padding: 16px 20px;
-      background: #f8fafc;
-      color: #64748b;
-      font-weight: 600;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .data-table th.sortable {
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .data-table th.sortable:hover {
-      color: #6366f1;
-    }
-
-    .data-table td {
-      padding: 16px 20px;
-      border-top: 1px solid #f1f5f9;
-    }
-
-    .data-table tr {
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .data-table tbody tr:hover {
-      background: #f8fafc;
-    }
-
-    .data-table tr.inactive {
-      opacity: 0.6;
-    }
-
-    .employee-code {
-      font-family: monospace;
-      font-size: 13px;
-      color: #6366f1;
-      background: #eef2ff;
-      padding: 4px 8px;
-      border-radius: 4px;
-    }
-
-    .employee-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .name-email {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .name {
-      font-weight: 500;
-      color: #1e293b;
-    }
-
-    .email {
-      font-size: 13px;
-      color: #64748b;
-    }
-
-    .status-badge {
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .status-badge.active {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .status-badge.onleave {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .status-badge.probation {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .status-badge.inactive {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    .btn-icon {
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 6px;
-      font-size: 16px;
-      opacity: 0.6;
-      transition: opacity 0.2s;
-    }
-
-    .btn-icon:hover {
-      opacity: 1;
-    }
-
-    .pagination {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 20px;
-      border-top: 1px solid #f1f5f9;
-    }
-
-    .btn-page {
-      background: #f1f5f9;
-      border: none;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .btn-page:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .page-info {
-      color: #64748b;
-      font-size: 14px;
-      min-width: 120px;
-      text-align: center;
-    }
-
-    .loading, .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-      color: #64748b;
-    }
-    .empty-state p {
-      margin-bottom: 16px;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 12px;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      color: white;
-      border: none;
-      padding: 14px 24px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      transition: all 0.2s;
-    }
-  `]
+  styles: [] // Tailwind handles all styles
 })
 export class EmployeeListComponent implements OnInit {
   private readonly router = inject(Router);
@@ -550,7 +287,7 @@ export class EmployeeListComponent implements OnInit {
 
   getSortIcon(column: string): string {
     if (this.filter.sortBy !== column) return '';
-    return this.filter.sortDir === 'asc' ? '↑' : '↓';
+    return this.filter.sortDir === 'asc' ? '↓' : '↑';
   }
 
   goToPage(page: number): void {
@@ -591,6 +328,7 @@ export class EmployeeListComponent implements OnInit {
 
   formatDate(dateString: string): string {
     if (!dateString) return '-';
+    // Using simple format, can be replaced with date pipe in template if preferred
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',

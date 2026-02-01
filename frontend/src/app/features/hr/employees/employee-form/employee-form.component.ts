@@ -13,596 +13,348 @@ import { DocumentStage } from '../../../../core/enums/document-stage.enum';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <div class="employee-form-container">
-      <header class="page-header">
-        <button class="btn-back" (click)="goBack()">← Back</button>
-        <div class="header-content">
-          <h1>Add New Employee</h1>
-          <p>Onboard a new team member</p>
+    <div class="h-full flex flex-col bg-gray-50/50">
+      
+      <!-- Top Bar / Header -->
+      <div class="flex items-center justify-between px-6 py-4 bg-white border-b border-gray-200 flex-shrink-0">
+        <div class="flex items-center gap-4">
+           <button (click)="goBack()" class="p-2 -ml-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors">
+              <i class="bi bi-arrow-left text-lg"></i>
+           </button>
+           <div>
+              <h1 class="text-xl font-bold text-gray-900 tracking-tight leading-none">Add New Employee</h1>
+              <p class="text-xs text-gray-500 mt-1">Onboard a new team member to the organization</p>
+           </div>
         </div>
-      </header>
-
-      <!-- Stepper -->
-      <div class="stepper">
-        @for (step of steps; track step.id; let i = $index) {
-          <div class="step" [class.active]="currentStep === i" [class.completed]="currentStep > i">
-            <div class="step-number">
-              @if (currentStep > i) { ✓ } @else { {{ i + 1 }} }
-            </div>
-            <span>{{ step.title }}</span>
-          </div>
-          @if (i < steps.length - 1) {
-            <div class="step-connector" [class.active]="currentStep > i"></div>
-          }
-        }
       </div>
 
-      <!-- Form Content -->
-      <div class="form-content">
-        <!-- Step 1: Personal Info -->
-        @if (currentStep === 0) {
-          <div class="step-content">
-            <h2>Personal Information</h2>
-            <div class="form-grid">
-              <div class="form-group full-width">
-                <label for="employeeCode">Employee ID</label>
-                <div class="input-with-button">
-                  <input id="employeeCode" type="text" [(ngModel)]="form.employeeCode" 
-                         [placeholder]="suggestedCode() || 'Loading...'">
-                  <button type="button" class="btn-small" (click)="useSuggestedCode()">Use Suggested</button>
-                </div>
-                <span class="hint">Leave blank to auto-generate</span>
-              </div>
-              <div class="form-group">
-                <label for="fullName">Full Name *</label>
-                <input id="fullName" type="text" [(ngModel)]="form.fullName" required>
-              </div>
-              <div class="form-group">
-                <label for="email">Email Address *</label>
-                <input id="email" type="email" [(ngModel)]="form.email" required>
-              </div>
-              <div class="form-group">
-                <label for="phone">Phone Number</label>
-                <input id="phone" type="tel" [(ngModel)]="form.phone">
-              </div>
-              <div class="form-group">
-                <label for="dateOfBirth">Date of Birth</label>
-                <input id="dateOfBirth" type="date" [(ngModel)]="form.dateOfBirth">
-              </div>
-              <div class="form-group">
-                <label for="gender">Gender</label>
-                <select id="gender" [(ngModel)]="form.gender">
-                  <option value="">Select...</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-              <div class="form-group full-width">
-                <label for="address">Address</label>
-                <textarea id="address" [(ngModel)]="form.address" rows="2"></textarea>
-              </div>
+      <!-- Stepper Header -->
+      <div class="bg-white border-b border-gray-200 px-6 py-4 flex-shrink-0">
+        <div class="max-w-3xl mx-auto w-full">
+            <div class="flex items-center justify-between relative">
+                <!-- Connectors Line -->
+                <div class="absolute left-0 right-0 top-1/2 h-0.5 bg-gray-100 -z-0"></div>
+                
+                @for (step of steps; track step.id; let i = $index) {
+                   <div class="relative z-10 flex flex-col items-center group cursor-pointer" 
+                        [class.pointer-events-none]="i > currentStep"
+                        (click)="i < currentStep ? currentStep = i : null">
+                      <div class="flex items-center justify-center w-8 h-8 rounded-full border-2 transition-all duration-200 bg-white"
+                           [class.border-blue-600]="i === currentStep"
+                           [class.text-blue-600]="i === currentStep"
+                           [class.border-green-500]="i < currentStep"
+                           [class.bg-green-500]="i < currentStep"
+                           [class.text-white]="i < currentStep"
+                           [class.border-gray-300]="i > currentStep"
+                           [class.text-gray-400]="i > currentStep">
+                         @if (i < currentStep) {
+                            <i class="bi bi-check lg"></i>
+                         } @else {
+                            <span class="text-sm font-semibold">{{ step.id }}</span>
+                         }
+                      </div>
+                      <span class="absolute top-10 text-xs font-medium whitespace-nowrap transition-colors"
+                            [class.text-blue-600]="i === currentStep"
+                            [class.text-green-600]="i < currentStep"
+                            [class.text-gray-400]="i > currentStep">
+                         {{ step.title }}
+                      </span>
+                   </div>
+                }
             </div>
-          </div>
-        }
+        </div>
+      </div>
 
-        <!-- Step 2: Employment Details -->
-        @if (currentStep === 1) {
-          <div class="step-content">
-            <h2>Employment Details</h2>
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="hireDate">Hire Date *</label>
-                <input id="hireDate" type="date" [(ngModel)]="form.hireDate" required>
-              </div>
-              <div class="form-group">
-                <label for="employmentType">Employment Type *</label>
-                <select id="employmentType" [(ngModel)]="form.employmentType" required>
-                  <option value="FullTime">Full-Time</option>
-                  <option value="PartTime">Part-Time</option>
-                  <option value="Contract">Contract</option>
-                  <option value="Intern">Intern</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="departmentId">Department</label>
-                <select id="departmentId" [(ngModel)]="form.departmentId">
-                  <option [ngValue]="null">Select...</option>
-                  @for (dept of departments(); track dept.id) {
-                    <option [ngValue]="dept.id">{{ dept.name }}</option>
-                  }
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="jobTitle">Job Title</label>
-                <input id="jobTitle" type="text" [(ngModel)]="form.jobTitle">
-              </div>
-              <div class="form-group">
-                <label for="jobGrade">Job Grade</label>
-                <input id="jobGrade" type="text" [(ngModel)]="form.jobGrade" placeholder="e.g., L1, Senior">
-              </div>
-              <div class="form-group">
-                <label for="managerId">Manager</label>
-                <select id="managerId" [(ngModel)]="form.managerId">
-                  <option [ngValue]="null">No Manager (e.g. CEO)</option>
-                  @for (emp of employees(); track emp.id) {
-                    <option [ngValue]="emp.id">{{ emp.fullName }} - {{ emp.jobTitle }}</option>
-                  }
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="workScheduleId">Work Schedule</label>
-                <select id="workScheduleId" [(ngModel)]="form.workScheduleId">
-                  <option [ngValue]="null">Default Schedule</option>
-                  @for (schedule of schedules(); track schedule.id) {
-                    <option [ngValue]="schedule.id">
-                      {{ schedule.name }} ({{ schedule.startTime }} - {{ schedule.endTime }})
-                    </option>
-                  }
-                </select>
-              </div>
-            </div>
-          </div>
-        }
-
-        <!-- Step 3: Documents -->
-        @if (currentStep === 2) {
-          <div class="step-content">
-            <h2>Documents</h2>
-            <p class="step-description">Please upload the required documents for onboarding.</p>
+      <!-- Main Scrollable Content -->
+      <div class="flex-grow overflow-y-auto p-6">
+         <div class="max-w-3xl mx-auto">
             
-            <!-- Requirements List -->
-            <div class="requirements-section mb-6">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="text-sm font-semibold text-gray-700">Required Documents</h3>
-                    <a (click)="goToSettings()" class="text-xs text-indigo-600 hover:text-indigo-800 cursor-pointer flex items-center gap-1">
-                        <span>⚙️ Manage Requirements</span>
-                    </a>
+            <!-- Error Alert -->
+            @if (error()) {
+                <div class="mb-6 rounded-lg bg-red-50 p-4 border-l-4 border-red-500 flex items-start gap-3">
+                   <i class="bi bi-exclamation-triangle-fill text-red-400 mt-0.5"></i>
+                   <div class="flex-1 text-sm text-red-700 whitespace-pre-wrap">{{ error() }}</div>
                 </div>
+            }
 
-                @if (requirements().length > 0) {
-                    <div class="space-y-3">
-                        @for (req of requirements(); track req.id) {
-                            <div class="requirement-item p-3 border rounded-lg bg-gray-50">
-                                <div class="flex justify-between items-start">
-                                    <div class="flex-1">
-                                        <div class="flex items-center gap-2">
-                                            <span class="font-medium text-gray-900">{{ req.name }}</span>
-                                            @if (req.isMandatory) {
-                                                <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded">Required</span>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8 min-h-[400px]">
+                
+                 <!-- STEP 1: PERSONAL INFO -->
+                 @if (currentStep === 0) {
+                     <div class="space-y-6">
+                        <div class="pb-4 border-b border-gray-100">
+                           <h2 class="text-lg font-semibold text-gray-900">Personal Information</h2>
+                           <p class="text-sm text-gray-500">Basic details about the employee.</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="md:col-span-2">
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Employee ID</label>
+                               <div class="flex gap-2">
+                                  <input type="text" [(ngModel)]="form.employeeCode" [placeholder]="suggestedCode() || 'Loading...'"
+                                         class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                  <button type="button" (click)="useSuggestedCode()" 
+                                          class="px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-100 whitespace-nowrap">
+                                      Use Suggested
+                                  </button>
+                               </div>
+                               <p class="mt-1 text-xs text-gray-400">Leave blank to auto-generate based on pattern.</p>
+                            </div>
+
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Full Name *</label>
+                               <input type="text" [(ngModel)]="form.fullName" required
+                                      class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                            </div>
+
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Email Address *</label>
+                               <input type="email" [(ngModel)]="form.email" required
+                                      class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                            </div>
+
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Phone Number</label>
+                               <input type="tel" [(ngModel)]="form.phone"
+                                      class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                            </div>
+
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Date of Birth</label>
+                               <input type="date" [(ngModel)]="form.dateOfBirth"
+                                      class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                            </div>
+
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Gender</label>
+                               <select [(ngModel)]="form.gender" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                  <option value="">Select...</option>
+                                  <option value="Male">Male</option>
+                                  <option value="Female">Female</option>
+                                  <option value="Other">Other</option>
+                               </select>
+                            </div>
+
+                            <div class="md:col-span-2">
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Address</label>
+                               <textarea [(ngModel)]="form.address" rows="3"
+                                         class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"></textarea>
+                            </div>
+                        </div>
+                     </div>
+                 }
+
+                 <!-- STEP 2: EMPLOYMENT DETAILS -->
+                 @if (currentStep === 1) {
+                     <div class="space-y-6">
+                        <div class="pb-4 border-b border-gray-100">
+                           <h2 class="text-lg font-semibold text-gray-900">Employment Details</h2>
+                           <p class="text-sm text-gray-500">Role, department, and schedule information.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Hire Date *</label>
+                               <input type="date" [(ngModel)]="form.hireDate" required
+                                      class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                            </div>
+
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Employment Type *</label>
+                               <select [(ngModel)]="form.employmentType" required class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                  <option value="FullTime">Full-Time</option>
+                                  <option value="PartTime">Part-Time</option>
+                                  <option value="Contract">Contract</option>
+                                  <option value="Intern">Intern</option>
+                               </select>
+                            </div>
+
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Department</label>
+                               <select [(ngModel)]="form.departmentId" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                  <option [ngValue]="null">Select...</option>
+                                  @for (dept of departments(); track dept.id) {
+                                    <option [ngValue]="dept.id">{{ dept.name }}</option>
+                                  }
+                               </select>
+                            </div>
+
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Job Title</label>
+                               <input type="text" [(ngModel)]="form.jobTitle"
+                                      class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                            </div>
+
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Job Grade</label>
+                               <input type="text" [(ngModel)]="form.jobGrade" placeholder="e.g. L1, Senior"
+                                      class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                            </div>
+
+                            <div>
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Manager</label>
+                               <select [(ngModel)]="form.managerId" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                  <option [ngValue]="null">No Manager (e.g. CEO)</option>
+                                  @for (emp of employees(); track emp.id) {
+                                    <option [ngValue]="emp.id">{{ emp.fullName }} - {{ emp.jobTitle }}</option>
+                                  }
+                               </select>
+                            </div>
+
+                            <div class="md:col-span-2">
+                               <label class="block text-xs font-medium text-gray-700 uppercase mb-1">Work Schedule</label>
+                               <select [(ngModel)]="form.workScheduleId" class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm">
+                                  <option [ngValue]="null">Default Schedule</option>
+                                  @for (schedule of schedules(); track schedule.id) {
+                                    <option [ngValue]="schedule.id">
+                                      {{ schedule.name }} ({{ schedule.startTime }} - {{ schedule.endTime }})
+                                    </option>
+                                  }
+                               </select>
+                            </div>
+                        </div>
+                     </div>
+                 }
+
+                 <!-- STEP 3: DOCUMENTS -->
+                 @if (currentStep === 2) {
+                     <div class="space-y-6">
+                        <div class="pb-4 border-b border-gray-100 flex justify-between items-center">
+                           <div>
+                               <h2 class="text-lg font-semibold text-gray-900">Documents</h2>
+                               <p class="text-sm text-gray-500">Upload required onboarding documents.</p>
+                           </div>
+                           <button (click)="goToSettings()" class="text-xs text-blue-600 font-medium hover:text-blue-800 flex items-center gap-1 bg-blue-50 px-3 py-1.5 rounded-lg transition-colors">
+                              <i class="bi bi-gear-fill"></i> Manage Requirements
+                           </button>
+                        </div>
+
+                        <!-- Requirements -->
+                        <div class="space-y-4">
+                            @if (requirements().length > 0) {
+                                @for (req of requirements(); track req.id) {
+                                    <div class="p-4 rounded-lg border border-gray-200 bg-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                        <div class="flex-1">
+                                            <div class="flex items-center gap-2 mb-1">
+                                                <span class="font-semibold text-gray-900 text-sm">{{ req.name }}</span>
+                                                @if (req.isMandatory) {
+                                                    <span class="text-[10px] font-bold text-red-600 bg-red-50 border border-red-100 px-1.5 py-0.5 rounded">Required</span>
+                                                }
+                                                @if (req.hasTemplate) {
+                                                    <button (click)="downloadTemplate(req)" class="text-[10px] text-indigo-600 font-medium hover:text-indigo-800 flex items-center gap-1">
+                                                       <i class="bi bi-download"></i> Template
+                                                    </button>
+                                                }
+                                            </div>
+                                            @if (req.description) {
+                                                <p class="text-xs text-gray-500">{{ req.description }}</p>
                                             }
-                                            @if (req.hasTemplate) {
-                                                <button (click)="downloadTemplate(req)" class="text-xs text-indigo-600 hover:underline">
-                                                    Download Template
-                                                </button>
+
+                                            <!-- File Status -->
+                                            @if (requirementFiles.has(req.id)) {
+                                                <div class="mt-2 flex items-center gap-2 bg-white px-3 py-1.5 rounded border border-green-200 shadow-sm w-fit">
+                                                    <i class="bi bi-check-circle-fill text-green-500"></i>
+                                                    <span class="text-xs font-medium text-gray-700 truncate max-w-[150px]">{{ requirementFiles.get(req.id)?.name }}</span>
+                                                    <button (click)="removeRequirementFile(req.id)" class="ml-2 text-gray-400 hover:text-red-500 transition-colors">
+                                                        <i class="bi bi-x-circle-fill"></i>
+                                                    </button>
+                                                </div>
                                             }
                                         </div>
-                                        @if (req.description) {
-                                            <p class="text-xs text-gray-500 mt-1">{{ req.description }}</p>
-                                        }
-                                        
-                                        <!-- Uploaded File Display -->
-                                        @if (requirementFiles.has(req.id)) {
-                                            <div class="mt-2 flex items-center gap-2 text-sm bg-white p-2 rounded border border-green-100">
-                                                <span class="text-green-600">✓</span>
-                                                <span class="truncate max-w-[200px]">{{ requirementFiles.get(req.id)?.name }}</span>
-                                                <button (click)="removeRequirementFile(req.id)" class="text-red-500 hover:text-red-700 px-2">×</button>
-                                            </div>
-                                        } @else {
-                                            <div class="mt-2">
-                                                <input type="file" [id]="'req-' + req.id" (change)="onRequirementFileSelect($event, req.id)" 
+
+                                        @if (!requirementFiles.has(req.id)) {
+                                            <div>
+                                                 <input type="file" [id]="'req-' + req.id" (change)="onRequirementFileSelect($event, req.id)" 
                                                     class="hidden" accept=".pdf,.docx,.jpg,.png">
-                                                <label [for]="'req-' + req.id" class="cursor-pointer text-xs bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-md hover:bg-indigo-100 inline-block font-medium">
-                                                    Upload File
-                                                </label>
+                                                 <label [for]="'req-' + req.id" class="cursor-pointer px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-all flex items-center gap-2">
+                                                    <i class="bi bi-upload"></i> Upload
+                                                 </label>
                                             </div>
                                         }
                                     </div>
+                                }
+                            } @else {
+                                <div class="text-center p-8 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+                                    <p class="text-sm text-gray-500">No specific document requirements configured.</p>
                                 </div>
-                            </div>
-                        }
-                    </div>
+                            }
+                        </div>
+
+                        <!-- Additional Files -->
+                        <div class="pt-6 border-t border-gray-100">
+                           <h3 class="text-sm font-semibold text-gray-900 mb-3">Additional Documents</h3>
+                           
+                           <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-blue-400 hover:bg-blue-50/10 transition-colors relative"
+                                (dragover)="onDragOver($event)" 
+                                (dragleave)="onDragLeave($event)"
+                                (drop)="onDrop($event)"
+                                [class.bg-blue-50]="isDragOver">
+                             <input type="file" id="additionalFileInput" (change)="onFileSelect($event)" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="absolute inset-0 w-full h-full cursor-pointer opacity-0 z-10">
+                             <i class="bi bi-folder-plus text-3xl text-gray-300 mb-2 block"></i>
+                             <p class="text-sm font-medium text-gray-900">Drag additional files here</p>
+                             <p class="text-xs text-gray-500 mt-1">PDF, JPG, PNG, DOC (max 10MB each)</p>
+                           </div>
+
+                           @if (selectedFiles.length > 0) {
+                              <div class="mt-4 space-y-2">
+                                 @for (file of selectedFiles; track file.name; let i = $index) {
+                                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                                       <i class="bi bi-file-earmark text-gray-400"></i>
+                                       <div class="flex-1 min-w-0">
+                                          <p class="text-xs font-medium text-gray-900 truncate">{{ file.name }}</p>
+                                          <p class="text-[10px] text-gray-500">{{ formatFileSize(file.size) }}</p>
+                                       </div>
+                                       <select [(ngModel)]="fileTypes[i]" class="text-xs border-gray-200 rounded py-1 pl-2 pr-6 bg-white focus:ring-blue-500 focus:border-blue-500">
+                                          <option value="NationalId">National ID</option>
+                                          <option value="Passport">Passport</option>
+                                          <option value="Contract">Contract</option>
+                                          <option value="Certificate">Certificate</option>
+                                          <option value="Photo">Photo</option>
+                                          <option value="Other">Other</option>
+                                       </select>
+                                       <button class="text-gray-400 hover:text-red-500" (click)="removeFile(i)">
+                                          <i class="bi bi-x-lg"></i>
+                                       </button>
+                                    </div>
+                                 }
+                              </div>
+                           }
+                        </div>
+                     </div>
+                 }
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="mt-6 flex items-center justify-between pb-6">
+                <button (click)="previousStep()" [disabled]="currentStep === 0"
+                        class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                   Back
+                </button>
+                
+                @if (currentStep < steps.length - 1) {
+                  <button (click)="nextStep()" [disabled]="!canProceed()"
+                          class="px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm transition-all">
+                     Next Step
+                  </button>
                 } @else {
-                    <div class="empty-requirements p-4 text-center bg-gray-50 rounded-lg border border-dashed border-gray-300 text-gray-500 text-sm">
-                        No required documents configured.
-                        <br>
-                        <span class="text-xs">Click "Manage Requirements" to add some.</span>
-                    </div>
+                  <button (click)="submitForm()" [disabled]="saving()"
+                          class="px-6 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                     @if (saving()) {
+                        <span class="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
+                        Creating...
+                     } @else {
+                        <i class="bi bi-check-lg"></i> Create Employee
+                     }
+                  </button>
                 }
             </div>
 
-            <h3 class="text-sm font-semibold text-gray-700 mb-3">Additional Documents</h3>
-            <div class="document-upload-area" 
-                 (dragover)="onDragOver($event)" 
-                 (dragleave)="onDragLeave($event)"
-                 (drop)="onDrop($event)"
-                 [class.drag-over]="isDragOver">
-              <input type="file" id="fileInput" (change)="onFileSelect($event)" multiple hidden
-                     accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
-              <label for="fileInput" class="upload-label">
-                <span class="upload-icon">📄</span>
-                <span class="upload-text">Drag additional files here</span>
-                <span class="upload-hint">PDF, JPG, PNG, DOC (max 10MB each)</span>
-              </label>
-            </div>
-
-            @if (selectedFiles.length > 0) {
-              <div class="file-list">
-                @for (file of selectedFiles; track file.name; let i = $index) {
-                  <div class="file-item">
-                    <span class="file-icon">📎</span>
-                    <span class="file-name">{{ file.name }}</span>
-                    <span class="file-size">{{ formatFileSize(file.size) }}</span>
-                    <select [(ngModel)]="fileTypes[i]" class="file-type-select">
-                      <option value="NationalId">National ID</option>
-                      <option value="Passport">Passport</option>
-                      <option value="Contract">Contract</option>
-                      <option value="Certificate">Certificate</option>
-                      <option value="Photo">Photo</option>
-                      <option value="Other">Other</option>
-                    </select>
-                    <button class="btn-remove" (click)="removeFile(i)">×</button>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        }
+         </div>
       </div>
-
-      <!-- Navigation -->
-      <div class="form-navigation">
-        <button class="btn-secondary" (click)="previousStep()" [disabled]="currentStep === 0">
-          ← Previous
-        </button>
-        <div class="step-indicator">Step {{ currentStep + 1 }} of {{ steps.length }}</div>
-        @if (currentStep < steps.length - 1) {
-          <button class="btn-primary" (click)="nextStep()" [disabled]="!canProceed()">
-            Next →
-          </button>
-        } @else {
-          <button class="btn-primary" (click)="submitForm()" [disabled]="saving()">
-            {{ saving() ? 'Creating...' : 'Create Employee' }}
-          </button>
-        }
-      </div>
-
-      @if (error()) {
-        <div class="error-message">{{ error() }}</div>
-      }
+      
     </div>
   `,
-  styles: [`
-    .employee-form-container {
-      padding: 24px;
-      max-width: 800px;
-      margin: 0 auto;
-    }
-
-    .page-header {
-      margin-bottom: 32px;
-    }
-
-    .btn-back {
-      background: none;
-      border: none;
-      color: #6366f1;
-      cursor: pointer;
-      font-size: 14px;
-      margin-bottom: 16px;
-    }
-
-    .header-content h1 {
-      margin: 0;
-      font-size: 28px;
-      color: #1e293b;
-    }
-
-    .header-content p {
-      margin: 4px 0 0;
-      color: #64748b;
-    }
-
-    .stepper {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 40px;
-      padding: 0 40px;
-    }
-
-    .step {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .step-number {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #e2e8f0;
-      color: #64748b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 600;
-      transition: all 0.3s;
-    }
-
-    .step.active .step-number {
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      color: white;
-    }
-
-    .step.completed .step-number {
-      background: #10b981;
-      color: white;
-    }
-
-    .step span {
-      font-size: 12px;
-      color: #64748b;
-    }
-
-    .step.active span {
-      color: #1e293b;
-      font-weight: 500;
-    }
-
-    .step-connector {
-      flex: 1;
-      height: 2px;
-      background: #e2e8f0;
-      margin: 0 16px;
-      margin-bottom: 24px;
-    }
-
-    .step-connector.active {
-      background: #10b981;
-    }
-
-    .form-content {
-      background: white;
-      border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      min-height: 400px;
-    }
-
-    .step-content h2 {
-      margin: 0 0 24px;
-      color: #1e293b;
-      font-size: 20px;
-    }
-
-    .step-description {
-      color: #64748b;
-      margin-bottom: 24px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 640px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-      
-      .stepper {
-        padding: 0;
-      }
-      
-      .step span {
-        display: none;
-      }
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group.full-width {
-      grid-column: 1 / -1;
-    }
-
-    .form-group label {
-      font-weight: 500;
-      color: #374151;
-      font-size: 14px;
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      padding: 12px 16px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 14px;
-      transition: all 0.2s;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      outline: none;
-      border-color: #6366f1;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-    }
-
-    .input-with-button {
-      display: flex;
-      gap: 8px;
-    }
-
-    .input-with-button input {
-      flex: 1;
-    }
-
-    .btn-small {
-      padding: 8px 16px;
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .hint {
-      font-size: 12px;
-      color: #94a3b8;
-    }
-
-    .document-upload-area {
-      border: 2px dashed #d1d5db;
-      border-radius: 12px;
-      padding: 48px;
-      text-align: center;
-      transition: all 0.2s;
-      cursor: pointer;
-    }
-
-    .document-upload-area:hover,
-    .document-upload-area.drag-over {
-      border-color: #6366f1;
-      background: #f5f3ff;
-    }
-
-    .upload-label {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-    }
-
-    .upload-icon {
-      font-size: 48px;
-    }
-
-    .upload-text {
-      font-size: 16px;
-      color: #374151;
-      font-weight: 500;
-    }
-
-    .upload-hint {
-      font-size: 12px;
-      color: #94a3b8;
-    }
-
-    .file-list {
-      margin-top: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .file-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      background: #f8fafc;
-      border-radius: 8px;
-    }
-
-    .file-name {
-      flex: 1;
-      font-weight: 500;
-      color: #1e293b;
-    }
-
-    .file-size {
-      color: #64748b;
-      font-size: 12px;
-    }
-
-    .file-type-select {
-      padding: 6px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      font-size: 12px;
-    }
-
-    .btn-remove {
-      width: 24px;
-      height: 24px;
-      background: #fee2e2;
-      color: #dc2626;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 16px;
-    }
-
-    .form-navigation {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 32px;
-      padding-top: 24px;
-      border-top: 1px solid #e2e8f0;
-    }
-
-    .step-indicator {
-      color: #64748b;
-      font-size: 14px;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      color: white;
-      border: none;
-      padding: 14px 28px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 500;
-      font-size: 15px;
-      transition: all 0.2s;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: #f1f5f9;
-      color: #374151;
-      border: none;
-      padding: 14px 28px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 500;
-    }
-
-    .btn-secondary:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .error-message {
-      margin-top: 16px;
-      padding: 12px 16px;
-      background: #fee2e2;
-      color: #dc2626;
-      border-radius: 8px;
-      text-align: center;
-    }
-  `]
+  styles: [] // Tailwind
 })
 export class EmployeeFormComponent implements OnInit {
   private readonly router = inject(Router);
@@ -685,15 +437,12 @@ export class EmployeeFormComponent implements OnInit {
     if (this.currentStep === 1) {
       return !!this.form.hireDate && !!this.form.employmentType;
     }
-    // Validation for Step 2 (Documents) - check mandatory requirements
+    // Validation for Step 2 (Documents) - can include check for mandatory
+    /*
     if (this.currentStep === 2) {
-      const missingMandatory = this.requirements()
-        .filter(r => r.isMandatory && !this.requirementFiles.has(r.id));
-
-      // We can either block or just warn. User probably wants to block submit if last step.
-      // But nextStep() handles moving to next step. submitForm is called on last step.
-      // The template calls submitForm() if currentStep is last.
+      // Optional: enforce mandatory docs before submit?
     }
+    */
     return true;
   }
 
@@ -792,11 +541,11 @@ export class EmployeeFormComponent implements OnInit {
             await this.employeeService.uploadDocument(
               employee.id,
               file,
-              'Other', // Type inferred from requirement usually, or we can use 'Other' + Requirement ID linkage
-              undefined, // Expiry (was "No specific notes" comment incorrectly)
-              undefined, // Notes
+              'Other',
+              undefined,
+              undefined,
               reqId
-            ).toPromise();
+            ).toPromise(); // Consider switching to lastValueFrom if rxjs version allows, but toPromise is fine for now
           } catch (e) {
             console.error(`Failed to upload requirement ${reqId}:`, e);
           }
@@ -869,10 +618,6 @@ export class EmployeeFormComponent implements OnInit {
   }
 
   goToSettings(): void {
-    // Open in new tab or navigate? Since form state might be lost, open in new tab or confirm.
-    // For simplicity, navigate. User will lose form data.
-    // A better UX would be a modal, but this is a quick fix.
-    // Actually, distinct tab is safer for form data.
     const url = this.router.serializeUrl(this.router.createUrlTree(['/app/hr/settings/document-requirements']));
     window.open(url, '_blank');
   }

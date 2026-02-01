@@ -30,6 +30,7 @@ export interface EmployeeDetail extends EmployeeSummary {
     workScheduleName?: string;
     terminationDate?: string;
     emergencyContacts?: EmergencyContact[];
+    documents?: EmployeeDocument[];
 }
 
 export interface CreateEmployeeRequest {

@@ -4,6 +4,7 @@ using SaasFlow.Core.Interfaces.Finance;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using System.Globalization;
 
 namespace SaasFlow.Infrastructure.Services.Finance;
 
@@ -48,7 +49,7 @@ public class FinanceInvoicePdfService : IFinanceInvoicePdfService
                 // Logo (if available)
                 if (!string.IsNullOrEmpty(invoice.Company?.LogoUrl))
                 {
-                   try 
+                    try 
                     {
                         var fullLogoPath = Path.Combine(_webRootPath, invoice.Company.LogoUrl.TrimStart('/'));
                         if (File.Exists(fullLogoPath))
@@ -77,16 +78,6 @@ public class FinanceInvoicePdfService : IFinanceInvoicePdfService
                     // Phone
                      if (!string.IsNullOrEmpty(invoice.Company?.Phone))
                         column.Item().Text($"Phone: {invoice.Company.Phone}").FontSize(9);
-
-                    // // Contact Person (Sales)
-                    // if (!string.IsNullOrEmpty(invoice.ContactName))
-                    // {
-                    //     column.Item().Text($"Contact Person: {invoice.ContactName}").FontSize(9);
-                    //     if (!string.IsNullOrEmpty(invoice.ContactPhone))
-                    //         column.Item().Text($"Tel: {invoice.ContactPhone}").FontSize(9);
-                    //     if (!string.IsNullOrEmpty(invoice.ContactEmail))
-                    //         column.Item().Text($"Email: {invoice.ContactEmail}").FontSize(9);
-                    // }
                 });
             });
 
@@ -98,8 +89,8 @@ public class FinanceInvoicePdfService : IFinanceInvoicePdfService
                 var issueDate = invoice.IssueDate.ToLocalTime();
                 var dueDate = invoice.DueDate.ToLocalTime();
                 
-                column.Item().AlignRight().Text($"Date: {issueDate.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}").FontSize(9);
-                column.Item().AlignRight().Text($"Due Date: {dueDate.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}").FontSize(9);
+                column.Item().AlignRight().Text($"Date: {issueDate.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)}").FontSize(9);
+                column.Item().AlignRight().Text($"Due Date: {dueDate.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)}").FontSize(9);
                 column.Item().AlignRight().Text($"Status: {invoice.Status}").FontSize(9).Bold();
             });
         });
@@ -130,7 +121,7 @@ public class FinanceInvoicePdfService : IFinanceInvoicePdfService
             column.Item().Element(c => ComposeNotes(c, invoice));
             
             // Signatures
-            column.Item().Element(c => ComposeSignatures(c));
+            column.Item().Element(c => ComposeSignatures(c, invoice));
         });
     }
 
@@ -317,17 +308,42 @@ public class FinanceInvoicePdfService : IFinanceInvoicePdfService
         });
     }
 
-    private void ComposeSignatures(IContainer container)
+    private void ComposeSignatures(IContainer container, FinanceInvoice invoice)
     {
         container.PaddingTop(30).Row(row =>
         {
             row.RelativeItem().Column(column =>
             {
                 column.Item().Text("Supplier").Bold().FontSize(11);
-                column.Item().Height(50);
+                
+                // Display signature image if available
+                if (!string.IsNullOrEmpty(invoice.Company?.SignatureUrl))
+                {
+                    try 
+                    {
+                        var fullSignaturePath = Path.Combine(_webRootPath, invoice.Company.SignatureUrl.TrimStart('/'));
+                        if (File.Exists(fullSignaturePath))
+                        {
+                            column.Item().Height(50).Image(fullSignaturePath).FitHeight();
+                        }
+                        else
+                        {
+                            column.Item().Height(50); // Empty space if file not found
+                        }
+                    }
+                    catch 
+                    { 
+                        column.Item().Height(50); // Empty space on error
+                    }
+                }
+                else
+                {
+                    column.Item().Height(50);
+                }
+
                 column.Item().LineHorizontal(1);
                 column.Item().Text("Authorized Signature").FontSize(10);
-                column.Item().Text("Date: ________________________").FontSize(9);
+                column.Item().Text($"Date: {invoice.IssueDate.ToString("d MMMM yyyy", CultureInfo.InvariantCulture)}").FontSize(9);
             });
 
             row.ConstantItem(50);

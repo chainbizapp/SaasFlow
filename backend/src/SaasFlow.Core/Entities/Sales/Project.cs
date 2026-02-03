@@ -42,6 +42,9 @@ public class Project : IAuditableEntity
     /// <summary>JSON array of tags: ["Urgent", "Internal", "Phase 1"]</summary>
     public string? Tags { get; set; }
     
+    /// <summary>Whether this project should appear in the Task Board project filter</summary>
+    public bool ShowInTaskBoard { get; set; } = false;
+    
     // Audit (IAuditableEntity)
     public int CreatedById { get; set; }
     public DateTime CreatedAt { get; set; }

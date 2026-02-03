@@ -1,5 +1,6 @@
 using SaasFlow.Core.Entities;
 using SaasFlow.Core.Enums;
+using SaasFlow.Core.DTOs;
 
 namespace SaasFlow.Core.Interfaces;
 
@@ -19,11 +20,38 @@ public record EmployeeCreateDto(
     string? JobTitle = null,
     string? JobGrade = null,
     int? ManagerId = null,
-    int? WorkScheduleId = null
+    int? WorkScheduleId = null,
+    // New Fields
+    string? RegisteredAddress = null,
+    string? FirstNameEn = null,
+    string? LastNameEn = null,
+    string? FirstNameTh = null,
+    string? LastNameTh = null,
+    string? ThaiCitizenId = null,
+    string? PassportNumber = null,
+    DateTime? PassportExpiry = null,
+    string? Nationality = null,
+    string? MaritalStatus = null,
+    DateTime? ProbationEndDate = null,
+    Dictionary<string, string>? CustomValues = null
 );
+
+public record EmployeeOrgNodeDto(
+    int Id,
+    string FullName,
+    string? JobTitle,
+    string? ProfilePhotoUrl,
+    int? ManagerId,
+    List<EmployeeOrgNodeDto> DirectReports
+)
+{
+    public EmployeeOrgNodeDto() : this(0, "", null, null, null, new List<EmployeeOrgNodeDto>()) { }
+}
+
 
 public record EmployeeUpdateDto(
     string? FullName = null,
+    string? Email = null,
     string? Phone = null,
     DateTime? DateOfBirth = null,
     string? Gender = null,
@@ -34,13 +62,33 @@ public record EmployeeUpdateDto(
     string? EmploymentType = null,
     string? Status = null,
     int? ManagerId = null,
-    int? WorkScheduleId = null
+    int? WorkScheduleId = null,
+    // New Fields
+    string? RegisteredAddress = null,
+    string? FirstNameEn = null,
+    string? LastNameEn = null,
+    string? FirstNameTh = null,
+    string? LastNameTh = null,
+    string? ThaiCitizenId = null,
+    string? PassportNumber = null,
+    DateTime? PassportExpiry = null,
+    string? Nationality = null,
+    string? MaritalStatus = null,
+    DateTime? ProbationEndDate = null,
+    Dictionary<string, string>? CustomValues = null
 );
 
 public record OffboardDto(
     string SeparationType,
     DateTime LastWorkingDay,
     string? Notes = null
+);
+
+public record TransitionStatusRequest(
+    string NewStatus,
+    string? Reason = null,
+    DateTime? EffectiveDate = null,
+    DateTime? ProbationEndDate = null  // Required when transitioning to Probation
 );
 
 public record EmployeeListFilter(
@@ -88,6 +136,7 @@ public interface IEmployeeService
     Task<PagedResult<Employee>> GetAllAsync(int companyId, EmployeeListFilter filter);
     Task<Employee> UpdateAsync(int id, int companyId, EmployeeUpdateDto dto, int updatedByUserId);
     Task OffboardAsync(int id, int companyId, OffboardDto dto, int processedByUserId);
+    Task<Employee> TransitionStatusAsync(int id, int companyId, TransitionStatusRequest request, int processedByUserId);
     
     // Employee Code
     Task<string> GetNextEmployeeCodeAsync(int companyId);
@@ -104,12 +153,18 @@ public interface IEmployeeService
         DateTime? expiryDate = null, string? notes = null, int? documentRequirementId = null);
     Task<IEnumerable<EmployeeDocument>> GetDocumentsAsync(int employeeId, int companyId);
     Task DeleteDocumentAsync(int documentId, int companyId);
+    Task<int> CheckDocumentExpiryAsync(int companyId);
     
     // Employment History
     Task<IEnumerable<EmploymentHistory>> GetEmploymentHistoryAsync(int employeeId, int companyId);
     
     // Export
     Task<byte[]> ExportToExcelAsync(int companyId, EmployeeListFilter filter);
+    
+    // Org Chart
+    Task<IEnumerable<EmployeeOrgNodeDto>> GetOrgChartAsync(int companyId);
+
+    Task DeleteAsync(int id, int companyId, int deletedByUserId);
 }
 
 #endregion
@@ -217,6 +272,44 @@ public interface IHRRequestService
     
     // Check for approved WFH on date
     Task<bool> HasApprovedWFHAsync(int employeeId, DateOnly date);
+}
+
+#endregion
+
+#region ICustomFieldService
+
+public interface ICustomFieldService
+{
+    Task<CustomFieldDefinition> CreateAsync(int companyId, CreateCustomFieldRequest request);
+    Task<CustomFieldDefinition?> GetByIdAsync(int id, int companyId);
+    Task<IEnumerable<CustomFieldDefinition>> GetAllAsync(int companyId, string targetEntity = "Employee", bool includeInactive = false);
+    Task<CustomFieldDefinition> UpdateAsync(int id, int companyId, UpdateCustomFieldRequest request);
+    Task DeleteAsync(int id, int companyId);
+}
+
+#endregion
+#region IAssetService
+
+public interface IAssetService
+{
+    Task<AssetAssignment> AssignAsync(int companyId, int employeeId, string assetName, DateTime assignedDate, string? serialNumber = null, string? assetId = null, int? assignedByUserId = null);
+    Task<AssetAssignment> ReturnAsync(int id, int companyId, DateTime returnDate, string? returnedCondition = null, AssetStatus status = AssetStatus.Returned);
+    Task<IEnumerable<AssetAssignment>> GetByEmployeeAsync(int employeeId, int companyId);
+    Task<IEnumerable<AssetAssignment>> GetAllAsync(int companyId, AssetStatus? status = null);
+    Task<AssetAssignment> UpdateAsync(int id, int companyId, string? assetName = null, string? serialNumber = null, string? assetId = null, DateTime? assignedDate = null);
+    Task DeleteAsync(int id, int companyId);
+}
+
+#endregion
+
+#region IChecklistService
+
+public interface IChecklistService
+{
+    Task<OnboardingChecklist> CreateOnboardingChecklistAsync(int companyId, int employeeId, string type = "Onboarding");
+    Task<OnboardingChecklist?> GetByEmployeeAsync(int employeeId, int companyId);
+    Task<ChecklistItem> ToggleItemAsync(int itemId, int companyId, bool isCompleted, int? userId = null);
+    Task DeleteAsync(int id, int companyId);
 }
 
 #endregion

@@ -11,6 +11,11 @@ const routes: Routes = [
     path: 'document-requirements',
     loadComponent: () => import('./document-requirements/requirement-list/requirement-list').then(m => m.RequirementListComponent),
     title: 'Document Requirements'
+  },
+  {
+    path: 'custom-fields',
+    loadComponent: () => import('./custom-fields/custom-fields.component').then(m => m.CustomFieldsComponent),
+    title: 'Custom Fields'
   }
 ];
 

@@ -23,6 +23,66 @@ namespace SaasFlow.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.AssetAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AssetId")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("AssetName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("AssignedById")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("AssignedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("AssignedDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ReturnDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("ReturnedCondition")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("SerialNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedById");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("AssetAssignments");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.Attendance", b =>
                 {
                     b.Property<int>("Id")
@@ -83,6 +143,58 @@ namespace SaasFlow.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Attendances");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.AuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Changes")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int?>("PerformedById")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PerformedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("EntityId");
+
+                    b.HasIndex("PerformedById");
+
+                    b.HasIndex("EntityName", "EntityId");
+
+                    b.ToTable("AuditLogs");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.CVEducation", b =>
@@ -221,6 +333,42 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.ToTable("CVSkills");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.ChecklistItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ChecklistId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int?>("CompletedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DependencyType")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChecklistId");
+
+                    b.ToTable("ChecklistItems");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.Company", b =>
                 {
                     b.Property<int>("Id")
@@ -276,6 +424,10 @@ namespace SaasFlow.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("SignatureUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<string>("TaxId")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
@@ -291,6 +443,52 @@ namespace SaasFlow.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Companies");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.CustomFieldDefinition", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FieldType")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Options")
+                        .HasColumnType("text");
+
+                    b.Property<string>("TargetEntity")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId", "Key")
+                        .IsUnique();
+
+                    b.ToTable("CustomFieldDefinitions");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.Department", b =>
@@ -471,6 +669,14 @@ namespace SaasFlow.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("FirstNameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FirstNameTh")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -491,16 +697,60 @@ namespace SaasFlow.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("LastNameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("LastNameTh")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("LastWorkingDay")
+                        .HasColumnType("timestamp without time zone");
+
                     b.Property<int?>("ManagerId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("MaritalStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Nationality")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("PassportExpiry")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("PassportNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("ProbationEndDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("ProbationStatus")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
                     b.Property<string>("ProfilePhotoUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ReasonForLeaving")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("RegisteredAddress")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("ResignationDate")
+                        .HasColumnType("timestamp without time zone");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -509,6 +759,10 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.Property<DateTime?>("TerminationDate")
                         .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("ThaiCitizenId")
+                        .HasMaxLength(13)
+                        .HasColumnType("character varying(13)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp without time zone");
@@ -571,6 +825,39 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.ToTable("EmployeeCVs");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.EmployeeCustomValue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CustomFieldId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("ValueDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<decimal?>("ValueNumber")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("ValueText")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomFieldId");
+
+                    b.HasIndex("EmployeeId", "CustomFieldId")
+                        .IsUnique();
+
+                    b.ToTable("EmployeeCustomValues");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.EmployeeDocument", b =>
                 {
                     b.Property<int>("Id")
@@ -608,6 +895,9 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
 
                     b.Property<string>("StorageReference")
                         .IsRequired()
@@ -1026,6 +1316,46 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.HasIndex("DefaultRevenueAccountId");
 
                     b.ToTable("CustomerFinanceInfos");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.Finance.DocumentFormatConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DateFormat")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("DocumentType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Prefix")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("RunningLength")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Separator")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId", "DocumentType")
+                        .IsUnique();
+
+                    b.ToTable("DocumentFormatConfigs");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.Finance.DocumentSequence", b =>
@@ -1812,6 +2142,46 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.ToTable("LeaveTypes");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.OnboardingChecklist", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Progress")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.ToTable("OnboardingChecklists");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.OvertimeRequest", b =>
                 {
                     b.Property<int>("Id")
@@ -2211,6 +2581,9 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.Property<int?>("QuotationId")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("ShowInTaskBoard")
+                        .HasColumnType("boolean");
 
                     b.Property<DateTime?>("StartDate")
                         .HasColumnType("timestamp without time zone");
@@ -3140,6 +3513,31 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.ToTable("WorkSchedules");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.AssetAssignment", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.User", "AssignedBy")
+                        .WithMany()
+                        .HasForeignKey("AssignedById");
+
+                    b.HasOne("SaasFlow.Core.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SaasFlow.Core.Entities.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssignedBy");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Employee");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.Attendance", b =>
                 {
                     b.HasOne("SaasFlow.Core.Entities.Employee", "Employee")
@@ -3156,6 +3554,23 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Navigation("Employee");
 
                     b.Navigation("ModifiedBy");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.AuditLog", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SaasFlow.Core.Entities.User", "PerformedBy")
+                        .WithMany()
+                        .HasForeignKey("PerformedById");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("PerformedBy");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.CVEducation", b =>
@@ -3200,6 +3615,28 @@ namespace SaasFlow.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("EmployeeCV");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.ChecklistItem", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.OnboardingChecklist", "Checklist")
+                        .WithMany("Items")
+                        .HasForeignKey("ChecklistId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Checklist");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.CustomFieldDefinition", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.Department", b =>
@@ -3289,6 +3726,25 @@ namespace SaasFlow.Infrastructure.Migrations
                         .HasForeignKey("SaasFlow.Core.Entities.EmployeeCV", "EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.EmployeeCustomValue", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.CustomFieldDefinition", "CustomField")
+                        .WithMany()
+                        .HasForeignKey("CustomFieldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SaasFlow.Core.Entities.Employee", "Employee")
+                        .WithMany("CustomValues")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CustomField");
 
                     b.Navigation("Employee");
                 });
@@ -3473,6 +3929,17 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Navigation("DefaultRevenueAccount");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.Finance.DocumentFormatConfig", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.Finance.DocumentSequence", b =>
                 {
                     b.HasOne("SaasFlow.Core.Entities.Company", "Company")
@@ -3574,7 +4041,7 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.HasOne("SaasFlow.Core.Entities.Finance.Account", "Account")
                         .WithMany()
                         .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("SaasFlow.Core.Entities.Finance.JournalEntry", "JournalEntry")
@@ -3794,6 +4261,17 @@ namespace SaasFlow.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.OnboardingChecklist", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.Employee", "Employee")
+                        .WithMany("Checklists")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.OvertimeRequest", b =>
@@ -4221,6 +4699,10 @@ namespace SaasFlow.Infrastructure.Migrations
                 {
                     b.Navigation("AttendanceRecords");
 
+                    b.Navigation("Checklists");
+
+                    b.Navigation("CustomValues");
+
                     b.Navigation("DirectReports");
 
                     b.Navigation("Documents");
@@ -4277,6 +4759,11 @@ namespace SaasFlow.Infrastructure.Migrations
             modelBuilder.Entity("SaasFlow.Core.Entities.Finance.Receipt", b =>
                 {
                     b.Navigation("Allocations");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.OnboardingChecklist", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.Sales.Customer", b =>

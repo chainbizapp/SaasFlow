@@ -18,7 +18,7 @@ import { DepartmentService, Department } from '../../../../core/services/departm
         
         <!-- Left Title -->
         <div>
-          <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Employee Directory</h1>
+          <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">{{ 'HR.EMPLOYEES.LIST.TITLE' | translate }}</h1>
         </div>
 
         <!-- Right Controls -->
@@ -31,7 +31,7 @@ import { DepartmentService, Department } from '../../../../core/services/departm
                   type="text" 
                   [(ngModel)]="filter.search" 
                   (ngModelChange)="onSearchChange()"
-                  placeholder="Search employees..." 
+                  [placeholder]="'HR.EMPLOYEES.LIST.SEARCH_PLACEHOLDER' | translate" 
                   class="w-full bg-transparent outline-none border-none text-xs font-medium text-gray-700 ml-2 placeholder-gray-400 focus:ring-0">
              </div>
           </div>
@@ -42,12 +42,12 @@ import { DepartmentService, Department } from '../../../../core/services/departm
           <!-- Actions -->
           <button (click)="exportEmployees()" [disabled]="exporting()" 
             class="h-[36px] px-3 bg-white border border-gray-200 rounded-lg text-xs font-semibold text-gray-600 hover:text-gray-900 hover:border-gray-300 shadow-sm transition-all flex items-center gap-2">
-            <i class="bi bi-download"></i> {{ exporting() ? 'Exporting...' : 'Export' }}
+            <i class="bi bi-download"></i> {{ exporting() ? ('HR.EMPLOYEES.LIST.EXPORTING' | translate) : ('HR.EMPLOYEES.LIST.EXPORT' | translate) }}
           </button>
 
           <button (click)="addEmployee()" 
             class="h-[36px] bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-lg shadow-md hover:shadow-lg transition-all flex items-center gap-2 font-semibold text-xs active:scale-95">
-            <i class="bi bi-plus-lg"></i> Add Employee
+            <i class="bi bi-plus-lg"></i> {{ 'HR.EMPLOYEES.LIST.ADD_NEW' | translate }}
           </button>
         </div>
       </div>
@@ -57,7 +57,7 @@ import { DepartmentService, Department } from '../../../../core/services/departm
         <!-- Dept Filter -->
         <select [(ngModel)]="filter.departmentId" (ngModelChange)="loadEmployees()" 
           class="text-xs border-gray-200 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 pl-2 pr-8 bg-gray-50 text-gray-600 font-medium cursor-pointer">
-          <option [ngValue]="undefined">All Departments</option>
+          <option [ngValue]="undefined">{{ 'HR.EMPLOYEES.LIST.FILTER_ALL_DEPTS' | translate }}</option>
           @for (dept of departments(); track dept.id) {
             <option [ngValue]="dept.id">{{ dept.name }}</option>
           }
@@ -66,17 +66,17 @@ import { DepartmentService, Department } from '../../../../core/services/departm
         <!-- Status Filter -->
         <select [(ngModel)]="filter.status" (ngModelChange)="loadEmployees()" 
           class="text-xs border-gray-200 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500 py-1.5 pl-2 pr-8 bg-gray-50 text-gray-600 font-medium cursor-pointer">
-          <option value="">All Statuses</option>
-          <option value="Active">Active</option>
-          <option value="OnLeave">On Leave</option>
-          <option value="Probation">Probation</option>
-          <option value="Inactive">Inactive</option>
+          <option value="">{{ 'HR.EMPLOYEES.LIST.FILTER_ALL_STATUS' | translate }}</option>
+          <option value="Active">{{ 'HR.EMPLOYEES.PROFILE.STATUS.ACTIVE' | translate }}</option>
+          <option value="OnLeave">{{ 'HR.EMPLOYEES.PROFILE.STATUS.ON_LEAVE' | translate }}</option>
+          <option value="Probation">{{ 'HR.EMPLOYEES.PROFILE.STATUS.PROBATION' | translate }}</option>
+          <option value="Inactive">{{ 'HR.EMPLOYEES.PROFILE.STATUS.INACTIVE' | translate }}</option>
         </select>
 
         <!-- Inactive Toggle -->
         <label class="flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-600 select-none">
           <input type="checkbox" [(ngModel)]="filter.includeInactive" (ngModelChange)="loadEmployees()" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 h-3.5 w-3.5">
-          <span>Include Inactive</span>
+          <span>{{ 'HR.EMPLOYEES.LIST.INCLUDE_INACTIVE' | translate }}</span>
         </label>
 
         <div class="flex-grow"></div>
@@ -84,10 +84,10 @@ import { DepartmentService, Department } from '../../../../core/services/departm
         <!-- Stats Pills -->
         <div class="flex items-center gap-3">
           <div class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-md text-[10px] font-bold border border-blue-100 shadow-sm">
-             {{ activeCount() }} Active
+             {{ activeCount() }} {{ 'HR.EMPLOYEES.LIST.ACTIVE' | translate }}
           </div>
           <div class="px-2.5 py-1 bg-gray-100 text-gray-600 rounded-md text-[10px] font-bold border border-gray-200">
-             {{ result()?.totalCount || 0 }} Total
+             {{ result()?.totalCount || 0 }} {{ 'HR.EMPLOYEES.LIST.TOTAL' | translate }}
           </div>
         </div>
       </div>
@@ -98,23 +98,23 @@ import { DepartmentService, Department } from '../../../../core/services/departm
           @if (loading()) {
             <div class="flex flex-col items-center justify-center p-12 text-gray-400">
               <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
-              <p class="text-xs">Loading directory...</p>
+              <p class="text-xs">{{ 'HR.EMPLOYEES.LIST.LOADING' | translate }}</p>
             </div>
           } @else if (!result()?.items?.length) {
             <div class="flex flex-col items-center justify-center p-12 text-center">
               <div class="bg-gray-100 rounded-full p-4 mb-4">
                 <i class="bi bi-people text-2xl text-gray-400"></i>
               </div>
-              <h3 class="text-sm font-semibold text-gray-900">No employees found</h3>
+              <h3 class="text-sm font-semibold text-gray-900">{{ 'HR.EMPLOYEES.LIST.NO_EMPLOYEES' | translate }}</h3>
               <p class="text-xs text-gray-500 mt-1 max-w-[200px]">
                 @if (filter.search || filter.departmentId || filter.status) {
-                  Try adjusting your filters or search terms.
+                  {{ 'HR.EMPLOYEES.LIST.NO_EMPLOYEES_HINT_FILTER' | translate }}
                 } @else {
-                  Get started by adding your first employee.
+                  {{ 'HR.EMPLOYEES.LIST.NO_EMPLOYEES_HINT_NEW' | translate }}
                 }
               </p>
               @if (filter.search || filter.departmentId || filter.status) {
-                <button (click)="clearFilters()" class="mt-4 text-xs text-blue-600 font-medium hover:text-blue-800">Clear all filters</button>
+                <button (click)="clearFilters()" class="mt-4 text-xs text-blue-600 font-medium hover:text-blue-800">{{ 'HR.EMPLOYEES.LIST.CLEAR_FILTERS' | translate }}</button>
               }
             </div>
           } @else {
@@ -122,18 +122,18 @@ import { DepartmentService, Department } from '../../../../core/services/departm
               <thead class="bg-gray-50/80 sticky top-0 z-10">
                 <tr>
                   <th (click)="toggleSort('code')" class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700 group">
-                    ID <span class="ml-1 text-[10px] text-gray-400 group-hover:text-gray-600 transition-colors">{{ getSortIcon('code') }}</span>
+                    {{ 'HR.EMPLOYEES.LIST.COLUMNS.ID' | translate }} <span class="ml-1 text-[10px] text-gray-400 group-hover:text-gray-600 transition-colors">{{ getSortIcon('code') }}</span>
                   </th>
                   <th (click)="toggleSort('name')" class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700 group w-1/3">
-                    Name <span class="ml-1 text-[10px] text-gray-400 group-hover:text-gray-600 transition-colors">{{ getSortIcon('name') }}</span>
+                    {{ 'HR.EMPLOYEES.LIST.COLUMNS.NAME' | translate }} <span class="ml-1 text-[10px] text-gray-400 group-hover:text-gray-600 transition-colors">{{ getSortIcon('name') }}</span>
                   </th>
-                  <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Department</th>
-                  <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Job Title</th>
+                  <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ 'HR.EMPLOYEES.LIST.COLUMNS.DEPARTMENT' | translate }}</th>
+                  <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ 'HR.EMPLOYEES.LIST.COLUMNS.JOB_TITLE' | translate }}</th>
                   <th (click)="toggleSort('hiredate')" class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer hover:text-gray-700 group">
-                    Hire Date <span class="ml-1 text-[10px] text-gray-400 group-hover:text-gray-600 transition-colors">{{ getSortIcon('hiredate') }}</span>
+                    {{ 'HR.EMPLOYEES.LIST.COLUMNS.HIRE_DATE' | translate }} <span class="ml-1 text-[10px] text-gray-400 group-hover:text-gray-600 transition-colors">{{ getSortIcon('hiredate') }}</span>
                   </th>
-                  <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                  <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
+                  <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ 'HR.EMPLOYEES.LIST.COLUMNS.STATUS' | translate }}</th>
+                  <th class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">{{ 'HR.EMPLOYEES.LIST.COLUMNS.ACTIONS' | translate }}</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-100">
@@ -164,15 +164,15 @@ import { DepartmentService, Department } from '../../../../core/services/departm
                           'bg-blue-100 text-blue-700': employee.status === 'Probation',
                           'bg-red-100 text-red-700': employee.status === 'Inactive'
                         }">
-                        {{ employee.status }}
+                        {{ getStatusLabel(employee.status) | translate }}
                       </span>
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap text-right">
                       <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button (click)="viewEmployee(employee); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-blue-600 rounded hover:bg-blue-50 transition-colors" title="View Details">
+                        <button (click)="viewEmployee(employee); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-blue-600 rounded hover:bg-blue-50 transition-colors" [title]="'COMMON.VIEW_DETAILS' | translate">
                           <i class="bi bi-eye"></i>
                         </button>
-                        <button (click)="editEmployee(employee); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-indigo-600 rounded hover:bg-indigo-50 transition-colors" title="Edit">
+                        <button (click)="editEmployee(employee); $event.stopPropagation()" class="p-1.5 text-gray-400 hover:text-indigo-600 rounded hover:bg-indigo-50 transition-colors" [title]="'COMMON.EDIT' | translate">
                           <i class="bi bi-pencil"></i>
                         </button>
                       </div>
@@ -187,7 +187,7 @@ import { DepartmentService, Department } from '../../../../core/services/departm
           @if (result() && result()!.totalPages > 1) {
              <div class="px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex items-center justify-between">
                <span class="text-xs text-gray-500">
-                 Page <span class="font-medium text-gray-900">{{ filter.page }}</span> of <span class="font-medium text-gray-900">{{ result()!.totalPages }}</span>
+                 {{ 'HR.EMPLOYEES.LIST.PAGE' | translate }} <span class="font-medium text-gray-900">{{ filter.page }}</span> {{ 'HR.EMPLOYEES.LIST.OF' | translate }} <span class="font-medium text-gray-900">{{ result()!.totalPages }}</span>
                </span>
                <div class="flex items-center gap-2">
                  <button class="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 text-xs" (click)="goToPage(filter.page! - 1)" [disabled]="filter.page === 1">
@@ -293,6 +293,16 @@ export class EmployeeListComponent implements OnInit {
   goToPage(page: number): void {
     this.filter.page = page;
     this.loadEmployees();
+  }
+
+  getStatusLabel(status: string): string {
+    const keyMap: Record<string, string> = {
+      'Active': 'HR.EMPLOYEES.PROFILE.STATUS.ACTIVE',
+      'OnLeave': 'HR.EMPLOYEES.PROFILE.STATUS.ON_LEAVE',
+      'Probation': 'HR.EMPLOYEES.PROFILE.STATUS.PROBATION',
+      'Inactive': 'HR.EMPLOYEES.PROFILE.STATUS.INACTIVE'
+    };
+    return keyMap[status] || status;
   }
 
   addEmployee(): void {

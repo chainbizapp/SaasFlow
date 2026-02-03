@@ -5,6 +5,8 @@ Auto-generated from all feature plans. Last updated: 2026-01-22
 ## Active Technologies
 - .NET 10 (C#), Angular 18+ + Entity Framework Core, Npgsql, Serilog, Angular CDK (DragDrop) (013-task-tracking)
 - PostgreSQL (Data), Local Filesystem (Evidence) (013-task-tracking)
+- .NET 10 (Backend), Angular 18+ (Frontend) + Entity Framework Core, Npgsql, Serilog, Angular CDK (DragDrop for Boards/Checklists) (016-hr-employee-lifecycle)
+- PostgreSQL (Data), Local Filesystem (Evidence/Documents) (016-hr-employee-lifecycle)
 
 - .NET 10 (C#) + Entity Framework Core, Npgsql (PostgreSQL), Swashbuckle (OpenAPI) (002-backend-data-services)
 - Serilog (Console + File Logging) for Backend
@@ -69,10 +71,10 @@ npm run dev
 - Angular: Use standalone components with signals for state management
 
 ## Recent Changes
+- 016-hr-employee-lifecycle: Added .NET 10 (Backend), Angular 18+ (Frontend) + Entity Framework Core, Npgsql, Serilog, Angular CDK (DragDrop for Boards/Checklists)
+- 016-hr-employee-lifecycle: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
 - 013-task-tracking: Added .NET 10 (C#), Angular 18+ + Entity Framework Core, Npgsql, Serilog, Angular CDK (DragDrop)
-- 013-task-tracking: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
 
-- 002-backend-data-services: Added .NET 10 (C#) + Entity Framework Core, Npgsql (PostgreSQL), Swashbuckle (OpenAPI)
   - US1: Employee Onboarding - Create new employees with documents
   - US2: Employee Profile Management - View/update employee details
   - US3: Employment Details Tracking - Manage employment history

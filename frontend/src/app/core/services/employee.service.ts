@@ -29,8 +29,22 @@ export interface EmployeeDetail extends EmployeeSummary {
     workScheduleId?: number;
     workScheduleName?: string;
     terminationDate?: string;
+    // New Fields
+    registeredAddress?: string;
+    firstNameEn?: string;
+    lastNameEn?: string;
+    firstNameTh?: string;
+    lastNameTh?: string;
+    thaiCitizenId?: string;
+    passportNumber?: string;
+    passportExpiry?: string;
+    nationality?: string;
+    maritalStatus?: string;
+    probationEndDate?: string;
+    customValues?: { [key: string]: any };
     emergencyContacts?: EmergencyContact[];
     documents?: EmployeeDocument[];
+    directReports?: EmployeeSummary[];
 }
 
 export interface CreateEmployeeRequest {
@@ -48,10 +62,24 @@ export interface CreateEmployeeRequest {
     employmentType: string;
     managerId?: number;
     workScheduleId?: number;
+    // New Fields
+    registeredAddress?: string;
+    firstNameEn?: string;
+    lastNameEn?: string;
+    firstNameTh?: string;
+    lastNameTh?: string;
+    thaiCitizenId?: string;
+    passportNumber?: string;
+    passportExpiry?: string;
+    nationality?: string;
+    maritalStatus?: string;
+    probationEndDate?: string;
+    customValues?: { [key: string]: any };
 }
 
 export interface UpdateEmployeeRequest {
     fullName?: string;
+    email?: string;
     phone?: string;
     dateOfBirth?: string;
     gender?: string;
@@ -63,12 +91,32 @@ export interface UpdateEmployeeRequest {
     status?: string;
     managerId?: number;
     workScheduleId?: number;
+    // New Fields
+    registeredAddress?: string;
+    firstNameEn?: string;
+    lastNameEn?: string;
+    firstNameTh?: string;
+    lastNameTh?: string;
+    thaiCitizenId?: string;
+    passportNumber?: string;
+    passportExpiry?: string;
+    nationality?: string;
+    maritalStatus?: string;
+    probationEndDate?: string;
+    customValues?: { [key: string]: any };
 }
 
 export interface OffboardRequest {
     separationType: string;
     lastWorkingDay: string;
     notes?: string;
+}
+
+export interface TransitionStatusRequest {
+    newStatus: string;
+    reason?: string;
+    effectiveDate?: string;
+    probationEndDate?: string;
 }
 
 export interface EmergencyContact {
@@ -86,6 +134,7 @@ export interface EmployeeDocument {
     fileName: string;
     downloadUrl: string;
     expiryDate?: string;
+    status: string;
     uploadedAt: string;
     documentRequirementId?: number;
 }
@@ -161,8 +210,16 @@ export class EmployeeService {
         return this.http.put<EmployeeSummary>(`${this.baseUrl}/${id}`, request);
     }
 
+    delete(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.baseUrl}/${id}`);
+    }
+
     offboard(id: number, request: OffboardRequest): Observable<void> {
         return this.http.post<void>(`${this.baseUrl}/${id}/offboard`, request);
+    }
+
+    transitionStatus(id: number, request: TransitionStatusRequest): Observable<EmployeeSummary> {
+        return this.http.post<EmployeeSummary>(`${this.baseUrl}/${id}/transition`, request);
     }
 
     // Emergency Contacts

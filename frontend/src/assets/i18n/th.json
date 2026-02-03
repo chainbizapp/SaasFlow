@@ -13,6 +13,7 @@
         "CANCEL": "ยกเลิก",
         "DELETE": "ลบ",
         "EDIT": "แก้ไข",
+        "VIEW_DETAILS": "ดูรายละเอียด",
         "ADD": "เพิ่ม",
         "SEARCH": "ค้นหา",
         "LOADING": "กำลังโหลด...",
@@ -203,7 +204,8 @@
             "SCHEDULES": "ตารางเวลา",
             "ATTENDANCE": "การลงเวลา",
             "REQUESTS": "คำขอ",
-            "ORG_CHART": "โครงสร้างองค์กร"
+            "ORG_CHART": "โครงสร้างองค์กร",
+            "SETTINGS": "ตั้งค่า"
         },
         "SALES": {
             "DASHBOARD": "ภาพรวม",
@@ -322,6 +324,221 @@
             "CREATE_INVITATION_ERROR": "ส่งคำเชิญไม่สำเร็จ",
             "REMOVE_MEMBER_SUCCESS": "ลบ {{name}} ออกจากทีมแล้ว",
             "DELETE_MEMBER_ERROR": "ลบสมาชิกไม่สำเร็จ"
+        }
+    },
+    "HR": {
+        "EMPLOYEES": {
+            "LIST": {
+                "TITLE": "รายชื่อพนักงาน",
+                "SEARCH_PLACEHOLDER": "ค้นหาพนักงาน...",
+                "EXPORT": "ส่งออก",
+                "EXPORTING": "กำลังส่งออก...",
+                "ADD_NEW": "เพิ่มพนักงาน",
+                "FILTER_ALL_DEPTS": "ทุกแผนก",
+                "FILTER_ALL_STATUS": "ทุกสถานะ",
+                "INCLUDE_INACTIVE": "รวมที่ลาออก",
+                "ACTIVE": "ใช้งานอยู่",
+                "TOTAL": "ทั้งหมด",
+                "LOADING": "กำลังโหลดรายชื่อ...",
+                "NO_EMPLOYEES": "ไม่พบพนักงาน",
+                "NO_EMPLOYEES_HINT_FILTER": "ลองปรับตัวกรองหรือคำค้นหาใหม่",
+                "NO_EMPLOYEES_HINT_NEW": "เริ่มต้นด้วยการเพิ่มพนักงานคนแรก",
+                "CLEAR_FILTERS": "ล้างตัวกรองทั้งหมด",
+                "COLUMNS": {
+                    "ID": "รหัส",
+                    "NAME": "ชื่อ",
+                    "DEPARTMENT": "แผนก",
+                    "JOB_TITLE": "ตำแหน่ง",
+                    "HIRE_DATE": "วันที่เริ่มงาน",
+                    "STATUS": "สถานะ",
+                    "ACTIONS": "การดำเนินการ"
+                },
+                "PAGE": "หน้า",
+                "OF": "จาก"
+            },
+            "PROFILE": {
+                "ACTIONS": {
+                    "VIEW_CV": "ดูประวัติย่อ",
+                    "CHANGE_STATUS": "เปลี่ยนสถานะ",
+                    "OFFBOARD": "จัดการการลาออก",
+                    "EDIT": "แก้ไขข้อมูล",
+                    "CANCEL_EDIT": "ยกเลิกการแก้ไข",
+                    "DELETE": "ลบข้อมูลพนักงาน",
+                    "SAVE": "บันทึกการเปลี่ยนแปลง",
+                    "UPLOADING": "กำลังอัปโหลด..."
+                },
+                "TABS": {
+                    "PERSONAL": "ข้อมูลส่วนตัว",
+                    "EMPLOYMENT": "ข้อมูลการจ้างงาน",
+                    "ORGANIZATION": "องค์กร",
+                    "ASSETS": {
+                        "TITLE": "ทรัพย์สิน",
+                        "ADD": "มอบหมายทรัพย์สิน",
+                        "HEADERS": {
+                            "ASSET_ID": "รหัสทรัพย์สิน",
+                            "ITEM": "รายการ",
+                            "SERIAL": "หมายเลขซีเรียล",
+                            "ASSIGNED_DATE": "วันที่ได้รับ",
+                            "STATUS": "สถานะ",
+                            "ACTIONS": "การกระทำ"
+                        },
+                        "EMPTY": "ไม่มีทรัพย์สินที่ได้รับมอบหมาย",
+                        "STATUS": {
+                            "ASSIGNED": "ถูกมอบหมายแล้ว",
+                            "RETURNED": "คืนแล้ว",
+                            "LOST": "สูญหาย",
+                            "DAMAGED": "เสียหาย"
+                        },
+                        "ACTIONS": {
+                            "RETURN": "คืน",
+                            "DELETE": "ลบ"
+                        },
+                        "ASSIGN_MODAL": {
+                            "TITLE": "มอบหมายทรัพย์สิน",
+                            "ASSET_ID_LABEL": "รหัสทรัพย์สิน / แท็ก",
+                            "ITEM_LABEL": "รายละเอียด",
+                            "SERIAL_LABEL": "หมายเลขซีเรียล",
+                            "DATE_LABEL": "วันที่มอบหมาย",
+                            "CANCEL": "ยกเลิก",
+                            "CONFIRM": "ยืนยัน"
+                        },
+                        "RETURN_MODAL": {
+                            "TITLE": "คืนทรัพย์สิน",
+                            "DATE_LABEL": "วันที่คืน",
+                            "STATUS_LABEL": "สถานะ",
+                            "CONDITION_LABEL": "สภาพ / หมายเหตุ",
+                            "CANCEL": "ยกเลิก",
+                            "CONFIRM": "ยืนยันการคืน"
+                        },
+                        "DELETE_CONFIRM": "คุณต้องการลบบันทึกการมอบหมายทรัพย์สินนี้ใช่หรือไม่?"
+                    },
+                    "DOCUMENTS": "เอกสาร",
+                    "CHECKLISTS": "รายการตรวจสอบ",
+                    "CONTACTS": "ผู้ติดต่อฉุกเฉิน",
+                    "HISTORY": "ประวัติ"
+                },
+                "SECTIONS": {
+                    "IDENTITY": "ข้อมูลระบุตัวตน",
+                    "PERSONAL": "รายละเอียดส่วนตัว",
+                    "CONTACT": "ข้อมูลการติดต่อ",
+                    "ADDITIONAL": "ข้อมูลเพิ่มเติม",
+                    "REPORTING_LINE": "สายงานการบังคับบัญชา",
+                    "DIRECT_REPORTS": "ผู้ใต้บังคับบัญชา"
+                },
+                "LABELS": {
+                    "FULL_NAME_EN": "ชื่อ-นามสกุล (อังกฤษ)",
+                    "FULL_NAME_TH": "ชื่อ-นามสกุล (ไทย)",
+                    "CITIZEN_ID": "เลขบัตรประชาชน",
+                    "PASSPORT": "เลขที่หนังสือเดินทาง",
+                    "PASSPORT_EXPIRY": "วันหมดอายุหนังสือเดินทาง",
+                    "DOB": "วันเกิด",
+                    "GENDER": "เพศ",
+                    "NATIONALITY": "สัญชาติ",
+                    "MARITAL_STATUS": "สถานภาพสมรส",
+                    "EMAIL": "อีเมล",
+                    "PHONE": "เบอร์โทรศัพท์",
+                    "ADDRESS_CURRENT": "ที่อยู่ปัจจุบัน",
+                    "ADDRESS_REGISTERED": "ที่อยู่ตามทะเบียนบ้าน",
+                    "DEPARTMENT": "แผนก",
+                    "JOB_TITLE": "ตำแหน่ง",
+                    "JOB_GRADE": "ระดับงาน",
+                    "EMPLOYMENT_TYPE": "ประเภทการจ้างงาน",
+                    "WORK_SCHEDULE": "ตารางงาน",
+                    "STATUS": "สถานะ",
+                    "PROBATION_END": "วันสิ้นสุดโปร",
+                    "HIRE_DATE": "วันที่เริ่มงาน",
+                    "TERMINATION_DATE": "วันที่สิ้นสุดงาน",
+                    "MANAGER": "หัวหน้างาน",
+                    "REPORTS_TO": "รายงานต่อ"
+                },
+                "CONTACTS": {
+                    "TITLE": "ผู้ติดต่อฉุกเฉิน",
+                    "ADD": "เพิ่มผู้ติดต่อ",
+                    "NAME": "ชื่อ",
+                    "RELATIONSHIP": "ความสัมพันธ์",
+                    "PHONE": "เบอร์โทรศัพท์",
+                    "ALT_PHONE": "เบอร์สำรอง",
+                    "IS_PRIMARY": "ตั้งเป็นผู้ติดต่อหลัก",
+                    "PRIMARY": "ผู้ติดต่อหลัก",
+                    "EMPTY": "ยังไม่มีข้อมูลผู้ติดต่อฉุกเฉิน",
+                    "DELETE_CONFIRM": "คุณแน่ใจหรือไม่ว่าต้องการลบผู้ติดต่อนี้?",
+                    "EDIT_TITLE": "แก้ไขผู้ติดต่อฉุกเฉิน",
+                    "ADD_TITLE": "เพิ่มผู้ติดต่อฉุกเฉิน"
+                },
+                "ORGANIZATION": {
+                    "REPORTING_LINE": "สายการรายงาน",
+                    "REPORTS_TO": "รายงานต่อ",
+                    "NO_MANAGER": "ไม่ได้ระบุหัวหน้างาน",
+                    "DIRECT_REPORTS": "ผู้ใต้บังคับบัญชา",
+                    "NO_REPORTS": "ไม่พบผู้ใต้บังคับบัญชา",
+                    "NO_TITLE": "ไม่มีตำแหน่ง"
+                },
+                "DOCUMENTS": {
+                    "REQUIRED_TITLE": "เอกสารที่จำเป็น",
+                    "REQUIRED_BADGE": "จำเป็น",
+                    "NO_DESC": "ไม่มีคำอธิบาย",
+                    "TEMPLATE": "แม่แบบ",
+                    "UPLOAD": "อัปโหลด",
+                    "UPLOAD_TITLE": "อัปโหลดเอกสาร",
+                    "DRAG_DROP": "ลากไฟล์มาวางที่นี่หรือคลิกเพื่อเลือกไฟล์",
+                    "FORMATS": "PDF, JPG, PNG, DOC (สูงสุด 10MB ต่อไฟล์)",
+                    "UPLOAD_SELECTED": "อัปโหลดไฟล์ที่เลือก",
+                    "UPLOADING": "กำลังอัปโหลด...",
+                    "ADDITIONAL_TITLE": "เอกสารเพิ่มเติม",
+                    "ACTIVE": "ใช้งานอยู่",
+                    "ARCHIVED": "จัดเก็บแล้ว",
+                    "NO_DOCS": "ไม่พบเอกสาร {{filter}}",
+                    "EXPIRED": "หมดอายุ",
+                    "SUPERSEDED": "ถูกแทนที่",
+                    "DELETE_CONFIRM": "ต้องการลบเอกสารนี้ใช่หรือไม่?"
+                },
+                "HISTORY": {
+                    "TITLE": "ประวัติการทำงาน",
+                    "LABEL_TITLE": "ตำแหน่ง",
+                    "LABEL_DEPT": "แผนก",
+                    "LABEL_STATUS": "สถานะ",
+                    "NONE": "(ไม่มี)",
+                    "UPDATED_BY": "อัปเดตโดย",
+                    "EMPTY": "ไม่พบประวัติการทำงาน"
+                },
+                "OFFBOARD": {
+                    "TITLE": "พนักงานลาออก",
+                    "DESCRIPTION": "การดำเนินการนี้จะปิดใช้งานพนักงานและบันทึกการสิ้นสุดการจ้างงาน โปรดยืนยันรายละเอียด",
+                    "SEPARATION_TYPE": "ประเภทการสิ้นสุด *",
+                    "LAST_WORKING_DAY": "วันทำงานวันสุดท้าย *",
+                    "NOTES": "หมายเหตุ",
+                    "CONFIRM": "ยืนยันการลาออก",
+                    "TYPES": {
+                        "RESIGNATION": "ลาออก",
+                        "TERMINATION": "เลิกจ้าง",
+                        "RETIREMENT": "เกษียณอายุ",
+                        "END_OF_CONTRACT": "หมดสัญญาจ้าง"
+                    }
+                },
+                "DELETE_MODAL": {
+                    "TITLE": "ลบพนักงาน",
+                    "MESSAGE": "คุณแน่ใจหรือไม่ว่าต้องการลบพนักงานนี้อย่างถาวร? การดำเนินการนี้ไม่สามารถย้อนกลับได้และจะถูกบันทึกไว้ในระบบ",
+                    "CONFIRM": "ลบพนักงาน"
+                },
+                "MESSAGES": {
+                    "DELETE_CONFIRM_TITLE": "ลบพนักงาน",
+                    "DELETE_CONFIRM_MSG": "คุณแน่ใจหรือไม่ว่าต้องการลบพนักงานคนนี้อย่างถาวร? การกระทำนี้ไม่สามารถย้อนกลับได้และจะถูกบันทึกไว้",
+                    "EDITING_MODE": "กำลังอยู่ในโหมดแก้ไข"
+                },
+                "STATUS": {
+                    "READ_ONLY": "โหมดอ่านอย่างเดียว",
+                    "ACTIVE": "ใช้งานอยู่",
+                    "ON_LEAVE": "ลาหยุด",
+                    "PROBATION": "ทดลองงาน",
+                    "INACTIVE": "ลาออก/ไม่ใช้งาน"
+                },
+                "EMPLOYMENT_TYPE": {
+                    "FULL_TIME": "เต็มเวลา",
+                    "PART_TIME": "พาร์ทไทม์",
+                    "CONTRACT": "สัญญาจ้าง",
+                    "INTERN": "ฝึกงาน"
+                }
+            }
         }
     }
 }

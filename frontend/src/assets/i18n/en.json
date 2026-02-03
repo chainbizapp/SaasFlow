@@ -13,6 +13,7 @@
         "CANCEL": "Cancel",
         "DELETE": "Delete",
         "EDIT": "Edit",
+        "VIEW_DETAILS": "View Details",
         "ADD": "Add",
         "SEARCH": "Search",
         "LOADING": "Loading...",
@@ -203,7 +204,8 @@
             "SCHEDULES": "Schedules",
             "ATTENDANCE": "Attendance",
             "REQUESTS": "Requests",
-            "ORG_CHART": "Org Chart"
+            "ORG_CHART": "Org Chart",
+            "SETTINGS": "Settings"
         },
         "SALES": {
             "DASHBOARD": "Dashboard",
@@ -322,6 +324,221 @@
             "CREATE_INVITATION_ERROR": "Failed to create invitation.",
             "REMOVE_MEMBER_SUCCESS": "Removed {{name}} from the team.",
             "DELETE_MEMBER_ERROR": "Failed to delete member."
+        }
+    },
+    "HR": {
+        "EMPLOYEES": {
+            "LIST": {
+                "TITLE": "Employee Directory",
+                "SEARCH_PLACEHOLDER": "Search employees...",
+                "EXPORT": "Export",
+                "EXPORTING": "Exporting...",
+                "ADD_NEW": "Add Employee",
+                "FILTER_ALL_DEPTS": "All Departments",
+                "FILTER_ALL_STATUS": "All Statuses",
+                "INCLUDE_INACTIVE": "Include Inactive",
+                "ACTIVE": "Active",
+                "TOTAL": "Total",
+                "LOADING": "Loading directory...",
+                "NO_EMPLOYEES": "No employees found",
+                "NO_EMPLOYEES_HINT_FILTER": "Try adjusting your filters or search terms.",
+                "NO_EMPLOYEES_HINT_NEW": "Get started by adding your first employee.",
+                "CLEAR_FILTERS": "Clear all filters",
+                "COLUMNS": {
+                    "ID": "ID",
+                    "NAME": "Name",
+                    "DEPARTMENT": "Department",
+                    "JOB_TITLE": "Job Title",
+                    "HIRE_DATE": "Hire Date",
+                    "STATUS": "Status",
+                    "ACTIONS": "Actions"
+                },
+                "PAGE": "Page",
+                "OF": "of"
+            },
+            "PROFILE": {
+                "ACTIONS": {
+                    "VIEW_CV": "View CV",
+                    "CHANGE_STATUS": "Change Status",
+                    "OFFBOARD": "Offboard",
+                    "EDIT": "Edit Profile",
+                    "CANCEL_EDIT": "Cancel Editing",
+                    "DELETE": "Delete Employee",
+                    "SAVE": "Save Changes",
+                    "UPLOADING": "Uploading..."
+                },
+                "TABS": {
+                    "PERSONAL": "Personal Information",
+                    "EMPLOYMENT": "Employment Details",
+                    "ORGANIZATION": "Organization",
+                    "ASSETS": {
+                        "TITLE": "Assets",
+                        "ADD": "Assign Asset",
+                        "HEADERS": {
+                            "ASSET_ID": "Asset ID",
+                            "ITEM": "Item",
+                            "SERIAL": "Serial Number",
+                            "ASSIGNED_DATE": "Assigned Date",
+                            "STATUS": "Status",
+                            "ACTIONS": "Actions"
+                        },
+                        "EMPTY": "No assets assigned.",
+                        "STATUS": {
+                            "ASSIGNED": "Assigned",
+                            "RETURNED": "Returned",
+                            "LOST": "Lost",
+                            "DAMAGED": "Damaged"
+                        },
+                        "ACTIONS": {
+                            "RETURN": "Return",
+                            "DELETE": "Delete"
+                        },
+                        "ASSIGN_MODAL": {
+                            "TITLE": "Assign Asset",
+                            "ASSET_ID_LABEL": "Asset ID / Tag",
+                            "ITEM_LABEL": "Item Description",
+                            "SERIAL_LABEL": "Serial Number",
+                            "DATE_LABEL": "Assigned Date",
+                            "CANCEL": "Cancel",
+                            "CONFIRM": "Assign"
+                        },
+                        "RETURN_MODAL": {
+                            "TITLE": "Return Asset",
+                            "DATE_LABEL": "Return Date",
+                            "STATUS_LABEL": "Status",
+                            "CONDITION_LABEL": "Condition / Notes",
+                            "CANCEL": "Cancel",
+                            "CONFIRM": "Confirm Return"
+                        },
+                        "DELETE_CONFIRM": "Delete this asset assignment record?"
+                    },
+                    "DOCUMENTS": "Documents",
+                    "CHECKLISTS": "Checklists",
+                    "CONTACTS": "Emergency Contacts",
+                    "HISTORY": "History"
+                },
+                "SECTIONS": {
+                    "IDENTITY": "Identity",
+                    "PERSONAL": "Personal Details",
+                    "CONTACT": "Contact Information",
+                    "ADDITIONAL": "Additional Information",
+                    "REPORTING_LINE": "Reporting Line",
+                    "DIRECT_REPORTS": "Direct Reports"
+                },
+                "LABELS": {
+                    "FULL_NAME_EN": "Full Name (EN)",
+                    "FULL_NAME_TH": "Full Name (TH)",
+                    "CITIZEN_ID": "Thai Citizen ID",
+                    "PASSPORT": "Passport Number",
+                    "PASSPORT_EXPIRY": "Passport Expiry",
+                    "DOB": "Date of Birth",
+                    "GENDER": "Gender",
+                    "NATIONALITY": "Nationality",
+                    "MARITAL_STATUS": "Marital Status",
+                    "EMAIL": "Email",
+                    "PHONE": "Phone",
+                    "ADDRESS_CURRENT": "Current Address",
+                    "ADDRESS_REGISTERED": "Registered Address",
+                    "DEPARTMENT": "Department",
+                    "JOB_TITLE": "Job Title",
+                    "JOB_GRADE": "Job Grade",
+                    "EMPLOYMENT_TYPE": "Employment Type",
+                    "WORK_SCHEDULE": "Work Schedule",
+                    "STATUS": "Status",
+                    "PROBATION_END": "Probation End Date",
+                    "HIRE_DATE": "Hire Date",
+                    "TERMINATION_DATE": "Termination Date",
+                    "MANAGER": "Manager",
+                    "REPORTS_TO": "Reports To"
+                },
+                "CONTACTS": {
+                    "TITLE": "Emergency Contacts",
+                    "ADD": "Add Contact",
+                    "NAME": "Name",
+                    "RELATIONSHIP": "Relationship",
+                    "PHONE": "Phone",
+                    "ALT_PHONE": "Alt Phone",
+                    "IS_PRIMARY": "Set as Primary Contact",
+                    "PRIMARY": "Primary",
+                    "EMPTY": "No emergency contacts added yet.",
+                    "DELETE_CONFIRM": "Are you sure you want to remove this contact?",
+                    "EDIT_TITLE": "Edit Emergency Contact",
+                    "ADD_TITLE": "Add Emergency Contact"
+                },
+                "MESSAGES": {
+                    "DELETE_CONFIRM_TITLE": "Delete Employee",
+                    "DELETE_CONFIRM_MSG": "Are you sure you want to PERMANENTLY delete this employee? This action cannot be undone and will be audited.",
+                    "EDITING_MODE": "Editing Mode Active"
+                },
+                "STATUS": {
+                    "READ_ONLY": "Read-only Mode",
+                    "ACTIVE": "Active",
+                    "ON_LEAVE": "On Leave",
+                    "PROBATION": "Probation",
+                    "INACTIVE": "Inactive"
+                },
+                "EMPLOYMENT_TYPE": {
+                    "FULL_TIME": "Full-Time",
+                    "PART_TIME": "Part-Time",
+                    "CONTRACT": "Contract",
+                    "INTERN": "Intern"
+                },
+                "ORGANIZATION": {
+                    "REPORTING_LINE": "Reporting Line",
+                    "REPORTS_TO": "Reports To",
+                    "NO_MANAGER": "No manager assigned.",
+                    "DIRECT_REPORTS": "Direct Reports",
+                    "NO_REPORTS": "No direct reports found.",
+                    "NO_TITLE": "No Title"
+                },
+                "DOCUMENTS": {
+                    "REQUIRED_TITLE": "Required Documents",
+                    "REQUIRED_BADGE": "Required",
+                    "NO_DESC": "No description provided.",
+                    "TEMPLATE": "Template",
+                    "UPLOAD": "Upload",
+                    "UPLOAD_TITLE": "Upload Documents",
+                    "DRAG_DROP": "Drag files here or click to browse",
+                    "FORMATS": "PDF, JPG, PNG, DOC (max 10MB each)",
+                    "UPLOAD_SELECTED": "Upload Selected",
+                    "UPLOADING": "Uploading...",
+                    "ADDITIONAL_TITLE": "Additional Documents",
+                    "ACTIVE": "Active",
+                    "ARCHIVED": "Archived",
+                    "NO_DOCS": "No {{filter}} documents found.",
+                    "EXPIRED": "Expired",
+                    "SUPERSEDED": "Superseded",
+                    "DELETE_CONFIRM": "Delete this document?"
+                },
+                "HISTORY": {
+                    "TITLE": "Employment History",
+                    "LABEL_TITLE": "Title",
+                    "LABEL_DEPT": "Dept",
+                    "LABEL_STATUS": "Status",
+                    "NONE": "(None)",
+                    "UPDATED_BY": "Updated by",
+                    "EMPTY": "No history records found."
+                },
+                "OFFBOARD": {
+                    "TITLE": "Offboard Employee",
+                    "DESCRIPTION": "This action will deactivate the employee and record their termination. Please confirm details.",
+                    "SEPARATION_TYPE": "Separation Type",
+                    "LAST_WORKING_DAY": "Last Working Day",
+                    "NOTES": "Notes",
+                    "CONFIRM": "Confirm Offboarding",
+                    "TYPES": {
+                        "RESIGNATION": "Resignation",
+                        "TERMINATION": "Termination",
+                        "RETIREMENT": "Retirement",
+                        "END_OF_CONTRACT": "End of Contract"
+                    }
+                },
+                "DELETE_MODAL": {
+                    "TITLE": "Delete Employee",
+                    "MESSAGE": "Are you sure you want to PERMANENTLY delete this employee? This action cannot be undone and will be audited.",
+                    "CONFIRM": "Delete Employee"
+                }
+            }
         }
     }
 }

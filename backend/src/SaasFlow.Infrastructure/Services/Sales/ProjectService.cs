@@ -173,4 +173,12 @@ public class ProjectService : IProjectService
 
         return result;
     }
+
+    public async Task<IEnumerable<Project>> GetTaskBoardProjectsAsync(int companyId)
+    {
+        return await _context.Projects
+            .Where(p => p.CompanyId == companyId && p.ShowInTaskBoard)
+            .OrderBy(p => p.Name)
+            .ToListAsync();
+    }
 }

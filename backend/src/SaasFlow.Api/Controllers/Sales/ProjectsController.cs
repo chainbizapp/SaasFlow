@@ -82,6 +82,7 @@ public class ProjectsController : ControllerBase
             EndDate = request.EndDate,
             Value = request.Value,
             Tags = request.Tags,
+            ShowInTaskBoard = request.ShowInTaskBoard,
             CreatedById = userId
         };
 
@@ -107,6 +108,7 @@ public class ProjectsController : ControllerBase
         project.EndDate = request.EndDate;
         project.Value = request.Value;
         project.Tags = request.Tags;
+        project.ShowInTaskBoard = request.ShowInTaskBoard;
         project.UpdatedById = GetUserId();
 
         // Status update is handled separately via UpdateStatus endpoint typically, but can allow here too
@@ -169,6 +171,16 @@ public class ProjectsController : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>
+    /// Get projects visible in task board
+    /// </summary>
+    [HttpGet("taskboard")]
+    public async Task<ActionResult<IEnumerable<TaskBoardProjectDto>>> GetTaskBoardProjects()
+    {
+        var projects = await _projectService.GetTaskBoardProjectsAsync(GetCompanyId());
+        return Ok(projects.Select(p => new TaskBoardProjectDto { Id = p.Id, Name = p.Name }));
+    }
+
     // Mapping
     private static ProjectDto MapToDto(Project p) => new()
     {
@@ -184,6 +196,7 @@ public class ProjectsController : ControllerBase
         EndDate = p.EndDate,
         Value = p.Value,
         Tags = p.Tags,
+        ShowInTaskBoard = p.ShowInTaskBoard,
         CreatedAt = p.CreatedAt,
         CreatedByName = p.CreatedBy?.FullName,
         UpdatedAt = p.UpdatedAt
@@ -205,9 +218,16 @@ public class ProjectDto
     public DateTime? EndDate { get; set; }
     public decimal Value { get; set; }
     public string? Tags { get; set; }
+    public bool ShowInTaskBoard { get; set; }
     public DateTime CreatedAt { get; set; }
     public string? CreatedByName { get; set; }
     public DateTime? UpdatedAt { get; set; }
+}
+
+public class TaskBoardProjectDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
 }
 
 public class CreateProjectRequest
@@ -220,6 +240,7 @@ public class CreateProjectRequest
     public DateTime? EndDate { get; set; }
     public decimal Value { get; set; }
     public string? Tags { get; set; }
+    public bool ShowInTaskBoard { get; set; } = false;
 }
 
 public class UpdateProjectRequest
@@ -231,6 +252,7 @@ public class UpdateProjectRequest
     public decimal Value { get; set; }
     public string? Tags { get; set; }
     public ProjectStatus? Status { get; set; }
+    public bool ShowInTaskBoard { get; set; }
 }
 
 public class UpdateStatusRequest

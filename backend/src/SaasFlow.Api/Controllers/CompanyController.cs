@@ -61,6 +61,7 @@ public class CompanyController : CompanyScopedController
             dto.ContactName = company.ContactName;
             dto.DefaultInvoiceNotes = company.DefaultInvoiceNotes;
             dto.DefaultQuotationTerms = company.DefaultQuotationTerms;
+            dto.SignatureUrl = company.SignatureUrl;
         }
 
         return Ok(dto);
@@ -210,6 +211,81 @@ public class CompanyController : CompanyScopedController
         }
 
         company.LogoUrl = null;
+        await _context.SaveChangesAsync();
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Upload company signature (Admin only)
+    /// </summary>
+    [Authorize(Roles = "Admin")]
+    [HttpPost("signature")]
+    public async Task<ActionResult<UploadSignatureResponse>> UploadSignature(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest("No file uploaded");
+
+        // Validate file type
+        var allowedTypes = new[] { "image/jpeg", "image/png", "image/gif", "image/webp" };
+        if (!allowedTypes.Contains(file.ContentType))
+            return BadRequest("Invalid file type. Allowed: JPEG, PNG, GIF, WebP");
+
+        // Limit file size (2MB)
+        if (file.Length > 2 * 1024 * 1024)
+            return BadRequest("File size must be less than 2MB");
+
+        var company = await _context.Companies.FindAsync(CurrentCompanyId);
+        if (company == null) return NotFound();
+
+        // Create uploads directory if not exists
+        var uploadsDir = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), "uploads", "signatures");
+        Directory.CreateDirectory(uploadsDir);
+
+        // Generate unique filename
+        var extension = Path.GetExtension(file.FileName);
+        var fileName = $"signature_{CurrentCompanyId}_{Guid.NewGuid():N}{extension}";
+        var filePath = Path.Combine(uploadsDir, fileName);
+
+        // Delete old signature if exists
+        if (!string.IsNullOrEmpty(company.SignatureUrl))
+        {
+            var oldPath = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), company.SignatureUrl.TrimStart('/'));
+            if (System.IO.File.Exists(oldPath))
+                System.IO.File.Delete(oldPath);
+        }
+
+        // Save new signature
+        using (var stream = new FileStream(filePath, FileMode.Create))
+        {
+            await file.CopyToAsync(stream);
+        }
+
+        // Update company
+        company.SignatureUrl = $"/uploads/signatures/{fileName}";
+        await _context.SaveChangesAsync();
+
+        return Ok(new UploadSignatureResponse { SignatureUrl = company.SignatureUrl });
+    }
+
+    /// <summary>
+    /// Delete company signature (Admin only)
+    /// </summary>
+    [Authorize(Roles = "Admin")]
+    [HttpDelete("signature")]
+    public async Task<ActionResult> DeleteSignature()
+    {
+        var company = await _context.Companies.FindAsync(CurrentCompanyId);
+        if (company == null) return NotFound();
+
+        if (!string.IsNullOrEmpty(company.SignatureUrl))
+        {
+            var filePath = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), company.SignatureUrl.TrimStart('/'));
+            if (System.IO.File.Exists(filePath))
+                System.IO.File.Delete(filePath);
+        }
+
+        company.SignatureUrl = null;
         await _context.SaveChangesAsync();
 
         return NoContent();

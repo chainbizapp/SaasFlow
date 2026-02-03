@@ -27,6 +27,9 @@ public class Company
     
     [MaxLength(500)]
     public string? LogoUrl { get; set; }
+    
+    [MaxLength(500)]
+    public string? SignatureUrl { get; set; }
 
     [MaxLength(2000)]
     public string? DefaultInvoiceNotes { get; set; }

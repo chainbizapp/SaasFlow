@@ -13,6 +13,7 @@ export interface CompanyDetails {
     phone?: string;
     description?: string;
     logoUrl?: string;
+    signatureUrl?: string;
     defaultInvoiceNotes?: string;
     defaultQuotationTerms?: string;
 }
@@ -77,10 +78,40 @@ export class CompanyService {
         );
     }
 
+    uploadSignature(file: File): Observable<{ signatureUrl: string }> {
+        const formData = new FormData();
+        formData.append('file', file);
+        return this.http.post<{ signatureUrl: string }>(`${this.apiUrl}/signature`, formData).pipe(
+            tap(response => {
+                const current = this.companyDetailsSubject.value;
+                if (current) {
+                    this.companyDetailsSubject.next({ ...current, signatureUrl: response.signatureUrl });
+                }
+            })
+        );
+    }
+
+    deleteSignature(): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/signature`).pipe(
+            tap(() => {
+                const current = this.companyDetailsSubject.value;
+                if (current) {
+                    this.companyDetailsSubject.next({ ...current, signatureUrl: undefined });
+                }
+            })
+        );
+    }
+
     // Helper to get logo URL with backend base
     getLogoUrl(logoUrl: string | undefined | null): string | null {
         if (!logoUrl) return null;
         return `${environment.apiUrl.replace('/api', '')}${logoUrl}`;
+    }
+
+    // Helper to get signature URL with backend base
+    getSignatureUrl(signatureUrl: string | undefined | null): string | null {
+        if (!signatureUrl) return null;
+        return `${environment.apiUrl.replace('/api', '')}${signatureUrl}`;
     }
 
     getAvailableCompanies(): Observable<{ id: number, name: string }[]> {

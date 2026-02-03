@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Project, CreateProjectRequest, UpdateProjectRequest, ProjectListResponse, PipelineResponse } from '../../models/sales/project.model';
+import { Project, CreateProjectRequest, UpdateProjectRequest, ProjectListResponse, PipelineResponse, TaskBoardProject } from '../../models/sales/project.model';
 import { ProjectStatus } from '../../models/sales/enums';
 
 @Injectable({
@@ -61,4 +61,12 @@ export class ProjectService {
 
         return this.http.get<PipelineResponse>(`${this.apiUrl}/pipeline`, { params });
     }
+
+    /**
+     * Get projects that are visible in the task board
+     */
+    getTaskBoardProjects(): Observable<TaskBoardProject[]> {
+        return this.http.get<TaskBoardProject[]>(`${this.apiUrl}/taskboard`);
+    }
 }
+

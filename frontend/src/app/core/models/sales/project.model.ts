@@ -13,9 +13,15 @@ export interface Project {
     endDate?: string;
     value: number;
     tags?: string; // JSON string in backend, maybe parsed array here? or just string
+    showInTaskBoard: boolean;
     createdAt: string;
     createdByName?: string;
     updatedAt?: string;
+}
+
+export interface TaskBoardProject {
+    id: number;
+    name: string;
 }
 
 export interface CreateProjectRequest {
@@ -27,6 +33,7 @@ export interface CreateProjectRequest {
     endDate?: string;
     value: number;
     tags?: string;
+    showInTaskBoard?: boolean;
 }
 
 export interface UpdateProjectRequest {
@@ -37,6 +44,7 @@ export interface UpdateProjectRequest {
     value: number;
     tags?: string;
     status?: ProjectStatus;
+    showInTaskBoard?: boolean;
 }
 
 export interface ProjectListResponse {

@@ -182,8 +182,9 @@ export class SidebarComponent implements OnInit {
           { labelKey: 'SIDEBAR.HR.DEPARTMENTS', route: '/app/hr/departments', icon: '🏛️' },
           { labelKey: 'SIDEBAR.HR.SCHEDULES', route: '/app/hr/schedules', icon: '⏰' },
           { labelKey: 'SIDEBAR.HR.ATTENDANCE', route: '/app/hr/attendance', icon: '📋' },
-          { labelKey: 'SIDEBAR.HR.REQUESTS', route: '/app/hr/requests', icon: '📩' },
-          { labelKey: 'SIDEBAR.HR.ORG_CHART', route: '/app/hr/org-chart', icon: '🌳' }
+          { labelKey: 'SIDEBAR.HR.REQUESTS', route: '/app/hr/requests/approval', icon: '📩' },
+          { labelKey: 'SIDEBAR.HR.ORG_CHART', route: '/app/hr/org-chart', icon: '🌳' },
+          { labelKey: 'SIDEBAR.HR.SETTINGS', route: '/app/hr/settings', icon: '⚙️' }
         ]
       });
     }

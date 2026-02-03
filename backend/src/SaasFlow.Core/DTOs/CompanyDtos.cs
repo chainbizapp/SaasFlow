@@ -10,6 +10,7 @@ public class CompanyDetailsDto
     public string? Phone { get; set; }
     public string? Description { get; set; }
     public string? LogoUrl { get; set; }
+    public string? SignatureUrl { get; set; }
     public string? DefaultInvoiceNotes { get; set; }
     public string? DefaultQuotationTerms { get; set; }
 }
@@ -29,4 +30,9 @@ public class UpdateCompanyRequest
 public class UploadLogoResponse
 {
     public string LogoUrl { get; set; } = string.Empty;
+}
+
+public class UploadSignatureResponse
+{
+    public string SignatureUrl { get; set; } = string.Empty;
 }

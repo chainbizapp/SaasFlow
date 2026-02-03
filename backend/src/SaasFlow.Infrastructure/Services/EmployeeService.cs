@@ -8,16 +8,20 @@ namespace SaasFlow.Infrastructure.Services;
 public class EmployeeService : IEmployeeService
 {
     private readonly AppDbContext _context;
+    private readonly IAuditService _auditService;
 
-    public EmployeeService(AppDbContext context)
+    public EmployeeService(AppDbContext context, IAuditService auditService)
     {
         _context = context;
+        _auditService = auditService;
     }
 
     public async Task<Employee> CreateAsync(int companyId, EmployeeCreateDto dto, int createdByUserId)
     {
         // Get next employee code if not provided
         var employeeCode = dto.EmployeeCode ?? await GetNextEmployeeCodeAsync(companyId);
+
+        if (dto.ThaiCitizenId != null) ValidateThaiCitizenId(dto.ThaiCitizenId);
 
         // Create User first
         var user = new User
@@ -47,6 +51,17 @@ public class EmployeeService : IEmployeeService
             DateOfBirth = dto.DateOfBirth.HasValue ? DateTime.SpecifyKind(dto.DateOfBirth.Value, DateTimeKind.Utc) : null,
             Gender = dto.Gender,
             Address = dto.Address,
+            RegisteredAddress = dto.RegisteredAddress,
+            FirstNameEn = dto.FirstNameEn,
+            LastNameEn = dto.LastNameEn,
+            FirstNameTh = dto.FirstNameTh,
+            LastNameTh = dto.LastNameTh,
+            ThaiCitizenId = dto.ThaiCitizenId,
+            PassportNumber = dto.PassportNumber,
+            PassportExpiry = dto.PassportExpiry,
+            Nationality = dto.Nationality,
+            MaritalStatus = dto.MaritalStatus,
+            ProbationEndDate = dto.ProbationEndDate,
             DepartmentId = dto.DepartmentId,
             JobTitle = dto.JobTitle,
             JobGrade = dto.JobGrade,
@@ -89,6 +104,55 @@ public class EmployeeService : IEmployeeService
         _context.EmploymentHistories.Add(history);
         await _context.SaveChangesAsync();
 
+        // Handle Custom Values
+        if (dto.CustomValues != null && dto.CustomValues.Count > 0)
+        {
+            var defs = await _context.CustomFieldDefinitions.Where(d => d.CompanyId == companyId).ToListAsync();
+            foreach (var kvp in dto.CustomValues)
+            {
+                var def = defs.FirstOrDefault(d => d.Key == kvp.Key);
+                if (def != null)
+                {
+                    decimal? valNum = null;
+                    DateTime? valDate = null;
+                    string? valText = kvp.Value;
+
+                    if (def.FieldType == CustomFieldType.Number && decimal.TryParse(kvp.Value, out var n)) valNum = n;
+                    if (def.FieldType == CustomFieldType.Date && DateTime.TryParse(kvp.Value, out var d)) valDate = DateTime.SpecifyKind(d, DateTimeKind.Utc);
+
+                    _context.EmployeeCustomValues.Add(new EmployeeCustomValue
+                    {
+                        EmployeeId = employee.Id,
+                        CustomFieldId = def.Id,
+                        ValueText = valText,
+                        ValueNumber = valNum,
+                        ValueDate = valDate
+                    });
+                }
+            }
+            await _context.SaveChangesAsync();
+        }
+
+        // Create Leave Balances for all active leave types in the company
+        var leaveTypes = await _context.LeaveTypes
+            .Where(lt => lt.CompanyId == companyId && lt.IsActive)
+            .ToListAsync();
+
+        foreach (var leaveType in leaveTypes)
+        {
+            _context.LeaveBalances.Add(new LeaveBalance
+            {
+                UserId = user.Id,
+                LeaveTypeId = leaveType.Id,
+                TotalDays = leaveType.DefaultDays,
+                UsedDays = 0
+            });
+        }
+        await _context.SaveChangesAsync();
+
+        // Audit
+        await _auditService.LogAsync("Employee", employee.Id.ToString(), "Create", new { Name = employee.FullName, Code = employee.EmployeeCode }, createdByUserId, companyId);
+
         return employee;
     }
 
@@ -98,9 +162,12 @@ public class EmployeeService : IEmployeeService
             .Include(e => e.User)
             .Include(e => e.Department)
             .Include(e => e.Manager)
+            .Include(e => e.DirectReports)
             .Include(e => e.WorkSchedule)
             .Include(e => e.EmergencyContacts)
             .Include(e => e.Documents)
+            .Include(e => e.CustomValues)
+                .ThenInclude(cv => cv.CustomField)
             .FirstOrDefaultAsync(e => e.Id == id && e.CompanyId == companyId);
     }
 
@@ -170,6 +237,17 @@ public class EmployeeService : IEmployeeService
 
         // Update fields
         if (dto.FullName != null) employee.FullName = dto.FullName;
+        if (dto.ThaiCitizenId != null) ValidateThaiCitizenId(dto.ThaiCitizenId);
+        if (dto.Email != null) 
+        {
+            employee.Email = dto.Email;
+            // Also update the User email for login
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.EmployeeId == employee.Id);
+            if (user != null)
+            {
+                user.Email = dto.Email;
+            }
+        }
         if (dto.Phone != null) employee.Phone = dto.Phone;
         if (dto.DateOfBirth.HasValue) employee.DateOfBirth = DateTime.SpecifyKind(dto.DateOfBirth.Value, DateTimeKind.Utc);
         if (dto.Gender != null) employee.Gender = dto.Gender;
@@ -179,10 +257,79 @@ public class EmployeeService : IEmployeeService
         if (dto.JobGrade != null) employee.JobGrade = dto.JobGrade;
         if (dto.EmploymentType != null) employee.EmploymentType = dto.EmploymentType;
         if (dto.Status != null) employee.Status = dto.Status;
-        if (dto.ManagerId.HasValue) employee.ManagerId = dto.ManagerId == 0 ? null : dto.ManagerId;
+        if (dto.ManagerId.HasValue) 
+        {
+            var newManagerId = dto.ManagerId == 0 ? null : dto.ManagerId;
+            if (newManagerId != employee.ManagerId)
+            {
+                await ValidateManagerCycleAsync(employee.Id, newManagerId, companyId);
+                employee.ManagerId = newManagerId;
+            }
+        }
         if (dto.WorkScheduleId.HasValue) employee.WorkScheduleId = dto.WorkScheduleId == 0 ? null : dto.WorkScheduleId;
+        
+        // New Fields
+        if (dto.RegisteredAddress != null) employee.RegisteredAddress = dto.RegisteredAddress;
+        if (dto.FirstNameEn != null) employee.FirstNameEn = dto.FirstNameEn;
+        if (dto.LastNameEn != null) employee.LastNameEn = dto.LastNameEn;
+        if (dto.FirstNameTh != null) employee.FirstNameTh = dto.FirstNameTh;
+        if (dto.LastNameTh != null) employee.LastNameTh = dto.LastNameTh;
+        if (dto.ThaiCitizenId != null) employee.ThaiCitizenId = dto.ThaiCitizenId;
+        if (dto.PassportNumber != null) employee.PassportNumber = dto.PassportNumber;
+        if (dto.PassportExpiry.HasValue) employee.PassportExpiry = dto.PassportExpiry;
+        if (dto.Nationality != null) employee.Nationality = dto.Nationality;
+        if (dto.MaritalStatus != null) employee.MaritalStatus = dto.MaritalStatus;
+        if (dto.ProbationEndDate.HasValue) employee.ProbationEndDate = dto.ProbationEndDate;
 
         employee.UpdatedAt = DateTime.UtcNow;
+
+        // Custom Values
+        if (dto.CustomValues != null)
+        {
+            var defs = await _context.CustomFieldDefinitions.Where(d => d.CompanyId == companyId).ToListAsync();
+            await _context.Entry(employee).Collection(e => e.CustomValues).LoadAsync();
+            
+            foreach (var kvp in dto.CustomValues)
+            {
+                var def = defs.FirstOrDefault(d => d.Key == kvp.Key);
+                if (def == null) continue;
+
+                decimal? valNum = null;
+                DateTime? valDate = null;
+                string? valText = kvp.Value;
+
+                if (def.FieldType == CustomFieldType.Number && decimal.TryParse(kvp.Value, out var n)) valNum = n;
+                if (def.FieldType == CustomFieldType.Date && DateTime.TryParse(kvp.Value, out var d)) valDate = DateTime.SpecifyKind(d, DateTimeKind.Utc);
+
+                var existing = employee.CustomValues.FirstOrDefault(v => v.CustomFieldId == def.Id);
+                if (existing != null)
+                {
+                    existing.ValueText = valText;
+                    existing.ValueNumber = valNum;
+                    existing.ValueDate = valDate;
+                }
+                else
+                {
+                    employee.CustomValues.Add(new EmployeeCustomValue
+                    {
+                        CustomFieldId = def.Id,
+                        ValueText = valText,
+                        ValueNumber = valNum,
+                        ValueDate = valDate
+                    });
+                }
+            }
+        }
+
+        // Audit (Capture changes before save)
+        var modifiedProps = _context.Entry(employee).Properties
+            .Where(p => p.IsModified && p.Metadata.Name != "UpdatedAt")
+            .ToDictionary(p => p.Metadata.Name, p => new { Old = p.OriginalValue, New = p.CurrentValue });
+        
+        if (modifiedProps.Any())
+        {
+            await _auditService.LogAsync("Employee", employee.Id.ToString(), "Update", modifiedProps, updatedByUserId, companyId);
+        }
 
         // Reload department for name
         await _context.Entry(employee).Reference(e => e.Department).LoadAsync();
@@ -244,6 +391,94 @@ public class EmployeeService : IEmployeeService
 
         _context.EmploymentHistories.Add(history);
         await _context.SaveChangesAsync();
+    }
+
+    public async Task<Employee> TransitionStatusAsync(int id, int companyId, TransitionStatusRequest request, int processedByUserId)
+    {
+        var employee = await _context.Employees
+            .Include(e => e.Department)
+            .FirstOrDefaultAsync(e => e.Id == id && e.CompanyId == companyId)
+            ?? throw new KeyNotFoundException("Employee not found");
+
+        var oldStatus = employee.Status;
+        var newStatus = request.NewStatus;
+
+        // Validate transition rules
+        ValidateStatusTransition(oldStatus, newStatus);
+
+        // Handle specific status requirements
+        if (newStatus == "Probation" && request.ProbationEndDate == null)
+        {
+            throw new InvalidOperationException("Probation end date is required when transitioning to Probation status.");
+        }
+
+        // Apply the transition
+        employee.Status = newStatus;
+        employee.UpdatedAt = DateTime.UtcNow;
+
+        if (newStatus == "Probation" && request.ProbationEndDate.HasValue)
+        {
+            employee.ProbationEndDate = DateTime.SpecifyKind(request.ProbationEndDate.Value, DateTimeKind.Utc);
+        }
+        else if (newStatus == "Active" && oldStatus == "Probation")
+        {
+            employee.ProbationStatus = "Passed";
+        }
+
+        // Create employment history record
+        var effectiveDate = request.EffectiveDate ?? DateTime.UtcNow;
+        var history = new EmploymentHistory
+        {
+            EmployeeId = employee.Id,
+            ChangeType = "StatusChange",
+            EffectiveDate = DateTime.SpecifyKind(effectiveDate, DateTimeKind.Utc),
+            PreviousStatus = oldStatus,
+            NewStatus = newStatus,
+            Notes = request.Reason,
+            CreatedByUserId = processedByUserId,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.EmploymentHistories.Add(history);
+
+        // Log audit
+        await _auditService.LogAsync(
+            "Employee",
+            employee.Id.ToString(),
+            "StatusChange",
+            new { PreviousStatus = oldStatus, NewStatus = newStatus, Reason = request.Reason },
+            processedByUserId,
+            companyId
+        );
+
+        await _context.SaveChangesAsync();
+        return employee;
+    }
+
+    private static void ValidateStatusTransition(string currentStatus, string newStatus)
+    {
+        // Define valid transitions
+        var validTransitions = new Dictionary<string, string[]>
+        {
+            { "Onboarding", new[] { "Probation", "Active", "Inactive" } },
+            { "Probation", new[] { "Active", "Suspended", "Resigned", "Terminated", "Inactive" } },
+            { "Active", new[] { "OnLeave", "Suspended", "Resigned", "Terminated", "Inactive" } },
+            { "OnLeave", new[] { "Active", "Resigned", "Terminated", "Inactive" } },
+            { "Suspended", new[] { "Active", "Resigned", "Terminated", "Inactive" } },
+            { "Resigned", new[] { "Inactive" } },
+            { "Terminated", new[] { "Inactive" } },
+            { "Inactive", new[] { "Active", "Probation" } } // Re-hire scenario
+        };
+
+        if (!validTransitions.TryGetValue(currentStatus, out var allowedStatuses))
+        {
+            throw new InvalidOperationException($"Unknown current status: {currentStatus}");
+        }
+
+        if (!allowedStatuses.Contains(newStatus))
+        {
+            throw new InvalidOperationException($"Invalid transition from '{currentStatus}' to '{newStatus}'. Allowed: {string.Join(", ", allowedStatuses)}");
+        }
     }
 
     public async Task<string> GetNextEmployeeCodeAsync(int companyId)
@@ -379,6 +614,26 @@ public class EmployeeService : IEmployeeService
         await _context.SaveChangesAsync();
     }
 
+    public async Task<int> CheckDocumentExpiryAsync(int companyId)
+    {
+        var expiredDocs = await _context.EmployeeDocuments
+            .Where(d => d.Employee!.CompanyId == companyId && 
+                        d.Status == DocumentLifecycleStatus.Active && 
+                        d.ExpiryDate.HasValue && 
+                        d.ExpiryDate.Value < DateTime.UtcNow)
+            .ToListAsync();
+
+        if (!expiredDocs.Any()) return 0;
+
+        foreach (var doc in expiredDocs)
+        {
+            doc.Status = DocumentLifecycleStatus.Expired;
+        }
+
+        await _context.SaveChangesAsync();
+        return expiredDocs.Count;
+    }
+
     public async Task<IEnumerable<EmploymentHistory>> GetEmploymentHistoryAsync(int employeeId, int companyId)
     {
         return await _context.EmploymentHistories
@@ -434,5 +689,127 @@ public class EmployeeService : IEmployeeService
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);
         return stream.ToArray();
+    }
+    public async Task<IEnumerable<EmployeeOrgNodeDto>> GetOrgChartAsync(int companyId)
+    {
+        var employees = await _context.Employees
+            .Where(e => e.CompanyId == companyId && (e.Status == "Active" || e.Status == "Probation" || e.Status == "Onboarding"))
+            .Select(e => new 
+            {
+                e.Id,
+                e.FullName,
+                e.JobTitle,
+                e.ProfilePhotoUrl,
+                e.ManagerId
+            })
+            .ToListAsync();
+
+        var nodes = employees.Select(e => new EmployeeOrgNodeDto(
+            e.Id, 
+            e.FullName, 
+            e.JobTitle, 
+            e.ProfilePhotoUrl, 
+            e.ManagerId, 
+            new List<EmployeeOrgNodeDto>()
+        )).ToList();
+
+        var lookup = nodes.ToDictionary(n => n.Id);
+        var roots = new List<EmployeeOrgNodeDto>();
+
+        foreach (var node in nodes)
+        {
+            if (node.ManagerId.HasValue && lookup.TryGetValue(node.ManagerId.Value, out var manager))
+            {
+                manager.DirectReports.Add(node);
+            }
+            else
+            {
+                roots.Add(node); // Root or manager not found/inactive
+            }
+        }
+
+        return roots;
+    }
+
+    public async Task DeleteAsync(int id, int companyId, int deletedByUserId)
+    {
+        var employee = await _context.Employees
+            .Include(e => e.User)
+            .FirstOrDefaultAsync(e => e.Id == id && e.CompanyId == companyId)
+            ?? throw new InvalidOperationException("Employee not found");
+
+        // Audit before deletion
+        await _auditService.LogAsync(
+            "Employee",
+            employee.Id.ToString(),
+            "Delete",
+            new { Name = employee.FullName, Code = employee.EmployeeCode, Email = employee.Email },
+            deletedByUserId,
+            companyId
+        );
+
+        // Find associated user to delete
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.EmployeeId == employee.Id);
+
+        // Remove employee (Must be removed first as it depends on User via UserId)
+        _context.Employees.Remove(employee);
+        
+        // Remove user if exists and linked
+        if (user != null)
+        {
+            _context.Users.Remove(user);
+        }
+
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task ValidateManagerCycleAsync(int employeeId, int? newManagerId, int companyId)
+    {
+        if (!newManagerId.HasValue) return;
+        if (newManagerId.Value == employeeId) 
+            throw new InvalidOperationException("Employee cannot report to themselves.");
+
+        var currentManagerId = newManagerId;
+        int depth = 0;
+        
+        while (currentManagerId.HasValue && depth < 50)
+        {
+            if (currentManagerId.Value == employeeId)
+            {
+                throw new InvalidOperationException("Circular reporting line detected.");
+            }
+
+            var manager = await _context.Employees
+                .AsNoTracking()
+                .Where(e => e.Id == currentManagerId.Value && e.CompanyId == companyId)
+                .Select(e => new { e.Id, e.ManagerId })
+                .FirstOrDefaultAsync();
+
+            if (manager == null) break; 
+            currentManagerId = manager.ManagerId;
+            depth++;
+        }
+    }
+
+    private static void ValidateThaiCitizenId(string? citizenId)
+    {
+        if (string.IsNullOrWhiteSpace(citizenId)) return;
+        
+        if (citizenId.Length != 13 || !long.TryParse(citizenId, out _))
+        {
+            throw new InvalidOperationException("Thai Citizen ID must be 13 digits.");
+        }
+
+        int sum = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            sum += (citizenId[i] - '0') * (13 - i);
+        }
+
+        int checkDigit = (11 - (sum % 11)) % 10;
+        if (checkDigit != (citizenId[12] - '0'))
+        {
+            throw new InvalidOperationException("Invalid Thai Citizen ID checksum.");
+        }
     }
 }

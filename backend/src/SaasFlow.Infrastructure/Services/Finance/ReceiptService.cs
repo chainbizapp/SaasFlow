@@ -178,7 +178,8 @@ public class ReceiptService : IReceiptService
                 Address = r.Company.Address,
                 TaxId = r.Company.TaxId,
                 Phone = r.Company.Phone,
-                LogoUrl = r.Company.LogoUrl
+                LogoUrl = r.Company.LogoUrl,
+                SignatureUrl = r.Company.SignatureUrl
             } : null,
             Customer = customer != null ? new ReceiptCustomerDto
             {
@@ -197,7 +198,13 @@ public class ReceiptService : IReceiptService
                     ? string.Join(", ", a.Invoice.LineItems.Select(li => li.Description)) 
                     : "",
                 AllocatedAmount = a.AllocatedAmount,
-                WhtDeductedAmount = a.WhtDeductedAmount
+                WhtDeductedAmount = a.WhtDeductedAmount,
+                // Invoice VAT info
+                InvoiceSubtotal = a.Invoice?.Subtotal ?? 0,
+                InvoiceTotalBeforeVat = a.Invoice?.TotalBeforeVat ?? 0,
+                InvoiceVatAmount = a.Invoice?.VatAmount ?? 0,
+                InvoiceVatRate = a.Invoice?.VatRate ?? 0,
+                InvoiceGrandTotal = a.Invoice?.GrandTotal ?? 0
             }).ToList()
         };
     }

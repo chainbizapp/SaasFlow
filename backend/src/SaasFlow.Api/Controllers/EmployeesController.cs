@@ -93,6 +93,15 @@ public class EmployeesController : ControllerBase
         return Ok(new NextCodeResponse { NextCode = nextCode });
     }
 
+    // GET /api/hr/employees/org-chart
+    [HttpGet("org-chart")]
+    public async Task<ActionResult<IEnumerable<EmployeeOrgNodeDto>>> GetOrgChart()
+    {
+        var companyId = GetCompanyId();
+        var chart = await _employeeService.GetOrgChartAsync(companyId);
+        return Ok(chart);
+    }
+
     // POST /api/hr/employees
     [HttpPost]
     public async Task<ActionResult<EmployeeListDto>> Create([FromBody] CreateEmployeeRequest request)
@@ -116,7 +125,19 @@ public class EmployeesController : ControllerBase
                 request.JobTitle,
                 request.JobGrade,
                 request.ManagerId,
-                request.WorkScheduleId
+                request.WorkScheduleId,
+                request.RegisteredAddress,
+                request.FirstNameEn,
+                request.LastNameEn,
+                request.FirstNameTh,
+                request.LastNameTh,
+                request.ThaiCitizenId,
+                request.PassportNumber,
+                request.PassportExpiry,
+                request.Nationality,
+                request.MaritalStatus,
+                request.ProbationEndDate,
+                request.CustomValues
             ), userId);
 
             // Reload with navigation properties
@@ -140,6 +161,7 @@ public class EmployeesController : ControllerBase
         {
             var employee = await _employeeService.UpdateAsync(id, companyId, new EmployeeUpdateDto(
                 request.FullName,
+                request.Email,
                 request.Phone,
                 request.DateOfBirth,
                 request.Gender,
@@ -150,7 +172,19 @@ public class EmployeesController : ControllerBase
                 request.EmploymentType,
                 request.Status,
                 request.ManagerId,
-                request.WorkScheduleId
+                request.WorkScheduleId,
+                request.RegisteredAddress,
+                request.FirstNameEn,
+                request.LastNameEn,
+                request.FirstNameTh,
+                request.LastNameTh,
+                request.ThaiCitizenId,
+                request.PassportNumber,
+                request.PassportExpiry,
+                request.Nationality,
+                request.MaritalStatus,
+                request.ProbationEndDate,
+                request.CustomValues
             ), userId);
 
             var loaded = await _employeeService.GetByIdAsync(employee.Id, companyId);
@@ -159,6 +193,24 @@ public class EmployeesController : ControllerBase
         catch (InvalidOperationException ex)
         {
             return NotFound(new { message = ex.Message });
+        }
+    }
+
+    // DELETE /api/hr/employees/{id}
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> Delete(int id)
+    {
+        var companyId = GetCompanyId();
+        var userId = GetUserId();
+
+        try
+        {
+            await _employeeService.DeleteAsync(id, companyId, userId);
+            return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
     }
 
@@ -178,6 +230,34 @@ public class EmployeesController : ControllerBase
             ), userId);
 
             return NoContent();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    // POST /api/hr/employees/{id}/transition
+    [HttpPost("{id}/transition")]
+    public async Task<ActionResult<EmployeeListDto>> Transition(int id, [FromBody] TransitionStatusDto request)
+    {
+        var companyId = GetCompanyId();
+        var userId = GetUserId();
+
+        try
+        {
+            var employee = await _employeeService.TransitionStatusAsync(id, companyId, new TransitionStatusRequest(
+                request.NewStatus,
+                request.Reason,
+                request.EffectiveDate,
+                request.ProbationEndDate
+            ), userId);
+
+            return Ok(MapToListDto(employee));
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { message = "Employee not found" });
         }
         catch (InvalidOperationException ex)
         {
@@ -332,6 +412,7 @@ public class EmployeesController : ControllerBase
             MimeType = d.MimeType,
             FileSizeBytes = d.FileSizeBytes,
             ExpiryDate = d.ExpiryDate?.ToString("yyyy-MM-dd"),
+            Status = d.Status.ToString(),
             Notes = d.Notes,
             DocumentRequirementId = d.DocumentRequirementId,
             DownloadUrl = $"/api/hr/employees/{id}/documents/{d.Id}/download",
@@ -398,6 +479,7 @@ public class EmployeesController : ControllerBase
                 MimeType = document.MimeType,
                 FileSizeBytes = document.FileSizeBytes,
                 ExpiryDate = document.ExpiryDate?.ToString("yyyy-MM-dd"),
+                Status = document.Status.ToString(),
                 Notes = document.Notes,
                 DocumentRequirementId = document.DocumentRequirementId,
                 DownloadUrl = $"/api/hr/employees/{id}/documents/{document.Id}/download",
@@ -493,6 +575,21 @@ public class EmployeesController : ControllerBase
             DateOfBirth = e.DateOfBirth?.ToString("yyyy-MM-dd"),
             Gender = e.Gender,
             Address = e.Address,
+            RegisteredAddress = e.RegisteredAddress,
+            FirstNameEn = e.FirstNameEn,
+            LastNameEn = e.LastNameEn,
+            FirstNameTh = e.FirstNameTh,
+            LastNameTh = e.LastNameTh,
+            ThaiCitizenId = e.ThaiCitizenId,
+            PassportNumber = e.PassportNumber,
+            PassportExpiry = e.PassportExpiry?.ToString("yyyy-MM-dd"),
+            Nationality = e.Nationality,
+            MaritalStatus = e.MaritalStatus,
+            ProbationEndDate = e.ProbationEndDate?.ToString("yyyy-MM-dd"),
+            CustomValues = e.CustomValues.Where(cv => cv.CustomField != null).ToDictionary(
+                cv => cv.CustomField!.Key,
+                cv => (object?)(cv.ValueText ?? (object?)cv.ValueNumber ?? cv.ValueDate?.ToString("yyyy-MM-dd")) ?? ""
+            ),
             ProfilePhotoUrl = e.ProfilePhotoUrl,
             Department = e.Department?.Name,
             DepartmentId = e.DepartmentId,
@@ -514,7 +611,8 @@ public class EmployeesController : ControllerBase
                 Phone = c.Phone,
                 AlternatePhone = c.AlternatePhone,
                 IsPrimary = c.IsPrimary
-            }).ToList()
+            }).ToList(),
+            DirectReports = e.DirectReports.Select(MapToListDto).ToList()
         };
     }
 
@@ -564,6 +662,18 @@ public class EmployeeDetailDto : EmployeeListDto
     public string? DateOfBirth { get; set; }
     public string? Gender { get; set; }
     public string? Address { get; set; }
+    public string? RegisteredAddress { get; set; }
+    public string? FirstNameEn { get; set; }
+    public string? LastNameEn { get; set; }
+    public string? FirstNameTh { get; set; }
+    public string? LastNameTh { get; set; }
+    public string? ThaiCitizenId { get; set; }
+    public string? PassportNumber { get; set; }
+    public string? PassportExpiry { get; set; }
+    public string? Nationality { get; set; }
+    public string? MaritalStatus { get; set; }
+    public string? ProbationEndDate { get; set; }
+    public Dictionary<string, object> CustomValues { get; set; } = new();
     public string? JobGrade { get; set; }
     public string EmploymentType { get; set; } = string.Empty;
     public string? TerminationDate { get; set; }
@@ -571,7 +681,9 @@ public class EmployeeDetailDto : EmployeeListDto
     public string? ManagerName { get; set; }
     public int? WorkScheduleId { get; set; }
     public string? WorkScheduleName { get; set; }
+
     public List<EmergencyContactDto> EmergencyContacts { get; set; } = new();
+    public List<EmployeeListDto> DirectReports { get; set; } = new();
 }
 
 public class NextCodeResponse
@@ -595,11 +707,24 @@ public class CreateEmployeeRequest
     public string EmploymentType { get; set; } = "FullTime";
     public int? ManagerId { get; set; }
     public int? WorkScheduleId { get; set; }
+    public string? RegisteredAddress { get; set; }
+    public string? FirstNameEn { get; set; }
+    public string? LastNameEn { get; set; }
+    public string? FirstNameTh { get; set; }
+    public string? LastNameTh { get; set; }
+    public string? ThaiCitizenId { get; set; }
+    public string? PassportNumber { get; set; }
+    public DateTime? PassportExpiry { get; set; }
+    public string? Nationality { get; set; }
+    public string? MaritalStatus { get; set; }
+    public DateTime? ProbationEndDate { get; set; }
+    public Dictionary<string, string>? CustomValues { get; set; }
 }
 
 public class UpdateEmployeeRequest
 {
     public string? FullName { get; set; }
+    public string? Email { get; set; }
     public string? Phone { get; set; }
     public DateTime? DateOfBirth { get; set; }
     public string? Gender { get; set; }
@@ -611,6 +736,18 @@ public class UpdateEmployeeRequest
     public string? Status { get; set; }
     public int? ManagerId { get; set; }
     public int? WorkScheduleId { get; set; }
+    public string? RegisteredAddress { get; set; }
+    public string? FirstNameEn { get; set; }
+    public string? LastNameEn { get; set; }
+    public string? FirstNameTh { get; set; }
+    public string? LastNameTh { get; set; }
+    public string? ThaiCitizenId { get; set; }
+    public string? PassportNumber { get; set; }
+    public DateTime? PassportExpiry { get; set; }
+    public string? Nationality { get; set; }
+    public string? MaritalStatus { get; set; }
+    public DateTime? ProbationEndDate { get; set; }
+    public Dictionary<string, string>? CustomValues { get; set; }
 }
 
 public class OffboardRequest
@@ -618,6 +755,14 @@ public class OffboardRequest
     public string SeparationType { get; set; } = string.Empty;
     public DateTime LastWorkingDay { get; set; }
     public string? Notes { get; set; }
+}
+
+public class TransitionStatusDto
+{
+    public string NewStatus { get; set; } = string.Empty;
+    public string? Reason { get; set; }
+    public DateTime? EffectiveDate { get; set; }
+    public DateTime? ProbationEndDate { get; set; }
 }
 
 public class EmergencyContactDto
@@ -647,6 +792,7 @@ public class EmployeeDocumentDto
     public string? MimeType { get; set; }
     public long FileSizeBytes { get; set; }
     public string? ExpiryDate { get; set; }
+    public string Status { get; set; } = string.Empty;
     public string? Notes { get; set; }
     public int? DocumentRequirementId { get; set; }
     public string DownloadUrl { get; set; } = string.Empty;

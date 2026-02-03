@@ -30,4 +30,9 @@ public interface IProjectService
         int companyId, 
         string? search = null,
         int? customerId = null);
+    
+    /// <summary>
+    /// Get projects that are visible in the task board (ShowInTaskBoard = true)
+    /// </summary>
+    Task<IEnumerable<Project>> GetTaskBoardProjectsAsync(int companyId);
 }

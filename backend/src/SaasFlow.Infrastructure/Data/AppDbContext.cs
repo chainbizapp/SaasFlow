@@ -38,6 +38,12 @@ public class AppDbContext : DbContext
     public DbSet<Attendance> Attendances { get; set; } = null!;
     public DbSet<OvertimeRequest> OvertimeRequests { get; set; } = null!;
     public DbSet<WFHRequest> WFHRequests { get; set; } = null!;
+    public DbSet<AuditLog> AuditLogs { get; set; } = null!;
+    public DbSet<CustomFieldDefinition> CustomFieldDefinitions { get; set; } = null!;
+    public DbSet<EmployeeCustomValue> EmployeeCustomValues { get; set; } = null!;
+    public DbSet<AssetAssignment> AssetAssignments { get; set; } = null!;
+    public DbSet<OnboardingChecklist> OnboardingChecklists { get; set; } = null!;
+    public DbSet<ChecklistItem> ChecklistItems { get; set; } = null!;
 
     // Sales Entities
 
@@ -53,6 +59,7 @@ public class AppDbContext : DbContext
 
     // Finance Entities
     public DbSet<Account> Accounts { get; set; } = null!;
+    public DbSet<DocumentFormatConfig> DocumentFormatConfigs { get; set; } = null!;
     public DbSet<DocumentSequence> DocumentSequences { get; set; } = null!;
     public DbSet<ApprovalLog> ApprovalLogs { get; set; } = null!;
     public DbSet<AccountingPeriod> AccountingPeriods { get; set; } = null!;
@@ -477,6 +484,63 @@ public class AppDbContext : DbContext
             .WithMany()
             .HasForeignKey(wr => wr.ApproverId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // AuditLog configuration
+        modelBuilder.Entity<AuditLog>()
+            .HasIndex(a => a.CompanyId);
+        
+        modelBuilder.Entity<AuditLog>()
+            .HasIndex(a => a.EntityId);
+        
+        modelBuilder.Entity<AuditLog>()
+            .HasIndex(a => new { a.EntityName, a.EntityId });
+        
+        modelBuilder.Entity<AuditLog>()
+            .HasOne(a => a.Company)
+            .WithMany()
+            .HasForeignKey(a => a.CompanyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // CustomField configurations
+        modelBuilder.Entity<CustomFieldDefinition>()
+            .HasIndex(cf => new { cf.CompanyId, cf.Key })
+            .IsUnique();
+
+        modelBuilder.Entity<EmployeeCustomValue>()
+            .HasIndex(ecv => new { ecv.EmployeeId, ecv.CustomFieldId })
+            .IsUnique();
+
+        modelBuilder.Entity<EmployeeCustomValue>()
+            .HasOne(ecv => ecv.Employee)
+            .WithMany(e => e.CustomValues)
+            .HasForeignKey(ecv => ecv.EmployeeId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<EmployeeCustomValue>()
+            .HasOne(ecv => ecv.CustomField)
+            .WithMany()
+            .HasForeignKey(ecv => ecv.CustomFieldId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // AssetAssignment configuration
+        modelBuilder.Entity<AssetAssignment>()
+            .HasOne(aa => aa.Employee)
+            .WithMany()
+            .HasForeignKey(aa => aa.EmployeeId)
+            .OnDelete(DeleteBehavior.Restrict); // Don't delete history if employee deleted? Actually Cascade is fine if strictly linked. But Asset might need to be "Returned". Let's restrict to be safe.
+        
+        // Checklist configuration
+        modelBuilder.Entity<OnboardingChecklist>()
+            .HasOne(oc => oc.Employee)
+            .WithMany(e => e.Checklists)
+            .HasForeignKey(oc => oc.EmployeeId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<ChecklistItem>()
+            .HasOne(ci => ci.Checklist)
+            .WithMany(c => c.Items)
+            .HasForeignKey(ci => ci.ChecklistId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         // ========== Sales Entity Configurations ==========
 
@@ -1091,11 +1155,12 @@ public class AppDbContext : DbContext
             .HasForeignKey(jl => jl.JournalEntryId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        modelBuilder.Entity<JournalEntryLine>()
-            .HasOne(jl => jl.Account)
-            .WithMany()
-            .HasForeignKey(jl => jl.AccountId)
-            .OnDelete(DeleteBehavior.Restrict);
+
+
+        // DocumentFormatConfig
+        modelBuilder.Entity<DocumentFormatConfig>()
+            .HasIndex(d => new { d.CompanyId, d.DocumentType })
+            .IsUnique();
 
         // ========== Multi-Company Isolation Filters ==========
         

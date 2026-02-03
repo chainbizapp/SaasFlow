@@ -122,6 +122,10 @@ try
     builder.Services.AddScoped<IHRRequestService, HRRequestService>();
     builder.Services.AddScoped<IDocumentRequirementService, DocumentRequirementService>();
     builder.Services.AddScoped<ICVService, CVService>();
+    builder.Services.AddScoped<IAuditService, AuditService>();
+    builder.Services.AddScoped<ICustomFieldService, CustomFieldService>();
+    builder.Services.AddScoped<IAssetService, AssetService>();
+    builder.Services.AddScoped<IChecklistService, ChecklistService>();
 
     // Register Sales Services
 

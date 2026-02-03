@@ -4,6 +4,7 @@ using SaasFlow.Core.Interfaces.Finance;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
+using System.Globalization;
 
 namespace SaasFlow.Infrastructure.Services.Finance;
 
@@ -115,7 +116,7 @@ public class ReceiptPdfService : IReceiptPdfService
             column.Item().Element(c => ComposeNotes(c, receipt));
             
             // Signatures
-            column.Item().Element(c => ComposeSignatures(c));
+            column.Item().Element(c => ComposeSignatures(c, receipt));
         });
     }
 
@@ -149,8 +150,8 @@ public class ReceiptPdfService : IReceiptPdfService
                     }
                 });
                 
-                // Payment Method on the right (like "Contact Sales" in invoice, but meaningful here)
-                row.RelativeItem().AlignRight().Column(subColumn => 
+                // Payment Method on the right (matching header width)
+                row.ConstantItem(200).Column(subColumn => 
                 {
                     subColumn.Item().Text("Payment Method").Bold().FontSize(9);
                     subColumn.Item().Text(receipt.PaymentMethod.ToString()).FontSize(9);
@@ -172,21 +173,26 @@ public class ReceiptPdfService : IReceiptPdfService
     {
         container.Table(table =>
         {
+            // Exact same column structure as Invoice: No., Description, Qty, Unit, Unit Price, Amount
             table.ColumnsDefinition(columns =>
             {
                 columns.ConstantColumn(30);   // No.
-                columns.RelativeColumn(3);    // Description / Invoice
-                columns.ConstantColumn(80);   // WHT Deducted
-                columns.ConstantColumn(80);   // Amount Paid
+                columns.RelativeColumn(3);    // Description
+                columns.ConstantColumn(50);   // Qty
+                columns.ConstantColumn(50);   // Unit
+                columns.ConstantColumn(80);   // Unit Price
+                columns.ConstantColumn(80);   // Amount
             });
 
-            // Header matching Invoice style
+            // Header - EXACTLY like Invoice
             table.Header(header =>
             {
                 header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("No.").FontColor(Colors.White).FontSize(9);
-                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Description / Invoice No.").FontColor(Colors.White).FontSize(9);
-                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("WHT Deducted").FontColor(Colors.White).FontSize(9).AlignRight();
-                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Amount Paid").FontColor(Colors.White).FontSize(9).AlignRight();
+                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Description").FontColor(Colors.White).FontSize(9);
+                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Qty").FontColor(Colors.White).FontSize(9).AlignRight();
+                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Unit").FontColor(Colors.White).FontSize(9);
+                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Unit Price").FontColor(Colors.White).FontSize(9).AlignRight();
+                header.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Amount").FontColor(Colors.White).FontSize(9).AlignRight();
             });
 
             var index = 1;
@@ -194,16 +200,30 @@ public class ReceiptPdfService : IReceiptPdfService
             {
                 var bgColor = index % 2 == 0 ? Colors.Grey.Lighten5 : Colors.White;
                 
+                // No.
                 table.Cell().Background(bgColor).Padding(5).Text(index.ToString()).FontSize(9);
+                
+                // Description (show invoice description or invoice number)
                 table.Cell().Background(bgColor).Padding(5).Column(col => 
                 {
                     col.Item().Text($"Invoice #{item.InvoiceNumber}").FontSize(9).Bold();
                     if (!string.IsNullOrEmpty(item.InvoiceDescription))
                     {
-                         col.Item().Text(item.InvoiceDescription).FontSize(8).FontColor(Colors.Grey.Darken1);
+                        col.Item().Text(item.InvoiceDescription).FontSize(8).FontColor(Colors.Grey.Darken1);
                     }
                 });
-                table.Cell().Background(bgColor).Padding(5).Text(item.WhtDeductedAmount > 0 ? item.WhtDeductedAmount.ToString("N2") : "-").FontSize(9).AlignRight();
+                
+                // Qty (always 1 for payment)
+                table.Cell().Background(bgColor).Padding(5).Text("1").FontSize(9).AlignRight();
+                
+                // Unit
+                table.Cell().Background(bgColor).Padding(5).Text("Payment").FontSize(9);
+                
+                // Unit Price (show allocated amount as unit price, or WHT if deducted)
+                var unitPrice = item.AllocatedAmount;
+                table.Cell().Background(bgColor).Padding(5).Text(unitPrice.ToString("N2")).FontSize(9).AlignRight();
+                
+                // Amount (same as unit price for qty=1)
                 table.Cell().Background(bgColor).Padding(5).Text(item.AllocatedAmount.ToString("N2")).FontSize(9).AlignRight();
                 
                 index++;
@@ -223,7 +243,7 @@ public class ReceiptPdfService : IReceiptPdfService
                 column.Item().Text(_numberToWords.ConvertToThai(receipt.TotalReceivedAmount, "THB")).FontSize(7);
             });
 
-            // Totals table
+            // Totals table - Matching Invoice layout exactly
             row.RelativeItem(1).AlignRight().Table(table =>
             {
                 table.ColumnsDefinition(columns =>
@@ -232,15 +252,33 @@ public class ReceiptPdfService : IReceiptPdfService
                     columns.ConstantColumn(100);
                 });
 
+                // Get totals from linked invoices
+                var totalSubtotal = receipt.Allocations.Sum(a => a.InvoiceSubtotal);
+                var totalBeforeVat = receipt.Allocations.Sum(a => a.InvoiceTotalBeforeVat);
+                var totalVat = receipt.Allocations.Sum(a => a.InvoiceVatAmount);
                 var totalWht = receipt.Allocations.Sum(a => a.WhtDeductedAmount);
 
+                // Subtotal row
+                table.Cell().Padding(3).Text("Subtotal:").AlignRight();
+                table.Cell().Padding(3).Text($"{totalSubtotal:N2} THB").AlignRight();
+
+                // Before VAT row
+                table.Cell().Padding(3).Text("Before VAT:").AlignRight();
+                table.Cell().Padding(3).Text($"{totalBeforeVat:N2} THB").AlignRight();
+
+                // VAT row
+                table.Cell().Padding(3).Text("VAT:").AlignRight();
+                table.Cell().Padding(3).Text($"{totalVat:N2} THB").AlignRight();
+
+                // WHT row (if any)
                 if (totalWht > 0)
                 {
-                     table.Cell().Padding(3).Text("Total WHT:").AlignRight();
-                     table.Cell().Padding(3).Text($"{totalWht:N2}").AlignRight();
+                    table.Cell().Padding(3).Text("WHT Deducted:").AlignRight();
+                    table.Cell().Padding(3).Text($"-{totalWht:N2}").AlignRight().FontColor(Colors.Red.Medium);
                 }
 
-                table.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Total Received:").Bold().FontColor(Colors.White).AlignRight();
+                // Grand Total row (matching Invoice style)
+                table.Cell().Background(Colors.Blue.Darken2).Padding(5).Text("Grand Total:").Bold().FontColor(Colors.White).AlignRight();
                 table.Cell().Background(Colors.Blue.Darken2).Padding(5).Text($"{receipt.TotalReceivedAmount:N2} THB").Bold().FontColor(Colors.White).AlignRight();
             });
         });
@@ -259,13 +297,17 @@ public class ReceiptPdfService : IReceiptPdfService
         }
     }
 
-    private void ComposeSignatures(IContainer container)
+    private void ComposeSignatures(IContainer container, ReceiptDto receipt)
     {
         container.PaddingTop(30).Row(row =>
         {
             row.RelativeItem().Column(column =>
             {
-                column.Item().Text("Collector").Bold().FontSize(11);
+                column.Item().Text(text => 
+                {
+                    text.Span("Collector").Bold().FontSize(11);
+                    text.Span(" (cash only)").FontSize(8).FontColor(Colors.Grey.Darken1);
+                });
                 column.Item().Height(50);
                 column.Item().LineHorizontal(1);
                 column.Item().Text("Authorized Signature").FontSize(10);
@@ -277,10 +319,35 @@ public class ReceiptPdfService : IReceiptPdfService
             row.RelativeItem().Column(column =>
             {
                 column.Item().Text("Receiver (Company)").Bold().FontSize(11);
-                column.Item().Height(50);
+                
+                // Display signature image if available
+                if (!string.IsNullOrEmpty(receipt.Company?.SignatureUrl))
+                {
+                    try 
+                    {
+                        var fullSignaturePath = Path.Combine(_webRootPath, receipt.Company.SignatureUrl.TrimStart('/'));
+                        if (File.Exists(fullSignaturePath))
+                        {
+                            column.Item().Height(50).Image(fullSignaturePath).FitHeight();
+                        }
+                        else
+                        {
+                            column.Item().Height(50); // Empty space if file not found
+                        }
+                    }
+                    catch 
+                    { 
+                        column.Item().Height(50); // Empty space on error
+                    }
+                }
+                else
+                {
+                    column.Item().Height(50); // Empty space for manual signature
+                }
+                
                 column.Item().LineHorizontal(1);
                 column.Item().Text("Authorized Signature").FontSize(10);
-                column.Item().Text("Date: ________________________").FontSize(9);
+                column.Item().Text($"Date: {receipt.ReceiptDate.ToString("dd MMMM yyyy", CultureInfo.InvariantCulture)}").FontSize(9);
             });
         });
     }

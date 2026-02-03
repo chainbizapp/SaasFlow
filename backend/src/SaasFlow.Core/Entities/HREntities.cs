@@ -14,10 +14,13 @@ public enum EmploymentType
 
 public enum EmployeeStatus
 {
+    Onboarding,
     Active,
     OnLeave,
     Probation,
     Suspended,
+    Resigned,
+    Terminated,
     Inactive
 }
 
@@ -67,6 +70,32 @@ public enum DocumentType
     Certificate,
     Photo,
     Other
+}
+
+public enum DocumentLifecycleStatus
+{
+    Active,
+    Expired,
+    Superseded
+}
+
+public enum CustomFieldType
+{
+    Text,
+    Number,
+    Date,
+    Boolean,
+    Dropdown,
+    File,
+    EntityRef
+}
+
+public enum AssetStatus
+{
+    Assigned,
+    Returned,
+    Lost,
+    Damaged
 }
 
 #endregion
@@ -141,6 +170,28 @@ public class Employee
     [MaxLength(100)]
     public string FullName { get; set; } = string.Empty;
     
+    // Identity - Extended
+    [MaxLength(100)]
+    public string? FirstNameEn { get; set; }
+    [MaxLength(100)]
+    public string? LastNameEn { get; set; }
+    [MaxLength(100)]
+    public string? FirstNameTh { get; set; }
+    [MaxLength(100)]
+    public string? LastNameTh { get; set; }
+    
+    [MaxLength(13)]
+    public string? ThaiCitizenId { get; set; }
+    [MaxLength(50)]
+    public string? PassportNumber { get; set; }
+    public DateTime? PassportExpiry { get; set; }
+    
+    [MaxLength(100)]
+    public string? Nationality { get; set; } // Expanded from 2
+    
+    [MaxLength(20)]
+    public string? MaritalStatus { get; set; } // Single, Married, etc.
+    
     [MaxLength(255)]
     public string? Email { get; set; }  // Mirrors User.Email
     
@@ -153,7 +204,10 @@ public class Employee
     public string? Gender { get; set; }  // Male, Female, Other
     
     [MaxLength(500)]
-    public string? Address { get; set; }
+    public string? Address { get; set; } // Acts as Current Address
+    
+    [MaxLength(500)]
+    public string? RegisteredAddress { get; set; }
     
     [MaxLength(500)]
     public string? ProfilePhotoUrl { get; set; }
@@ -172,6 +226,15 @@ public class Employee
     public DateTime HireDate { get; set; }
     
     public DateTime? TerminationDate { get; set; }
+    
+    public DateTime? LastWorkingDay { get; set; }
+    public DateTime? ResignationDate { get; set; }
+    [MaxLength(500)]
+    public string? ReasonForLeaving { get; set; }
+    
+    public DateTime? ProbationEndDate { get; set; }
+    [MaxLength(20)]
+    public string? ProbationStatus { get; set; } // Passed, Extended, Failed
     
     [Required]
     [MaxLength(20)]
@@ -201,6 +264,8 @@ public class Employee
     public ICollection<Attendance> AttendanceRecords { get; set; } = new List<Attendance>();
     public ICollection<OvertimeRequest> OvertimeRequests { get; set; } = new List<OvertimeRequest>();
     public ICollection<WFHRequest> WFHRequests { get; set; } = new List<WFHRequest>();
+    public ICollection<EmployeeCustomValue> CustomValues { get; set; } = new List<EmployeeCustomValue>();
+    public ICollection<OnboardingChecklist> Checklists { get; set; } = new List<OnboardingChecklist>();
 }
 
 #endregion
@@ -282,6 +347,8 @@ public class EmployeeDocument
 
     public int? DocumentRequirementId { get; set; }
     public DocumentRequirement? DocumentRequirement { get; set; }
+
+    public DocumentLifecycleStatus Status { get; set; } = DocumentLifecycleStatus.Active;
 }
 
 #endregion
@@ -500,6 +567,79 @@ public class WFHRequest
     public string? ApproverComments { get; set; }
     
     public DateTime RequestedAt { get; set; } = DateTime.UtcNow;
+}
+
+#endregion
+
+#region CustomFields
+
+public class CustomFieldDefinition
+{
+    public int Id { get; set; }
+    [Required]
+    public int CompanyId { get; set; }
+    public Company? Company { get; set; }
+    [Required]
+    [MaxLength(100)]
+    public string Name { get; set; } = string.Empty;
+    [Required]
+    [MaxLength(50)]
+    public string Key { get; set; } = string.Empty;
+    public CustomFieldType FieldType { get; set; }
+    public string? Options { get; set; } // JSON list of options
+    public bool IsRequired { get; set; }
+    [MaxLength(50)]
+    public string TargetEntity { get; set; } = "Employee";
+    public bool IsActive { get; set; } = true;
+}
+
+public class EmployeeCustomValue
+{
+    public int Id { get; set; }
+    public int EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
+    public int CustomFieldId { get; set; }
+    public CustomFieldDefinition? CustomField { get; set; }
+    public string? ValueText { get; set; }
+    public decimal? ValueNumber { get; set; }
+    public DateTime? ValueDate { get; set; }
+}
+
+#endregion
+
+#region Checklists
+
+public class OnboardingChecklist
+{
+    public int Id { get; set; }
+    public int CompanyId { get; set; } // Denormalized for query ease and tenant isolation
+    public int EmployeeId { get; set; }
+    public Employee? Employee { get; set; }
+    [Required]
+    [MaxLength(100)]
+    public string Title { get; set; } = string.Empty;
+    [MaxLength(20)]
+    public string Status { get; set; } = "Pending";
+    public int Progress { get; set; } // 0-100
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? CompletedAt { get; set; }
+    
+    public ICollection<ChecklistItem> Items { get; set; } = new List<ChecklistItem>();
+}
+
+public class ChecklistItem
+{
+    public int Id { get; set; }
+    public int ChecklistId { get; set; }
+    public OnboardingChecklist? Checklist { get; set; }
+    [Required]
+    [MaxLength(200)]
+    public string Description { get; set; } = string.Empty;
+    public bool IsCompleted { get; set; }
+    public DateTime? CompletedAt { get; set; }
+    public int? CompletedByUserId { get; set; }
+    [MaxLength(20)]
+    public string? DependencyType { get; set; } // Asset, Document, Access
 }
 
 #endregion

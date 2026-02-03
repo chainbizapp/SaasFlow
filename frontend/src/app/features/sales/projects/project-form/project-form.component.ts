@@ -53,7 +53,8 @@ export class ProjectFormComponent implements OnInit {
       value: [0, [Validators.min(0)]],
       status: [ProjectStatus.New],
       description: [''],
-      tags: [''] // Comma separated
+      tags: [''], // Comma separated
+      showInTaskBoard: [false]
     });
   }
 
@@ -84,7 +85,8 @@ export class ProjectFormComponent implements OnInit {
       value: p.value,
       status: p.status,
       description: p.description,
-      tags: this.parseTags(p.tags)
+      tags: this.parseTags(p.tags),
+      showInTaskBoard: p.showInTaskBoard
     });
   }
 
@@ -116,7 +118,8 @@ export class ProjectFormComponent implements OnInit {
         value: val.value,
         status: val.status,
         description: val.description,
-        tags: tagsJson
+        tags: tagsJson,
+        showInTaskBoard: val.showInTaskBoard
       };
 
       this.projectService.update(this.projectId()!, request).subscribe({
@@ -134,7 +137,8 @@ export class ProjectFormComponent implements OnInit {
         endDate: val.endDate || undefined,
         value: val.value,
         description: val.description,
-        tags: tagsJson
+        tags: tagsJson,
+        showInTaskBoard: val.showInTaskBoard
       };
 
       this.projectService.create(request).subscribe({

@@ -270,9 +270,9 @@ export class BoardComponent implements OnInit {
   }
 
   loadProjects() {
-    // Load projects for filter
-    this.projectService.getList(1, 100).subscribe(res => {
-      this.projects = res.items.map(p => p.name);
+    // Load only projects that are marked for task board visibility
+    this.projectService.getTaskBoardProjects().subscribe(res => {
+      this.projects = res.map(p => p.name);
     });
   }
 

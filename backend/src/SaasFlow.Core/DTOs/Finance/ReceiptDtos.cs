@@ -26,6 +26,7 @@ public class ReceiptCompanyDto
     public string? TaxId { get; set; }
     public string? Phone { get; set; }
     public string? LogoUrl { get; set; }
+    public string? SignatureUrl { get; set; }
 }
 
 public class ReceiptCustomerDto
@@ -45,6 +46,13 @@ public class ReceiptAllocationDto
     public string InvoiceDescription { get; set; } = string.Empty;
     public decimal AllocatedAmount { get; set; }
     public decimal WhtDeductedAmount { get; set; }
+    
+    // Invoice VAT info for PDF display
+    public decimal InvoiceSubtotal { get; set; }
+    public decimal InvoiceTotalBeforeVat { get; set; }
+    public decimal InvoiceVatAmount { get; set; }
+    public decimal InvoiceVatRate { get; set; }
+    public decimal InvoiceGrandTotal { get; set; }
 }
 
 public class CreateReceiptRequest

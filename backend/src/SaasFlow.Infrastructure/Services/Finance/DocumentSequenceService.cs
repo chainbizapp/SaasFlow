@@ -3,6 +3,7 @@ using SaasFlow.Core.Enums;
 using SaasFlow.Core.Interfaces.Finance;
 using SaasFlow.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace SaasFlow.Infrastructure.Services.Finance;
 
@@ -17,43 +18,91 @@ public class DocumentSequenceService : IDocumentSequenceService
 
     public async Task<string> GetNextNumberAsync(int companyId, FinanceDocumentType type, DateTime transactionDate)
     {
-        var year = transactionDate.Year;
+        // 1. Get Configuration
+        var config = await _context.Set<DocumentFormatConfig>()
+            .FirstOrDefaultAsync(c => c.CompanyId == companyId && c.DocumentType == type);
+
+        string prefix;
+        string separator = "-";
+        string dateFormat = "yyyy";
+        int runningLength = 4;
         
-        // Find existing sequence
+        if (config != null)
+        {
+            prefix = config.Prefix;
+            separator = config.Separator ?? "";
+            dateFormat = config.DateFormat;
+            runningLength = config.RunningLength;
+        }
+        else
+        {
+            prefix = await GetDefaultPrefixAsync(companyId, type);
+        }
+
+        // 2. Determine Period (Year vs Month)
+        // If format contains 'M' (Month), we assume monthly running numbers
+        bool isMonthly = dateFormat.Contains("M");
+        int periodKey = isMonthly 
+            ? transactionDate.Year * 100 + transactionDate.Month 
+            : transactionDate.Year;
+
+        // 3. Find existing sequence for this period
         var sequence = await _context.Set<DocumentSequence>()
-            .FirstOrDefaultAsync(s => s.CompanyId == companyId && s.DocumentType == type && s.Year == year);
+            .FirstOrDefaultAsync(s => s.CompanyId == companyId && s.DocumentType == type && s.Year == periodKey);
 
         if (sequence == null)
         {
-            // Create new sequence if missing for this year
-            var prefix = await GetDefaultPrefixAsync(companyId, type);
+            // Create new sequence
             sequence = new DocumentSequence
             {
                 CompanyId = companyId,
                 DocumentType = type,
-                Year = year,
+                Year = periodKey,
                 Prefix = prefix,
                 LastNumber = 0
             };
             _context.Set<DocumentSequence>().Add(sequence);
         }
+        else
+        {
+            // Update prefix if it changed in config (optional, but good practice)
+            if (sequence.Prefix != prefix)
+                sequence.Prefix = prefix;
+        }
 
-        // Increment and return formatted number
-        // Note: Actual DB concurrency should be handled by transaction serialization or optimistic locking in a real high-volume system.
-        // Here we rely on the DbContext transaction scope if called within one, or simple updates.
-        // For strict gap-less numbering, serialization is required.
-        var number = sequence.GetNextNumber();
+        // 4. Increment
+        sequence.LastNumber++;
         
-        // If this is a standalone operation, we must save.
-        // But usually this service is called within a larger transaction (creating invoice).
-        // For safety, we DO NOT save changes here to allow the caller to save as part of their atomic unit of work.
-        // However, if the caller expects a number and then saves, it might be fine.
-        // Wait, if we assume DI scope is mostly scoped and DbContext is shared, 
-        // calling SaveChanges here might commit incomplete transaction if called inside another service.
-        // But sequence numbers usually need to be "reserved". 
-        // For MVP, we'll increment in memory attached to context, and caller calls SaveChanges.
+        // 5. Format Output
+        string datePart = string.IsNullOrEmpty(dateFormat) ? "" : transactionDate.ToString(dateFormat, CultureInfo.InvariantCulture);
+        string numberPart = sequence.LastNumber.ToString($"D{runningLength}");
         
-        return number;
+        // Format: {Prefix}{DatePart}{Separator}{Number}
+        // If DatePart is empty, maybe skip separator? Usually YES.
+        // But if Separator is inside config, we use it.
+        
+        // Adjust for cases:
+        // INV-2026-0001 (Prefix=INV, Date=2026, Sep=-)
+        // INV202601-0001 (Prefix=INV, Date=202601, Sep=-)
+        
+        string result;
+        if (string.IsNullOrEmpty(datePart))
+        {
+             result = $"{prefix}{separator}{numberPart}";
+        }
+        else
+        {
+             // If prefix is empty, don't double separator
+             if (string.IsNullOrEmpty(prefix))
+                 result = $"{datePart}{separator}{numberPart}";
+             else
+                 // Use Separator only between Date and Number? Or Prefix and Date?
+                 // Standard pattern: PREFIX + DATE + SEPARATOR + NUMBER
+                 // e.g. INV2026-001
+                 result = $"{prefix}{datePart}{separator}{numberPart}";
+        }
+
+        return result;
     }
 
     public async Task SetPrefixAsync(int companyId, FinanceDocumentType type, string prefix)

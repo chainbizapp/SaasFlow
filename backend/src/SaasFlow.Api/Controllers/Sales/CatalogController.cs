@@ -15,10 +15,12 @@ namespace SaasFlow.Api.Controllers.Sales;
 public class CatalogController : ControllerBase
 {
     private readonly ICatalogService _catalogService;
+    private readonly IWebHostEnvironment _environment;
 
-    public CatalogController(ICatalogService catalogService)
+    public CatalogController(ICatalogService catalogService, IWebHostEnvironment environment)
     {
         _catalogService = catalogService;
+        _environment = environment;
     }
 
     private int GetUserId() => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -185,11 +187,8 @@ public class CatalogController : ControllerBase
 
         // Save file (in real app, use cloud storage or proper file service)
         // For this demo/monolith, we save to wwwroot/uploads/catalog
-        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "catalog");
-        if (!Directory.Exists(uploadsFolder))
-        {
-            Directory.CreateDirectory(uploadsFolder);
-        }
+        var uploadsFolder = Path.Combine(_environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot"), "uploads", companyId.ToString(), "catalog");
+        Directory.CreateDirectory(uploadsFolder);
 
         var uniqueFileName = $"{Guid.NewGuid()}_{file.FileName}";
         var filePath = Path.Combine(uploadsFolder, uniqueFileName);
@@ -199,7 +198,7 @@ public class CatalogController : ControllerBase
             await file.CopyToAsync(stream);
         }
 
-        var relativePath = $"/uploads/catalog/{uniqueFileName}";
+        var relativePath = $"/uploads/{companyId}/catalog/{uniqueFileName}";
         
         try
         {

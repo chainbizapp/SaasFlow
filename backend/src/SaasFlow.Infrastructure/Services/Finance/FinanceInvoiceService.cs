@@ -193,6 +193,7 @@ public class FinanceInvoiceService : IFinanceInvoiceService
         existing.ContactPhone = invoice.ContactPhone;
         existing.ContactEmail = invoice.ContactEmail;
         existing.ReferenceNo = invoice.ReferenceNo;
+        existing.PoNumber = invoice.PoNumber;
         existing.CustomerId = invoice.CustomerId;
         existing.VatRate = invoice.VatRate;
         existing.VatMode = invoice.VatMode;
@@ -250,14 +251,23 @@ public class FinanceInvoiceService : IFinanceInvoiceService
          await _context.SaveChangesAsync();
     }
 
-    public async Task UpdatePoDocumentAsync(int id, string? path)
+    public async Task UpdatePoDocumentAsync(int id, string? path, string? poNumber = null)
     {
         var invoice = await _context.FinanceInvoices.FindAsync(id);
         if (invoice == null) throw new KeyNotFoundException("Invoice not found");
         
         // Allow updating PO document at any stage (except maybe Cancelled?)
         // For now, allow all.
-        invoice.PoDocumentPath = path;
+        if (path != null) 
+        {
+            invoice.PoDocumentPath = path;
+        }
+
+        if (poNumber != null)
+        {
+             invoice.PoNumber = poNumber;
+        }
+
         invoice.UpdatedAt = DateTime.UtcNow;
         // invoice.UpdatedById = ... (if we had userId passed)
         

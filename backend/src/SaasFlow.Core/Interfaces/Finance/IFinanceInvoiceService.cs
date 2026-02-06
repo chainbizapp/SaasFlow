@@ -11,6 +11,6 @@ public interface IFinanceInvoiceService
     Task<IEnumerable<FinanceInvoice>> GetListAsync(DocumentStatus? status = null, int? customerId = null);
     Task<FinanceInvoice> UpdateAsync(FinanceInvoice invoice);
     Task UpdateStatusAsync(int id, DocumentStatus status, int userId);
-    Task UpdatePoDocumentAsync(int id, string? path);
+    Task UpdatePoDocumentAsync(int id, string? path, string? poNumber = null);
     Task DeleteAsync(int id); // Soft delete or Cancel
 }

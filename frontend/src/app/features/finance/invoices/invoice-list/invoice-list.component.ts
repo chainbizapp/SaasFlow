@@ -26,6 +26,7 @@ import { DocumentStatusBadgeComponent } from '../../shared/components/document-s
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Number</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">PO No.</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
               <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
               <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
@@ -39,6 +40,9 @@ import { DocumentStatusBadgeComponent } from '../../shared/components/document-s
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                  {{ inv.issueDate | date:'dd MMM yyyy' }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                 {{ inv.poNumber || '-' }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
                  {{ inv.customer?.companyName || 'Customer #' + inv.customerId }}

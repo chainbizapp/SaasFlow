@@ -48,3 +48,4 @@ logs/
 deploy.sh
 backend/src/SaasFlow.Api/appsettings.json
 backend/src/SaasFlow.Api/appsettings.json
+backend/src/SaasFlow.Api/wwwroot/uploads/

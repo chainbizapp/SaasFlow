@@ -57,6 +57,9 @@ public class ReceiptService : IReceiptService
                 ReferenceNo = request.ReferenceNo,
                 PaymentMethod = request.PaymentMethod,
                 Notes = request.Notes,
+                BankName = request.BankName,
+                BankBranch = request.BankBranch,
+                ChequeDate = request.ChequeDate,
                 TotalReceivedAmount = totalReceived,
                 Status = DocumentStatus.Issued,
                 CreatedById = userId,
@@ -118,6 +121,33 @@ public class ReceiptService : IReceiptService
         }
     }
 
+    public async Task<ReceiptDto> UpdateAsync(int id, UpdateReceiptRequest request)
+    {
+        var companyId = _companyAccessor.CompanyId;
+        var userId = int.Parse(_currentUserService.UserId!);
+
+        var receipt = await _context.Receipts
+            .Include(r => r.Allocations)
+            .FirstOrDefaultAsync(r => r.Id == id && r.CompanyId == companyId);
+
+        if (receipt == null) throw new KeyNotFoundException($"Receipt {id} not found");
+
+        receipt.ReceiptDate = request.ReceiptDate;
+        receipt.ReferenceNo = request.ReferenceNo;
+        receipt.PaymentMethod = request.PaymentMethod;
+        receipt.Notes = request.Notes;
+        receipt.BankName = request.BankName;
+        receipt.BankBranch = request.BankBranch;
+        receipt.ChequeDate = request.ChequeDate;
+
+        receipt.UpdatedAt = DateTime.UtcNow;
+        receipt.UpdatedById = userId;
+
+        await _context.SaveChangesAsync();
+
+        return await GetByIdAsync(id) ?? throw new Exception("Failed to retrieve updated receipt");
+    }
+
     public async Task<ReceiptDto?> GetByIdAsync(int id)
     {
         var companyId = _companyAccessor.CompanyId;
@@ -170,6 +200,9 @@ public class ReceiptService : IReceiptService
             ReferenceNo = r.ReferenceNo,
             PaymentMethod = r.PaymentMethod,
             Notes = r.Notes,
+            BankName = r.BankName,
+            BankBranch = r.BankBranch,
+            ChequeDate = r.ChequeDate,
             TotalReceivedAmount = r.TotalReceivedAmount,
             Status = r.Status,
             Company = r.Company != null ? new ReceiptCompanyDto
@@ -199,6 +232,9 @@ public class ReceiptService : IReceiptService
                     : "",
                 AllocatedAmount = a.AllocatedAmount,
                 WhtDeductedAmount = a.WhtDeductedAmount,
+                InvoiceReferenceNo = a.Invoice?.ReferenceNo,
+                InvoicePoNumber = a.Invoice?.PoNumber,
+                InvoiceDueDate = a.Invoice?.DueDate,
                 // Invoice VAT info
                 InvoiceSubtotal = a.Invoice?.Subtotal ?? 0,
                 InvoiceTotalBeforeVat = a.Invoice?.TotalBeforeVat ?? 0,

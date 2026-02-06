@@ -164,7 +164,8 @@ public class CompanyController : CompanyScopedController
         if (company == null) return NotFound();
 
         // Create uploads directory if not exists
-        var uploadsDir = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), "uploads", "logos");
+        var webRootPath = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
+        var uploadsDir = Path.Combine(webRootPath, "uploads", CurrentCompanyId.ToString(), "logos");
         Directory.CreateDirectory(uploadsDir);
 
         // Generate unique filename
@@ -175,7 +176,7 @@ public class CompanyController : CompanyScopedController
         // Delete old logo if exists
         if (!string.IsNullOrEmpty(company.LogoUrl))
         {
-            var oldPath = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), company.LogoUrl.TrimStart('/'));
+            var oldPath = Path.Combine(webRootPath, company.LogoUrl.TrimStart('/'));
             if (System.IO.File.Exists(oldPath))
                 System.IO.File.Delete(oldPath);
         }
@@ -187,7 +188,7 @@ public class CompanyController : CompanyScopedController
         }
 
         // Update company
-        company.LogoUrl = $"/uploads/logos/{fileName}";
+        company.LogoUrl = $"/uploads/{CurrentCompanyId}/logos/{fileName}";
         await _context.SaveChangesAsync();
 
         return Ok(new UploadLogoResponse { LogoUrl = company.LogoUrl });
@@ -205,7 +206,8 @@ public class CompanyController : CompanyScopedController
 
         if (!string.IsNullOrEmpty(company.LogoUrl))
         {
-            var filePath = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), company.LogoUrl.TrimStart('/'));
+            var webRootPath = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
+            var filePath = Path.Combine(webRootPath, company.LogoUrl.TrimStart('/'));
             if (System.IO.File.Exists(filePath))
                 System.IO.File.Delete(filePath);
         }
@@ -239,7 +241,8 @@ public class CompanyController : CompanyScopedController
         if (company == null) return NotFound();
 
         // Create uploads directory if not exists
-        var uploadsDir = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), "uploads", "signatures");
+        var webRootPath = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
+        var uploadsDir = Path.Combine(webRootPath, "uploads", CurrentCompanyId.ToString(), "signatures");
         Directory.CreateDirectory(uploadsDir);
 
         // Generate unique filename
@@ -250,7 +253,7 @@ public class CompanyController : CompanyScopedController
         // Delete old signature if exists
         if (!string.IsNullOrEmpty(company.SignatureUrl))
         {
-            var oldPath = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), company.SignatureUrl.TrimStart('/'));
+            var oldPath = Path.Combine(webRootPath, company.SignatureUrl.TrimStart('/'));
             if (System.IO.File.Exists(oldPath))
                 System.IO.File.Delete(oldPath);
         }
@@ -262,7 +265,7 @@ public class CompanyController : CompanyScopedController
         }
 
         // Update company
-        company.SignatureUrl = $"/uploads/signatures/{fileName}";
+        company.SignatureUrl = $"/uploads/{CurrentCompanyId}/signatures/{fileName}";
         await _context.SaveChangesAsync();
 
         return Ok(new UploadSignatureResponse { SignatureUrl = company.SignatureUrl });
@@ -280,7 +283,8 @@ public class CompanyController : CompanyScopedController
 
         if (!string.IsNullOrEmpty(company.SignatureUrl))
         {
-            var filePath = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), company.SignatureUrl.TrimStart('/'));
+            var webRootPath = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
+            var filePath = Path.Combine(webRootPath, company.SignatureUrl.TrimStart('/'));
             if (System.IO.File.Exists(filePath))
                 System.IO.File.Delete(filePath);
         }

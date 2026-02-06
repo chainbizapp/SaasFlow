@@ -6,6 +6,7 @@ namespace SaasFlow.Core.Interfaces.Finance;
 public interface IReceiptService
 {
     Task<ReceiptDto> CreateAsync(CreateReceiptRequest request);
+    Task<ReceiptDto> UpdateAsync(int id, UpdateReceiptRequest request);
     Task<ReceiptDto?> GetByIdAsync(int id);
     Task<List<ReceiptDto>> GetListAsync();
     

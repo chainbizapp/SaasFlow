@@ -52,4 +52,12 @@ public class ReceiptsController : ControllerBase
         var receipt = await _receiptService.CreateAsync(request);
         return CreatedAtAction(nameof(GetById), new { id = receipt.Id }, receipt);
     }
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult<ReceiptDto>> Update(int id, [FromBody] UpdateReceiptRequest request)
+    {
+         // Usually we validate id matches request if it was in body, but here it's purely by path.
+         var receipt = await _receiptService.UpdateAsync(id, request);
+         return Ok(receipt);
+    }
 }

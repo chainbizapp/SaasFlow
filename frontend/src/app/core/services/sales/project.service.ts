@@ -19,7 +19,8 @@ export class ProjectService {
         customerId?: number,
         search?: string,
         sortBy?: string,
-        sortDescending = false
+        sortDescending = false,
+        showInTaskBoard?: boolean
     ): Observable<ProjectListResponse> {
         let params = new HttpParams()
             .set('page', page)
@@ -30,6 +31,7 @@ export class ProjectService {
         if (customerId) params = params.set('customerId', customerId);
         if (search) params = params.set('search', search);
         if (sortBy) params = params.set('sortBy', sortBy);
+        if (showInTaskBoard !== undefined) params = params.set('showInTaskBoard', showInTaskBoard);
 
         return this.http.get<ProjectListResponse>(this.apiUrl, { params });
     }

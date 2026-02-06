@@ -21,6 +21,14 @@ public class Receipt
     public string? ReferenceNo { get; set; } // Cheque No, Transfer Ref
     
     public PaymentMethod PaymentMethod { get; set; }
+
+    [MaxLength(100)]
+    public string? BankName { get; set; }
+
+    [MaxLength(100)]
+    public string? BankBranch { get; set; }
+
+    public DateTime? ChequeDate { get; set; }
     
     [MaxLength(1000)]
     public string? Notes { get; set; }
@@ -35,10 +43,13 @@ public class Receipt
     // Audit
     public int CreatedById { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public int? UpdatedById { get; set; }
+    public DateTime? UpdatedAt { get; set; }
     
     // Navigation
     public Company Company { get; set; } = null!;
     public User CreatedBy { get; set; } = null!;
+    public User? UpdatedBy { get; set; }
     
     public ICollection<ReceiptAllocation> Allocations { get; set; } = new List<ReceiptAllocation>();
 }

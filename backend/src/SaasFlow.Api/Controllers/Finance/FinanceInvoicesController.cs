@@ -35,39 +35,43 @@ public class FinanceInvoicesController : ControllerBase
     // ... existing methods ...
 
     [HttpPost("{id}/po-document")]
-    public async Task<IActionResult> UploadPoDocument(int id, IFormFile file)
+    public async Task<IActionResult> UploadPoDocument(int id, IFormFile? file, [FromForm] string? poNumber)
     {
-        if (file == null || file.Length == 0)
-            return BadRequest("No file uploaded");
-
         var invoice = await _invoiceService.GetByIdAsync(id);
         if (invoice == null) return NotFound();
         if (invoice.CompanyId != _currentUserService.CompanyId) return NotFound();
 
-        // 5MB limit
-        if (file.Length > 5 * 1024 * 1024)
-            return BadRequest("File size must be less than 5MB");
-            
-        var allowedTypes = new[] { "application/pdf", "image/jpeg", "image/png", "image/webp" };
-        if (!allowedTypes.Contains(file.ContentType))
-             return BadRequest("Invalid file type. Allowed: PDF, JPEG, PNG, WebP");
+        string? relativePath = null;
 
-        var uploadsDir = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), "uploads", "finance", "po");
-        Directory.CreateDirectory(uploadsDir);
-
-        var extension = Path.GetExtension(file.FileName);
-        var fileName = $"po_{invoice.Id}_{Guid.NewGuid():N}{extension}";
-        var filePath = Path.Combine(uploadsDir, fileName);
-
-        using (var stream = new FileStream(filePath, FileMode.Create))
+        if (file != null && file.Length > 0)
         {
-            await file.CopyToAsync(stream);
+            // 5MB limit
+            if (file.Length > 5 * 1024 * 1024)
+                return BadRequest("File size must be less than 5MB");
+                
+            var allowedTypes = new[] { "application/pdf", "image/jpeg", "image/png", "image/webp" };
+            if (!allowedTypes.Contains(file.ContentType))
+                return BadRequest("Invalid file type. Allowed: PDF, JPEG, PNG, WebP");
+
+            var uploadsDir = Path.Combine(_env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot"), "uploads", invoice.CompanyId.ToString(), "finance", "po");
+            Directory.CreateDirectory(uploadsDir);
+
+            var extension = Path.GetExtension(file.FileName);
+            var fileName = $"po_{invoice.Id}_{Guid.NewGuid():N}{extension}";
+            var filePath = Path.Combine(uploadsDir, fileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            relativePath = $"/uploads/{invoice.CompanyId}/finance/po/{fileName}";
+            invoice.PoDocumentPath = relativePath;
         }
 
-        invoice.PoDocumentPath = $"/uploads/finance/po/{fileName}";
-        await _invoiceService.UpdatePoDocumentAsync(invoice.Id, invoice.PoDocumentPath);
+        await _invoiceService.UpdatePoDocumentAsync(invoice.Id, relativePath, poNumber);
 
-        return Ok(new { PoDocumentPath = invoice.PoDocumentPath });
+        return Ok(new { PoDocumentPath = invoice.PoDocumentPath, PoNumber = invoice.PoNumber });
     }
 
     [HttpDelete("{id}/po-document")]

@@ -177,7 +177,7 @@ public class FinanceInvoicePdfService : IFinanceInvoicePdfService
     {
         container.Background(Colors.Blue.Lighten5).Padding(10).Row(row =>
         {
-            row.ConstantItem(100).Text("Reference").Bold().FontSize(11);
+            row.ConstantItem(100).Text("PO No.").Bold().FontSize(11);
             
             row.RelativeItem().Column(col => 
             {

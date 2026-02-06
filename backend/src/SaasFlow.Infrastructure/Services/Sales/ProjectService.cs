@@ -32,7 +32,8 @@ public class ProjectService : IProjectService
         int page = 1,
         int pageSize = 20,
         string? sortBy = null,
-        bool sortDescending = false)
+        bool sortDescending = false,
+        bool? showInTaskBoard = null)
     {
         var query = _context.Projects
             .Include(p => p.Customer)
@@ -44,6 +45,9 @@ public class ProjectService : IProjectService
 
         if (customerId.HasValue)
             query = query.Where(p => p.CustomerId == customerId.Value);
+
+        if (showInTaskBoard.HasValue)
+            query = query.Where(p => p.ShowInTaskBoard == showInTaskBoard.Value);
 
         if (!string.IsNullOrWhiteSpace(search))
         {

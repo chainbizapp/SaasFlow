@@ -13,6 +13,10 @@ public class ReceiptDto
     public decimal TotalReceivedAmount { get; set; }
     public DocumentStatus Status { get; set; }
     
+    public string? BankName { get; set; }
+    public string? BankBranch { get; set; }
+    public DateTime? ChequeDate { get; set; }
+    
     public ReceiptCompanyDto? Company { get; set; }
     public ReceiptCustomerDto? Customer { get; set; }
     
@@ -43,6 +47,9 @@ public class ReceiptAllocationDto
 {
     public int InvoiceId { get; set; }
     public string InvoiceNumber { get; set; } = string.Empty;
+    public string? InvoiceReferenceNo { get; set; }
+    public string? InvoicePoNumber { get; set; }
+    public DateTime? InvoiceDueDate { get; set; }
     public string InvoiceDescription { get; set; } = string.Empty;
     public decimal AllocatedAmount { get; set; }
     public decimal WhtDeductedAmount { get; set; }
@@ -61,6 +68,11 @@ public class CreateReceiptRequest
     public string? ReferenceNo { get; set; }
     public PaymentMethod PaymentMethod { get; set; }
     public string? Notes { get; set; }
+    
+    public string? BankName { get; set; }
+    public string? BankBranch { get; set; }
+    public DateTime? ChequeDate { get; set; }
+    
     public List<CreateReceiptAllocationRequest> Allocations { get; set; } = new();
 }
 
@@ -69,4 +81,16 @@ public class CreateReceiptAllocationRequest
     public int InvoiceId { get; set; }
     public decimal AllocatedAmount { get; set; }
     public decimal WhtDeductedAmount { get; set; }
+}
+
+public class UpdateReceiptRequest
+{
+    public DateTime ReceiptDate { get; set; }
+    public string? ReferenceNo { get; set; }
+    public PaymentMethod PaymentMethod { get; set; }
+    public string? Notes { get; set; }
+    
+    public string? BankName { get; set; }
+    public string? BankBranch { get; set; }
+    public DateTime? ChequeDate { get; set; }
 }

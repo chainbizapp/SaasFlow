@@ -444,13 +444,15 @@ public class EmployeesController : ControllerBase
         try
         {
             // Create upload directory
-            var uploadsDir = Path.Combine(_environment.ContentRootPath, "wwwroot", "uploads", "employees", id.ToString());
+            // Create upload directory
+            var webRootPath = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
+            var uploadsDir = Path.Combine(webRootPath, "uploads", companyId.ToString(), "employees", id.ToString());
             Directory.CreateDirectory(uploadsDir);
 
             // Generate unique filename
             var uniqueFileName = $"{Guid.NewGuid()}{extension}";
             var filePath = Path.Combine(uploadsDir, uniqueFileName);
-            var relativePath = $"/uploads/employees/{id}/{uniqueFileName}";
+            var relativePath = $"/uploads/{companyId}/employees/{id}/{uniqueFileName}";
 
             // Save file
             using (var stream = new FileStream(filePath, FileMode.Create))
@@ -503,7 +505,8 @@ public class EmployeesController : ControllerBase
         if (document == null)
             return NotFound();
 
-        var filePath = Path.Combine(_environment.ContentRootPath, "wwwroot", document.StorageReference.TrimStart('/'));
+        var webRootPath = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
+        var filePath = Path.Combine(webRootPath, document.StorageReference.TrimStart('/'));
         if (!System.IO.File.Exists(filePath))
             return NotFound(new { message = "File not found on server" });
 
@@ -526,7 +529,8 @@ public class EmployeesController : ControllerBase
             if (document != null)
             {
                 // Delete file from disk
-                var filePath = Path.Combine(_environment.ContentRootPath, "wwwroot", document.StorageReference.TrimStart('/'));
+                var webRootPath = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
+                var filePath = Path.Combine(webRootPath, document.StorageReference.TrimStart('/'));
                 if (System.IO.File.Exists(filePath))
                 {
                     System.IO.File.Delete(filePath);

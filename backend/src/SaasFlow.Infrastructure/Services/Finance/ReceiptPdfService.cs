@@ -1,4 +1,5 @@
 using SaasFlow.Core.DTOs.Finance;
+using SaasFlow.Core.Enums;
 using SaasFlow.Core.Interfaces;
 using SaasFlow.Core.Interfaces.Finance;
 using QuestPDF.Fluent;
@@ -24,22 +25,27 @@ public class ReceiptPdfService : IReceiptPdfService
     {
         var document = Document.Create(container =>
         {
-            container.Page(page =>
-            {
-                page.Size(PageSizes.A4);
-                page.Margin(40);
-                page.DefaultTextStyle(x => x.FontSize(10));
-
-                page.Header().Element(c => ComposeHeader(c, receipt));
-                page.Content().Element(c => ComposeContent(c, receipt));
-                // page.Footer().Element(c => ComposeFooter(c)); // Optional, matching Invoice (commented out footer or minimal)
-            });
+            // Original
+            container.Page(page => ComposePage(page, receipt, isCopy: false));
+            
+            // Copy
+            container.Page(page => ComposePage(page, receipt, isCopy: true));
         });
 
         return Task.FromResult(document.GeneratePdf());
     }
 
-    private void ComposeHeader(IContainer container, ReceiptDto receipt)
+    private void ComposePage(PageDescriptor page, ReceiptDto receipt, bool isCopy)
+    {
+        page.Size(PageSizes.A4);
+        page.Margin(40);
+        page.DefaultTextStyle(x => x.FontSize(10));
+
+        page.Header().Element(c => ComposeHeader(c, receipt, isCopy));
+        page.Content().Element(c => ComposeContent(c, receipt));
+    }
+
+    private void ComposeHeader(IContainer container, ReceiptDto receipt, bool isCopy)
     {
         container.Row(row =>
         {
@@ -80,12 +86,19 @@ public class ReceiptPdfService : IReceiptPdfService
             // Right: Receipt Details
             row.ConstantItem(200).Column(column =>
             {
+                if (isCopy)
+                {
+                     column.Item().AlignRight().Text("COPY").FontSize(15).FontColor(Colors.Red.Medium).Bold();
+                }
                 column.Item().AlignRight().Text("RECEIPT").FontSize(24).Bold().FontColor(Colors.Blue.Darken2);
+
                 column.Item().AlignRight().Text($"No: {receipt.ReceiptNumber}").FontSize(10).Bold();
                 var rDate = receipt.ReceiptDate.ToLocalTime();
                 
                 column.Item().AlignRight().Text($"Date: {rDate.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}").FontSize(9);
                 column.Item().AlignRight().Text($"Status: {receipt.Status}").FontSize(9).Bold();
+                
+
             });
         });
     }
@@ -153,8 +166,32 @@ public class ReceiptPdfService : IReceiptPdfService
                 // Payment Method on the right (matching header width)
                 row.ConstantItem(200).Column(subColumn => 
                 {
-                    subColumn.Item().Text("Payment Method").Bold().FontSize(9);
-                    subColumn.Item().Text(receipt.PaymentMethod.ToString()).FontSize(9);
+                    subColumn.Item().Text("Invoice/Billing Note No. ").Bold().FontSize(9);
+                    subColumn.Item().Text(string.Join(", ", receipt.Allocations.Select(a => a.InvoiceNumber))).FontSize(9);
+
+                    var poNumbers = receipt.Allocations
+                        .Where(a => !string.IsNullOrEmpty(a.InvoicePoNumber))
+                        .Select(a => a.InvoicePoNumber!)
+                        .Distinct()
+                        .ToList();
+
+                    if (poNumbers.Any())
+                    {
+                        subColumn.Item().PaddingTop(5).Text("PO No.").Bold().FontSize(9);
+                        subColumn.Item().Text(string.Join(", ", poNumbers)).FontSize(9);
+                    }
+
+                    var dueDates = receipt.Allocations
+                        .Where(a => a.InvoiceDueDate.HasValue)
+                        .Select(a => a.InvoiceDueDate!.Value.ToLocalTime().ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture))
+                        .Distinct()
+                        .ToList();
+
+                    if (dueDates.Any())
+                    {
+                        subColumn.Item().PaddingTop(5).Text("Due Date").Bold().FontSize(9);
+                        subColumn.Item().Text(string.Join(", ", dueDates)).FontSize(9);
+                    }
                 });
             });
         });
@@ -241,6 +278,9 @@ public class ReceiptPdfService : IReceiptPdfService
                 column.Item().Text("Amount in Words:").Bold().FontSize(10);
                 column.Item().Text(_numberToWords.ConvertToEnglish(receipt.TotalReceivedAmount, "THB")).FontSize(7);
                 column.Item().Text(_numberToWords.ConvertToThai(receipt.TotalReceivedAmount, "THB")).FontSize(7);
+                
+                column.Item().PaddingTop(20);
+                ComposePaymentMethod(column, receipt);
             });
 
             // Totals table - Matching Invoice layout exactly
@@ -305,9 +345,10 @@ public class ReceiptPdfService : IReceiptPdfService
             {
                 column.Item().Text(text => 
                 {
-                    text.Span("Collector").Bold().FontSize(11);
+                    text.Span("Received by").Bold().FontSize(11);
                     text.Span(" (cash only)").FontSize(8).FontColor(Colors.Grey.Darken1);
                 });
+                column.Item().Text(" ").FontSize(11);
                 column.Item().Height(50);
                 column.Item().LineHorizontal(1);
                 column.Item().Text("Authorized Signature").FontSize(10);
@@ -318,7 +359,8 @@ public class ReceiptPdfService : IReceiptPdfService
 
             row.RelativeItem().Column(column =>
             {
-                column.Item().Text("Receiver (Company)").Bold().FontSize(11);
+                column.Item().Text($"For and behalf of: ").Bold().FontSize(11);
+                column.Item().Text($"     {receipt.Company?.Name}").Bold().FontSize(11);
                 
                 // Display signature image if available
                 if (!string.IsNullOrEmpty(receipt.Company?.SignatureUrl))
@@ -350,5 +392,69 @@ public class ReceiptPdfService : IReceiptPdfService
                 column.Item().Text($"Date: {receipt.ReceiptDate.ToString("dd MMMM yyyy", CultureInfo.InvariantCulture)}").FontSize(9);
             });
         });
+    }
+    private void ComposePaymentMethod(ColumnDescriptor column, ReceiptDto receipt)
+    {
+        var redColor = Colors.Red.Medium; 
+        
+        column.Item().Text("Payment Method").FontSize(10).FontColor(redColor).Bold();
+        column.Item().Text("Transfer to SCB Saving account no. 046-295443-9").FontSize(10).FontColor(redColor).Bold();
+        column.Item().Text("Account Name Biz Applicaiotn Co., Ltd.").FontSize(10).FontColor(redColor).Bold();
+        // column.Item().Row(row => 
+        // {
+        //      // Cash
+        //      var isCash = receipt.PaymentMethod == PaymentMethod.Cash;
+        //      Checkbox(row, isCash, "Cash");
+
+        //      // Cheque
+        //      var isCheque = receipt.PaymentMethod == PaymentMethod.Cheque;
+        //      Checkbox(row, isCheque, "Cheque");
+
+        //      // Other
+        //      var isOther = !isCash && !isCheque;
+        //      Checkbox(row, isOther, "Other");
+        // });
+
+        // // Lines
+        // column.Item().PaddingTop(5).Row(row => 
+        // {
+        //      var bankText = !string.IsNullOrEmpty(receipt.BankName) ? $"Bank {receipt.BankName}" : "Bank ____________________";
+        //      row.AutoItem().Text(bankText).FontSize(10).FontColor(redColor);
+
+        //      var branchText = !string.IsNullOrEmpty(receipt.BankBranch) ? $"Branch {receipt.BankBranch}" : "Branch ____________________";
+        //      row.AutoItem().PaddingLeft(10).Text(branchText).FontSize(10).FontColor(redColor);
+        //      row.RelativeItem().Text("");
+        // });
+        
+        // column.Item().PaddingTop(2).Row(row => 
+        // {
+        //      if (receipt.PaymentMethod == PaymentMethod.Cheque && !string.IsNullOrEmpty(receipt.ReferenceNo))
+        //      {
+        //          row.AutoItem().Text($"Cheque No. {receipt.ReferenceNo}").FontSize(10).FontColor(redColor).Underline();
+        //      }
+        //      else 
+        //      {
+        //          row.AutoItem().Text("Cheque No. ____________________").FontSize(10).FontColor(redColor);
+        //      }
+             
+        //      var dateText = receipt.ChequeDate.HasValue 
+        //         ? $"Cheque Date {receipt.ChequeDate.Value.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}" 
+        //         : "Cheque Date ____________________";
+             
+        //      row.AutoItem().PaddingLeft(10).Text(dateText).FontSize(10).FontColor(redColor);
+        //      row.RelativeItem().Text("");
+        // });
+
+        // column.Item().PaddingTop(2).Text("Transfer to account no. ________________________________________").FontSize(10).FontColor(redColor);
+    }
+
+    private void Checkbox(RowDescriptor row, bool isChecked, string label)
+    {
+        row.AutoItem().Row(sub => {
+            sub.ConstantItem(12).Height(12).Border(1).BorderColor(Colors.Red.Medium).Padding(0).AlignCenter().AlignMiddle().Text(isChecked ? "X" : "").FontSize(8).FontColor(Colors.Red.Medium);
+            sub.ConstantItem(5);
+            sub.AutoItem().Text(label).FontSize(10).FontColor(Colors.Red.Medium);
+        });
+        row.ConstantItem(15);
     }
 }

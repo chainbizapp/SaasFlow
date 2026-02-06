@@ -12,6 +12,7 @@ export interface FinanceInvoice {
     customerId: number;
     quotationId?: number;
     referenceNo?: string;
+    poNumber?: string;
     poDocumentPath?: string;
     contactName?: string;
     contactPhone?: string;
@@ -111,10 +112,15 @@ export class FinanceService {
         });
     }
 
-    uploadPoDocument(id: number, file: File): Observable<{ poDocumentPath: string }> {
+    uploadPoDocument(id: number, file: File | null, poNumber?: string): Observable<{ poDocumentPath: string, poNumber?: string }> {
         const formData = new FormData();
-        formData.append('file', file);
-        return this.http.post<{ poDocumentPath: string }>(`${this.baseUrl}/invoices/${id}/po-document`, formData);
+        if (file) {
+            formData.append('file', file);
+        }
+        if (poNumber) {
+            formData.append('poNumber', poNumber);
+        }
+        return this.http.post<{ poDocumentPath: string, poNumber?: string }>(`${this.baseUrl}/invoices/${id}/po-document`, formData);
     }
 
     // Receipts
@@ -129,6 +135,10 @@ export class FinanceService {
 
     createReceipt(receipt: CreateReceiptRequest): Observable<ReceiptDto> {
         return this.http.post<ReceiptDto>(`${this.baseUrl}/receipts`, receipt);
+    }
+
+    updateReceipt(id: number, receipt: UpdateReceiptRequest): Observable<ReceiptDto> {
+        return this.http.put<ReceiptDto>(`${this.baseUrl}/receipts/${id}`, receipt);
     }
 
     generateReceiptPdf(id: number): Observable<Blob> {
@@ -198,6 +208,9 @@ export interface ReceiptDto {
     referenceNo?: string;
     paymentMethod: number;
     notes?: string;
+    bankName?: string;
+    bankBranch?: string;
+    chequeDate?: string;
     totalReceivedAmount: number;
     status: number;
     allocations: ReceiptAllocationDto[];
@@ -222,4 +235,14 @@ export interface CreateReceiptAllocation {
     invoiceId: number;
     allocatedAmount: number;
     whtDeductedAmount: number;
+}
+
+export interface UpdateReceiptRequest {
+    receiptDate: string;
+    referenceNo?: string;
+    paymentMethod: number;
+    notes?: string;
+    bankName?: string;
+    bankBranch?: string;
+    chequeDate?: string;
 }

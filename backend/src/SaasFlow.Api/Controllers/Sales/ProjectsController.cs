@@ -9,7 +9,7 @@ namespace SaasFlow.Api.Controllers.Sales;
 
 [ApiController]
 [Route("api/sales/projects")]
-[Authorize(Policy = "Sales")]
+[Authorize]
 public class ProjectsController : ControllerBase
 {
     private readonly IProjectService _projectService;
@@ -35,11 +35,12 @@ public class ProjectsController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         [FromQuery] string? sortBy = null,
-        [FromQuery] bool sortDescending = false)
+        [FromQuery] bool sortDescending = false,
+        [FromQuery] bool? showInTaskBoard = null)
     {
         var companyId = GetCompanyId();
         var (items, totalCount) = await _projectService.GetListAsync(
-            companyId, status, customerId, search, page, pageSize, sortBy, sortDescending);
+            companyId, status, customerId, search, page, pageSize, sortBy, sortDescending, showInTaskBoard);
 
         return Ok(new ProjectListResponse
         {
@@ -68,6 +69,7 @@ public class ProjectsController : ControllerBase
     /// Create a new project
     /// </summary>
     [HttpPost]
+    [Authorize(Policy = "Sales")]
     public async Task<ActionResult<ProjectDto>> CreateProject([FromBody] CreateProjectRequest request)
     {
         var userId = GetUserId();
@@ -94,6 +96,7 @@ public class ProjectsController : ControllerBase
     /// Update an existing project
     /// </summary>
     [HttpPut("{id}")]
+    [Authorize(Policy = "Sales")]
     public async Task<ActionResult<ProjectDto>> UpdateProject(int id, [FromBody] UpdateProjectRequest request)
     {
         var companyId = GetCompanyId();
@@ -125,6 +128,7 @@ public class ProjectsController : ControllerBase
     /// Update project status (Kanban move)
     /// </summary>
     [HttpPatch("{id}/status")]
+    [Authorize(Policy = "Sales")]
     public async Task<ActionResult<ProjectDto>> UpdateStatus(int id, [FromBody] UpdateStatusRequest request)
     {
         try
@@ -143,6 +147,7 @@ public class ProjectsController : ControllerBase
     /// Delete a project
     /// </summary>
     [HttpDelete("{id}")]
+    [Authorize(Policy = "Sales")]
     public async Task<IActionResult> DeleteProject(int id)
     {
         var result = await _projectService.DeleteAsync(id, GetCompanyId());
@@ -156,6 +161,7 @@ public class ProjectsController : ControllerBase
     /// Get projects grouped by status for pipeline view
     /// </summary>
     [HttpGet("pipeline")]
+    [Authorize(Policy = "Sales")]
     public async Task<ActionResult<Dictionary<string, IEnumerable<ProjectDto>>>> GetPipeline(
         [FromQuery] string? search,
         [FromQuery] int? customerId)

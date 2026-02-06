@@ -170,7 +170,7 @@ export class TaskModalComponent {
 
   onProjectFocus() {
     if (!this.projects.length) {
-      this.projectService.getList(1, 100).subscribe(res => {
+      this.projectService.getList(1, 100, undefined, undefined, undefined, undefined, false, true).subscribe(res => {
         this.projects = res.items.map(p => p.name);
         this.filteredProjects = this.projects;
       });

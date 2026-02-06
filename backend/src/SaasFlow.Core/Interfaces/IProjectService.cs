@@ -15,7 +15,8 @@ public interface IProjectService
         int page = 1, 
         int pageSize = 20,
         string? sortBy = null,
-        bool sortDescending = false);
+        bool sortDescending = false,
+        bool? showInTaskBoard = null);
         
     Task<Project> CreateAsync(Project project);
     Task<Project> UpdateAsync(Project project);

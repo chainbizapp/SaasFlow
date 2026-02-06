@@ -32,7 +32,10 @@ public class FinanceInvoice
     public int? QuotationId { get; set; }
     
     [MaxLength(500)]
-    public string? ReferenceNo { get; set; } // PO Number, etc.
+    public string? ReferenceNo { get; set; } // Reference (e.g. Project Name)
+
+    [MaxLength(50)]
+    public string? PoNumber { get; set; } // Customer PO Number
     
     [MaxLength(500)]
     public string? PoDocumentPath { get; set; } // Path to uploaded PO file

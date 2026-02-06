@@ -15,7 +15,7 @@ public class TaskEvidenceService : ITaskEvidenceService
     public async Task<string> SaveFileAsync(Stream fileStream, string fileName, int companyId)
     {
         // Use standard "uploads" folder for user content, then organize by "evidence" and companyId
-        var uploadsDir = Path.Combine(_environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot"), "uploads", "evidence", companyId.ToString());
+        var uploadsDir = Path.Combine(_environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot"), "uploads", companyId.ToString(), "evidence");
         Directory.CreateDirectory(uploadsDir);
 
         var uniqueFileName = $"{Guid.NewGuid()}_{fileName}";
@@ -27,6 +27,6 @@ public class TaskEvidenceService : ITaskEvidenceService
         }
 
         // Return relative path accessible via web
-        return $"/uploads/evidence/{companyId}/{uniqueFileName}";
+        return $"/uploads/{companyId}/evidence/{uniqueFileName}";
     }
 }

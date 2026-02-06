@@ -1,84 +1,50 @@
-<!--
-SYNC IMPACT REPORT
-==================
-Version Change: Template -> 1.0.0
-Ratification Date: 2026-01-12
-
-Modifications:
-- [NEW] Principle I: User-Centric Design (Focus on aesthetics and responsiveness)
-- [NEW] Principle II: Modern Technology Stack (Enforced Angular, .NET 10, PostgreSQL)
-- [NEW] Principle III: Clean Architecture (Separation of concerns)
-- [NEW] Principle IV: Automation & Quality (CI/CD, strict linting)
-- [NEW] Principle V: Security & Privacy (Data protection, secure auth)
-- [NEW] Governance: Standard amendment and compliance rules.
-
-Templates Checked:
-- .specify/templates/plan-template.md: ✅ Verified compatibility
-- .specify/templates/spec-template.md: ✅ Verified compatibility
-- .specify/templates/tasks-template.md: ✅ Verified compatibility
-
-Follow-up Items:
-- None.
--->
-# SaasFlow Constitution
-<!-- SaasFlow Application Governance and Engineering Standards -->
+# [PROJECT_NAME] Constitution
+<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
 
 ## Core Principles
 
-### I. User-Centric Design
-<!-- Aesthetics, Responsiveness, and Usability -->
-The user interface must be modern, highly responsive, and visually impressive. Design decisions should prioritize the "Wow" factor, utilizing best practices in modern web design (vibrant colors, smooth animations, intuitive navigation). A poor user experience is considered a critical defect.
+### [PRINCIPLE_1_NAME]
+<!-- Example: I. Library-First -->
+[PRINCIPLE_1_DESCRIPTION]
+<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
 
-### II. Modern Technology Stack
-<!-- Angular, .NET 10, PostgreSQL -->
-The technology stack is non-negotiable:
-- **Frontend**: Angular (Latest Stable). Strive for modularity and component reusability.
-- **Backend**: .NET 10. High-performance, strongly-typed APIs.
-- **Database**: PostgreSQL (optionally using PostgREST for rapid data access where appropriate).
-Legacy patterns (e.g., WebForms, monolithic controllers) are strictly prohibited.
+### [PRINCIPLE_2_NAME]
+<!-- Example: II. CLI Interface -->
+[PRINCIPLE_2_DESCRIPTION]
+<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
 
-### III. Clean Architecture
-<!-- Separation of Concerns, Maintainability -->
-The application must follow Clean Architecture principles.
-- **Separation**: Core domain logic must be independent of UI, database, and frameworks.
-- **Dependency Rule**: Source code dependencies must only point inward (Outer layers depend on inner layers).
-- **Modularity**: Code should be organized into cohesive feature modules or strict layers.
+### [PRINCIPLE_3_NAME]
+<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
+[PRINCIPLE_3_DESCRIPTION]
+<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
 
-### IV. Automation & Quality
-<!-- CI/CD, Testing, Linting -->
-Quality is not an afterthought.
-- **Zero Warnings**: The main branch must be free of build warnings and linting errors.
-- **Automated Testing**: Critical business logic requires unit tests. New features should include integration tests where feasible.
-- **Formatting**: Code must optionally adhere to standard formatting rules (Prettier/dotnet format) to minimize review friction.
+### [PRINCIPLE_4_NAME]
+<!-- Example: IV. Integration Testing -->
+[PRINCIPLE_4_DESCRIPTION]
+<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
 
-### V. Security & Privacy
-<!-- Data Protection, Authorization -->
-As a leave management system, data privacy is paramount.
-- **Least Privilege**: Users must only access data explicitly permitted by their role.
-- **Secure Storage**: Sensitive data (PII, credentials) must be encrypted or hashed.
-- **Validation**: All inputs must be validated at the API boundary. Never trust the client.
+### [PRINCIPLE_5_NAME]
+<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
+[PRINCIPLE_5_DESCRIPTION]
+<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
 
-## Technology Standards
-<!-- Specific constraints and tools -->
+## [SECTION_2_NAME]
+<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
 
-- **Frameworks**: Angular (Frontend), .NET 10 (Backend).
-- **Data Persistence**: PostgreSQL.
-- **API Communication**: RESTful APIs (JSON).
-- **State Management**: Signals or RxJS (Frontend).
+[SECTION_2_CONTENT]
+<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
 
-## Development Workflow
-<!-- Review, Branching, Versioning -->
+## [SECTION_3_NAME]
+<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
 
-- **Branching**: Use feature branches. PRs are required for merging to main.
-- **Commits**: Clear, descriptive commit messages.
-- **Reviews**: Code must be reviewed for adherence to this constitution before merging.
+[SECTION_3_CONTENT]
+<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
 
 ## Governance
-<!-- Constitution Management -->
+<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-This Constitution serves as the primary source of engineering truth for SaasFlow.
-- **Amendments**: Changes to this document require a Pull Request with a clear rationale and must be ratified by the project owner.
-- **Compliance**: All architecture designs and implementation plans must explicitly state their adherence to these principles ("Constitution Check").
-- **Versioning**: Semantic Versioning (MAJOR.MINOR.PATCH) applies to this document.
+[GOVERNANCE_RULES]
+<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
 
-**Version**: 1.0.0 | **Ratified**: 2026-01-12 | **Last Amended**: 2026-01-12
+**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
+<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->

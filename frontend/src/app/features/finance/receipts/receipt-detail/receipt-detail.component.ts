@@ -1,15 +1,70 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule, Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { FinanceService, ReceiptDto } from '../../../../core/services/finance.service';
 import { DocumentStatusBadgeComponent } from '../../shared/components/document-status-badge/document-status-badge.component';
-
 @Component({
    selector: 'app-receipt-detail',
    standalone: true,
-   imports: [CommonModule, RouterModule, DocumentStatusBadgeComponent],
+   imports: [CommonModule, RouterModule, DocumentStatusBadgeComponent, FormsModule],
    template: `
     <div class="p-6 max-w-5xl mx-auto" *ngIf="receipt() as r">
+      <!-- Edit Modal -->
+      <div *ngIf="isEditModalOpen" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+         <div class="relative mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Edit Payment Details</h3>
+            
+            <form (ngSubmit)="saveReceipt()">
+               <!-- Payment Method -->
+               <div class="mb-4">
+                  <label class="block text-sm font-medium text-gray-700">Payment Method</label>
+                  <select [(ngModel)]="editForm.paymentMethod" name="paymentMethod" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+                     <option [value]="1">Cash</option>
+                     <option [value]="2">Bank Transfer</option>
+                     <option [value]="3">Cheque</option>
+                     <option [value]="4">Credit Card</option>
+                  </select>
+               </div>
+
+               <!-- Bank Name -->
+               <div class="mb-4">
+                  <label class="block text-sm font-medium text-gray-700">Bank Name</label>
+                  <input type="text" [(ngModel)]="editForm.bankName" name="bankName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+               </div>
+
+               <!-- Bank Branch -->
+               <div class="mb-4">
+                  <label class="block text-sm font-medium text-gray-700">Bank Branch</label>
+                  <input type="text" [(ngModel)]="editForm.bankBranch" name="bankBranch" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+               </div>
+
+               <!-- Cheque No / Reference -->
+               <div class="mb-4">
+                  <label class="block text-sm font-medium text-gray-700">Reference / Cheque No.</label>
+                  <input type="text" [(ngModel)]="editForm.referenceNo" name="referenceNo" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+               </div>
+               
+               <!-- Cheque Date -->
+               <div class="mb-4">
+                  <label class="block text-sm font-medium text-gray-700">Cheque Date</label>
+                  <input type="date" [(ngModel)]="editForm.chequeDate" name="chequeDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2">
+               </div>
+
+               <!-- Notes -->
+               <div class="mb-4">
+                  <label class="block text-sm font-medium text-gray-700">Notes</label>
+                  <textarea [(ngModel)]="editForm.notes" name="notes" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border p-2"></textarea>
+               </div>
+
+               <div class="flex justify-end gap-2">
+                  <button type="button" (click)="closeEditModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300">Cancel</button>
+                  <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Save</button>
+               </div>
+            </form>
+         </div>
+      </div>
+
       <!-- Header -->
       <div class="flex justify-between items-start mb-6">
         <div>
@@ -100,5 +155,40 @@ export class ReceiptDetailComponent {
       if (r) {
          this.financeService.previewReceiptPdf(r.id, r.receiptNumber);
       }
+   }
+
+   isEditModalOpen = false;
+   editForm: any = {};
+
+   openEditModal() {
+      const r = this.receipt();
+      if (!r) return;
+      this.editForm = {
+         paymentMethod: r.paymentMethod,
+         referenceNo: r.referenceNo,
+         bankName: r.bankName,
+         bankBranch: r.bankBranch,
+         chequeDate: r.chequeDate ? new Date(r.chequeDate).toISOString().split('T')[0] : '', // Format for input date
+         notes: r.notes,
+         receiptDate: r.receiptDate // Required by backend
+      };
+      this.isEditModalOpen = true;
+   }
+
+   closeEditModal() {
+      this.isEditModalOpen = false;
+   }
+
+   saveReceipt() {
+      const r = this.receipt();
+      if (!r) return;
+
+      this.financeService.updateReceipt(r.id, {
+         ...this.editForm,
+         chequeDate: this.editForm.chequeDate ? new Date(this.editForm.chequeDate).toISOString() : undefined
+      }).subscribe(updated => {
+         this.receipt.set(updated);
+         this.closeEditModal();
+      });
    }
 }

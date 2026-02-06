@@ -125,7 +125,11 @@ public class DocumentRequirementsController : ControllerBase
         var path = await _requirementService.GetTemplatePathAsync(id, CurrentCompanyId);
         if (string.IsNullOrEmpty(path)) return NotFound("Template not found");
 
-        var fullPath = Path.Combine(_environment.ContentRootPath, path);
+        var webRootPath = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
+        // Handle legacy paths starting with wwwroot or new absolute paths
+        var relativePath = path.StartsWith("wwwroot") ? path.Substring(7).TrimStart(Path.DirectorySeparatorChar, '/') : path.TrimStart('/');
+        
+        var fullPath = Path.Combine(webRootPath, relativePath);
         if (!System.IO.File.Exists(fullPath)) return NotFound("File not found on server");
 
         var contentType = "application/octet-stream";
@@ -149,7 +153,8 @@ public class DocumentRequirementsController : ControllerBase
         if (file.Length > 10 * 1024 * 1024) // 10MB
             throw new ArgumentException("File too large");
 
-        var uploadsFolder = Path.Combine(_environment.ContentRootPath, "uploads", "templates");
+        var webRootPath = _environment.WebRootPath ?? Path.Combine(_environment.ContentRootPath, "wwwroot");
+        var uploadsFolder = Path.Combine(webRootPath, "uploads", CurrentCompanyId.ToString(), "templates");
         Directory.CreateDirectory(uploadsFolder);
 
         var uniqueFileName = $"{Guid.NewGuid()}{ext}";
@@ -160,7 +165,7 @@ public class DocumentRequirementsController : ControllerBase
             await file.CopyToAsync(stream);
         }
 
-        return Path.Combine("uploads", "templates", uniqueFileName);
+        return $"/uploads/{CurrentCompanyId}/templates/{uniqueFileName}";
     }
 }
 

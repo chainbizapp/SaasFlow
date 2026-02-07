@@ -1,0 +1,540 @@
+openapi: 3.0.3
+info:
+  title: SaasFlow HR - Requests API
+  description: API for overtime and WFH request management
+  version: 1.0.0
+  
+servers:
+  - url: /api/hr
+
+tags:
+  - name: Overtime
+    description: Overtime request management
+  - name: WFH
+    description: Work From Home request management
+
+paths:
+  # ==================== OVERTIME REQUESTS ====================
+  /requests/overtime:
+    get:
+      tags: [Overtime]
+      summary: List overtime requests
+      description: Employees see own requests; Managers see team; HR sees all
+      operationId: listOvertimeRequests
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 25
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Pending, Approved, Rejected]
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: employeeId
+          in: query
+          description: Filter by employee (HR Admin only)
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OvertimeRequestListResponse'
+    
+    post:
+      tags: [Overtime]
+      summary: Submit overtime request
+      operationId: submitOvertimeRequest
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOvertimeRequest'
+      responses:
+        '201':
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OvertimeRequestResponse'
+        '400':
+          description: Invalid request (past date, exceeds limit)
+
+  /requests/overtime/pending:
+    get:
+      tags: [Overtime]
+      summary: Get pending requests for approval
+      description: Returns requests awaiting current user's approval (as manager)
+      operationId: getPendingOvertimeRequests
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OvertimeRequestResponse'
+
+  /requests/overtime/{id}:
+    get:
+      tags: [Overtime]
+      summary: Get overtime request details
+      operationId: getOvertimeRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OvertimeRequestDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /requests/overtime/{id}/approve:
+    post:
+      tags: [Overtime]
+      summary: Approve overtime request
+      operationId: approveOvertimeRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comments:
+                  type: string
+                  maxLength: 500
+      responses:
+        '200':
+          description: Request approved
+        '403':
+          description: Not authorized to approve this request
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /requests/overtime/{id}/reject:
+    post:
+      tags: [Overtime]
+      summary: Reject overtime request
+      operationId: rejectOvertimeRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comments:
+                  type: string
+                  maxLength: 500
+      responses:
+        '200':
+          description: Request rejected
+        '403':
+          description: Not authorized to reject this request
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /requests/overtime/{id}/cancel:
+    post:
+      tags: [Overtime]
+      summary: Cancel own overtime request
+      description: Only requestor can cancel, only if still pending
+      operationId: cancelOvertimeRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Request cancelled
+        '400':
+          description: Cannot cancel - already processed
+        '403':
+          description: Not the requestor
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ==================== WFH REQUESTS ====================
+  /requests/wfh:
+    get:
+      tags: [WFH]
+      summary: List WFH requests
+      description: Employees see own requests; Managers see team; HR sees all
+      operationId: listWFHRequests
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 25
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Pending, Approved, Rejected]
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: employeeId
+          in: query
+          description: Filter by employee (HR Admin only)
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WFHRequestListResponse'
+    
+    post:
+      tags: [WFH]
+      summary: Submit WFH request
+      operationId: submitWFHRequest
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWFHRequest'
+      responses:
+        '201':
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WFHRequestResponse'
+        '400':
+          description: Invalid request (past date, duplicate)
+
+  /requests/wfh/pending:
+    get:
+      tags: [WFH]
+      summary: Get pending WFH requests for approval
+      operationId: getPendingWFHRequests
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WFHRequestResponse'
+
+  /requests/wfh/{id}:
+    get:
+      tags: [WFH]
+      summary: Get WFH request details
+      operationId: getWFHRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WFHRequestDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /requests/wfh/{id}/approve:
+    post:
+      tags: [WFH]
+      summary: Approve WFH request
+      operationId: approveWFHRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comments:
+                  type: string
+      responses:
+        '200':
+          description: Request approved
+        '403':
+          description: Not authorized
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /requests/wfh/{id}/reject:
+    post:
+      tags: [WFH]
+      summary: Reject WFH request
+      operationId: rejectWFHRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comments:
+                  type: string
+      responses:
+        '200':
+          description: Request rejected
+        '403':
+          description: Not authorized
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /requests/wfh/{id}/cancel:
+    post:
+      tags: [WFH]
+      summary: Cancel own WFH request
+      operationId: cancelWFHRequest
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Request cancelled
+        '400':
+          description: Cannot cancel - already processed
+        '403':
+          description: Not the requestor
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    NotFound:
+      description: Resource not found
+
+  schemas:
+    # ==================== OVERTIME SCHEMAS ====================
+    CreateOvertimeRequest:
+      type: object
+      required: [overtimeDate, expectedHours, reason]
+      properties:
+        overtimeDate:
+          type: string
+          format: date
+        expectedHours:
+          type: number
+          format: decimal
+          minimum: 0.5
+          maximum: 8
+        reason:
+          type: string
+          maxLength: 500
+
+    OvertimeRequestResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeId:
+          type: integer
+        employeeName:
+          type: string
+        overtimeDate:
+          type: string
+          format: date
+        expectedHours:
+          type: number
+        actualHours:
+          type: number
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Approved, Rejected]
+        requestedAt:
+          type: string
+          format: date-time
+
+    OvertimeRequestDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/OvertimeRequestResponse'
+        - type: object
+          properties:
+            approverId:
+              type: integer
+            approverName:
+              type: string
+            approvedAt:
+              type: string
+              format: date-time
+            approverComments:
+              type: string
+
+    OvertimeRequestListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OvertimeRequestResponse'
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+
+    # ==================== WFH SCHEMAS ====================
+    CreateWFHRequest:
+      type: object
+      required: [wfhDate, reason]
+      properties:
+        wfhDate:
+          type: string
+          format: date
+        reason:
+          type: string
+          maxLength: 500
+
+    WFHRequestResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeId:
+          type: integer
+        employeeName:
+          type: string
+        wfhDate:
+          type: string
+          format: date
+        reason:
+          type: string
+        status:
+          type: string
+          enum: [Pending, Approved, Rejected]
+        requestedAt:
+          type: string
+          format: date-time
+
+    WFHRequestDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/WFHRequestResponse'
+        - type: object
+          properties:
+            approverId:
+              type: integer
+            approverName:
+              type: string
+            approvedAt:
+              type: string
+              format: date-time
+            approverComments:
+              type: string
+
+    WFHRequestListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WFHRequestResponse'
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer

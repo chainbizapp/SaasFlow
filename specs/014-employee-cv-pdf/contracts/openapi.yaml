@@ -1,0 +1,142 @@
+openapi: 3.0.0
+info:
+  title: Employee CV API
+  version: 1.0.0
+paths:
+  /api/employees/{employeeId}/cv:
+    get:
+      summary: Get Employee CV Profile
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: CV Profile data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeCVDto'
+    put:
+      summary: Update Employee CV Profile
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployeeCVDto'
+      responses:
+        '200':
+          description: Updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmployeeCVDto'
+
+  /api/employees/{employeeId}/cv/pdf:
+    get:
+      summary: Download CV PDF
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: PDF File
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+components:
+  schemas:
+    EmployeeCVDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeId:
+          type: integer
+        title:
+          type: string
+        summary:
+          type: string
+        experiences:
+          type: array
+          items:
+            $ref: '#/components/schemas/CVExperienceDto'
+        skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/CVSkillDto'
+        educations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CVEducationDto'
+        languages:
+          type: array
+          items:
+            $ref: '#/components/schemas/CVLanguageDto'
+
+    CVExperienceDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        company:
+          type: string
+        position:
+          type: string
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+          nullable: true
+        location:
+          type: string
+        description:
+          type: string
+
+    CVSkillDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+        name:
+          type: string
+
+    CVEducationDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        institution:
+          type: string
+        degree:
+          type: string
+        year:
+          type: string
+
+    CVLanguageDto:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        level:
+          type: string

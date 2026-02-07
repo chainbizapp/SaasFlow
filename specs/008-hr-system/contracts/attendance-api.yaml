@@ -1,0 +1,495 @@
+openapi: 3.0.3
+info:
+  title: SaasFlow HR - Attendance API
+  description: API for time and attendance management
+  version: 1.0.0
+  
+servers:
+  - url: /api/hr
+
+tags:
+  - name: Attendance
+    description: Attendance tracking and management
+
+paths:
+  /attendance/check-in:
+    post:
+      tags: [Attendance]
+      summary: Check in for current day
+      description: Record check-in time for authenticated employee
+      operationId: checkIn
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Check-in recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceResponse'
+        '400':
+          description: Already checked in today
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: User is not an active employee
+
+  /attendance/check-out:
+    post:
+      tags: [Attendance]
+      summary: Check out for current day
+      description: Record check-out time for authenticated employee
+      operationId: checkOut
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Check-out recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceResponse'
+        '400':
+          description: Not checked in or already checked out
+        '403':
+          description: User is not an active employee
+
+  /attendance/today:
+    get:
+      tags: [Attendance]
+      summary: Get today's attendance status
+      description: Returns current user's attendance for today
+      operationId: getTodayAttendance
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Today's attendance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceStatusResponse'
+
+  /attendance/my-history:
+    get:
+      tags: [Attendance]
+      summary: Get current user's attendance history
+      operationId: getMyAttendanceHistory
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Attendance history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AttendanceResponse'
+
+  /attendance:
+    get:
+      tags: [Attendance]
+      summary: List all attendance records (HR Admin)
+      description: Get paginated attendance records with filters
+      operationId: listAttendance
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 25
+        - name: date
+          in: query
+          description: Specific date
+          schema:
+            type: string
+            format: date
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: employeeId
+          in: query
+          schema:
+            type: integer
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Present, Late, Absent, WFH, Holiday, Leave]
+        - name: flagsOnly
+          in: query
+          description: Only show records with anomaly flags
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Paginated attendance records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceListResponse'
+        '403':
+          description: Requires HR Admin role
+
+  /attendance/{id}:
+    get:
+      tags: [Attendance]
+      summary: Get specific attendance record
+      operationId: getAttendance
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags: [Attendance]
+      summary: Update attendance record (HR Admin)
+      description: Manual correction of attendance
+      operationId: updateAttendance
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAttendanceRequest'
+      responses:
+        '200':
+          description: Attendance updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceResponse'
+        '403':
+          description: Requires HR Admin role
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /attendance/employee/{employeeId}:
+    post:
+      tags: [Attendance]
+      summary: Create manual attendance entry (HR Admin)
+      description: Add attendance record for an employee
+      operationId: createAttendance
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: employeeId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAttendanceRequest'
+      responses:
+        '201':
+          description: Attendance created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceResponse'
+        '400':
+          description: Record already exists for this date
+        '403':
+          description: Requires HR Admin role
+
+  /attendance/summary:
+    get:
+      tags: [Attendance]
+      summary: Get attendance summary
+      description: Summary statistics for date range
+      operationId: getAttendanceSummary
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Attendance summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttendanceSummaryResponse'
+
+  /attendance/export:
+    get:
+      tags: [Attendance]
+      summary: Export attendance to Excel
+      operationId: exportAttendance
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: departmentId
+          in: query
+          schema:
+            type: integer
+        - name: employeeId
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Excel file
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    NotFound:
+      description: Resource not found
+
+  schemas:
+    AttendanceStatusResponse:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        isCheckedIn:
+          type: boolean
+        isCheckedOut:
+          type: boolean
+        checkInTime:
+          type: string
+          format: date-time
+        checkOutTime:
+          type: string
+          format: date-time
+        workedHours:
+          type: number
+          format: decimal
+        status:
+          type: string
+        schedule:
+          $ref: '#/components/schemas/ScheduleInfo'
+
+    ScheduleInfo:
+      type: object
+      properties:
+        name:
+          type: string
+        startTime:
+          type: string
+          format: time
+        endTime:
+          type: string
+          format: time
+        isWorkingDay:
+          type: boolean
+
+    AttendanceResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeId:
+          type: integer
+        employeeName:
+          type: string
+        date:
+          type: string
+          format: date
+        checkInTime:
+          type: string
+          format: date-time
+        checkOutTime:
+          type: string
+          format: date-time
+        workedHours:
+          type: number
+          format: decimal
+        status:
+          type: string
+        flags:
+          type: array
+          items:
+            type: string
+            enum: [LateArrival, EarlyDeparture, MissingPunch, OvertimeUnapproved]
+
+    AttendanceDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/AttendanceResponse'
+        - type: object
+          properties:
+            notes:
+              type: string
+            isManualEntry:
+              type: boolean
+            modifiedBy:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+
+    AttendanceListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttendanceResponse'
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+
+    CreateAttendanceRequest:
+      type: object
+      required: [date]
+      properties:
+        date:
+          type: string
+          format: date
+        checkInTime:
+          type: string
+          format: date-time
+        checkOutTime:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [Present, Late, Absent, WFH, Holiday, Leave]
+        notes:
+          type: string
+
+    UpdateAttendanceRequest:
+      type: object
+      properties:
+        checkInTime:
+          type: string
+          format: date-time
+        checkOutTime:
+          type: string
+          format: date-time
+        status:
+          type: string
+        notes:
+          type: string
+
+    AttendanceSummaryResponse:
+      type: object
+      properties:
+        totalEmployees:
+          type: integer
+        totalWorkDays:
+          type: integer
+        presentCount:
+          type: integer
+        absentCount:
+          type: integer
+        lateCount:
+          type: integer
+        wfhCount:
+          type: integer
+        averageWorkedHours:
+          type: number
+          format: decimal
+        attendanceRate:
+          type: number
+          format: decimal
+          description: Percentage
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string

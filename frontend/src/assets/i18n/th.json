@@ -1,0 +1,642 @@
+{
+    "NAV": {
+        "DASHBOARD": "ภาพรวม",
+        "TASKS": "งานที่ต้องทำ",
+        "HR": "ฝ่ายบุคคล",
+        "SALES": "ฝ่ายขาย",
+        "FINANCE": "การเงิน",
+        "SETTINGS": "ตั้งค่า",
+        "LOGOUT": "ออกจากระบบ"
+    },
+    "COMMON": {
+        "SAVE": "บันทึก",
+        "CANCEL": "ยกเลิก",
+        "DELETE": "ลบ",
+        "EDIT": "แก้ไข",
+        "VIEW_DETAILS": "ดูรายละเอียด",
+        "ADD": "เพิ่ม",
+        "SEARCH": "ค้นหา",
+        "LOADING": "กำลังโหลด...",
+        "LOADING_DETAILS": "กำลังโหลดรายละเอียด...",
+        "NO_DATA": "ไม่มีข้อมูล",
+        "CONFIRM": "ยืนยัน",
+        "CLOSE": "ปิด",
+        "YES": "ใช่",
+        "NO": "ไม่",
+        "UNASSIGNED": "ยังไม่มอบหมาย",
+        "ADD_TAG": "เพิ่มแท็ก...",
+        "VIEW_ALL": "ดูทั้งหมด",
+        "SUBMIT": "ส่ง",
+        "APPROVE": "อนุมัติ",
+        "REJECT": "ปฏิเสธ",
+        "DATE": "วันที่",
+        "TYPE": "ประเภท",
+        "STATUS": "สถานะ",
+        "ACTIONS": "ดำเนินการ",
+        "EMPLOYEE": "พนักงาน",
+        "REASON": "เหตุผล",
+        "TODAY": "วันนี้",
+        "MORE": "เพิ่มเติม",
+        "OFF": "หยุด",
+        "TASK": "งาน",
+        "ALL_MEMBERS": "สมาชิกทั้งหมด",
+        "SEARCH_TAGS": "ค้นหาแท็ก..."
+    },
+    "LEAVE": {
+        "TYPES": {
+            "SICK": "ลาป่วย",
+            "VACATION": "ลาพักร้อน",
+            "PERSONAL": "ลากิจ",
+            "OTHER": "อื่นๆ",
+            "MATERNITY_LEAVE": "ลาคลอด"
+        },
+        "DAYS_AVAILABLE": "วันคงเหลือ",
+        "DAYS_USED_OF": "วันที่ใช้ไปจาก",
+        "LEAVE": "ลา",
+        "STATUS": {
+            "APPROVED": "อนุมัติแล้ว",
+            "PENDING": "รอดำเนินการ",
+            "REJECTED": "ปฏิเสธ"
+        }
+    },
+    "TASKS": {
+        "TITLE": "กระดานงาน",
+        "NEW_TASK": "งานใหม่",
+        "EDIT_TASK": "แก้ไขงาน",
+        "DELETE_TASK": "ลบงาน",
+        "NO_TASKS": "ไม่มีงาน",
+        "NO_TASKS_FOUND": "ไม่พบงานที่ตรงกับเงื่อนไข",
+        "KANBAN": "คันบัง",
+        "LIST": "รายการ",
+        "DASHBOARD": "แดชบอร์ด",
+        "WIP_LIMIT": "จำกัด WIP",
+        "SET_WIP": "ตั้งค่า WIP",
+        "STATUS": {
+            "OPEN": "เปิด",
+            "IN_PROGRESS": "กำลังดำเนินการ",
+            "DONE": "เสร็จสิ้น",
+            "ON_HOLD": "รอดำเนินการ"
+        },
+        "DETAIL": {
+            "OBJECTIVE": "วัตถุประสงค์",
+            "OBJECTIVE_PLACEHOLDER": "ต้องทำอะไร?",
+            "DESCRIPTION": "รายละเอียด",
+            "ASSIGNEE": "ผู้รับผิดชอบ",
+            "REVIEWER": "ผู้ตรวจสอบ",
+            "START_DATE": "วันที่เริ่ม",
+            "DUE_DATE": "วันครบกำหนด",
+            "TARGET_DATE": "วันที่กำหนด",
+            "PRIORITY": "ความสำคัญ",
+            "STAGE": "ขั้นตอน",
+            "STATUS": "สถานะ",
+            "SIZE": "ขนาด",
+            "TAGS": "แท็ก",
+            "DEFINITION_OF_DONE": "เกณฑ์ความสำเร็จ",
+            "DOD_PLACEHOLDER": "ระบุเกณฑ์สำหรับการเสร็จสิ้น...",
+            "EVIDENCE_TYPE": "ประเภทหลักฐาน",
+            "SIZE_AUTO": "ขนาด (คำนวณอัตโนมัติ)",
+            "PROJECT_NAME": "ชื่อโครงการ",
+            "NOTES": "กิจกรรมและบันทึก",
+            "NOTES_PLACEHOLDER": "พิมพ์บันทึก...",
+            "NOTES_SEND_HINT": "กด Enter เพื่อส่ง",
+            "NO_NOTES": "ยังไม่มีกิจกรรม"
+        },
+        "TABS": {
+            "GENERAL": "ข้อมูลทั่วไป",
+            "EVIDENCE": "หลักฐานและไฟล์แนบ"
+        },
+        "SIZE": {
+            "S": "S (1 วัน)",
+            "M": "M (2 วัน)",
+            "L": "L (>2 วัน)"
+        },
+        "EVIDENCE": {
+            "LINK": "ลิงก์",
+            "FILE": "ไฟล์",
+            "SCREENSHOT": "ภาพหน้าจอ"
+        },
+        "DUE": {
+            "TODAY": "ครบกำหนดวันนี้",
+            "OVERDUE": "เลยกำหนด",
+            "LEFT": "เหลืออีก"
+        },
+        "ADMIN_DASHBOARD": {
+            "TITLE": "แดชบอร์ดผู้ดูแล",
+            "SUBTITLE": "ตัวชี้วัดประสิทธิภาพและการวิเคราะห์แบบเรียลไทม์",
+            "LAST_UPDATED": "อัพเดทล่าสุด",
+            "GO_TO_BOARD": "ไปยังกระดาน",
+            "ANALYZING": "กำลังวิเคราะห์...",
+            "GENERATE_AI_REPORT": "สร้างรายงาน AI",
+            "COMPLETION_RATE": "อัตราความสำเร็จ",
+            "DONE": "เสร็จสิ้น",
+            "TASKS_CLOSED": "งานที่ปิดแล้ว",
+            "ACTIVE": "กำลังดำเนินการ",
+            "IN_PROGRESS_REVIEW": "กำลังดำเนินการหรือตรวจสอบ",
+            "BLOCKED": "ติดขัด",
+            "REQUIRES_ATTENTION": "ต้องการความใส่ใจ",
+            "CLEAR_PIPELINE": "ไม่มีงานติดขัด",
+            "WEEKLY_THROUGHPUT": "ประสิทธิภาพทีมรายสัปดาห์",
+            "TASKS_COMPLETED_7DAYS": "งานที่เสร็จ (7 วันที่ผ่านมา)",
+            "PER_MEMBER": "ต่อสมาชิก",
+            "NO_ACTIVITY": "ไม่มีกิจกรรมของสมาชิกในสัปดาห์นี้",
+            "VELOCITY_MIX": "สัดส่วนงาน",
+            "SMALL_TASKS": "งานเล็ก",
+            "MEDIUM_TASKS": "งานกลาง",
+            "LARGE_TASKS": "งานใหญ่",
+            "RECENT_THROUGHPUT": "ประสิทธิภาพล่าสุด",
+            "RECENT_ACTIVITY": "ประวัติกิจกรรมล่าสุด",
+            "TASKS": "งาน"
+        }
+    },
+    "DASHBOARD": {
+        "TITLE": "ภาพรวม",
+        "OVERVIEW": "ภาพรวม",
+        "WELCOME": "ยินดีต้อนรับ",
+        "NEW_LEAVE_REQUEST": "ขอลาใหม่",
+        "RECENT_REQUESTS": "คำขอล่าสุด",
+        "PENDING_APPROVALS": "รอการอนุมัติ",
+        "SUBMIT_REQUEST": "ส่งคำขอ",
+        "END_TO": "ถึงวันที่",
+        "HALF_DAY": "ครึ่งวัน",
+        "ONLY_SINGLE_DAY": "เฉพาะวันเดียว",
+        "LEAVE_TYPE": "ประเภทการลา",
+        "DATES": "วันที่",
+        "REQUESTED": "วันที่ขอ"
+    },
+    "CALENDAR": {
+        "TITLE": "ปฏิทินการลา",
+        "LEAVE_DETAILS": "รายละเอียดการลา",
+        "START_DATE": "วันที่เริ่ม",
+        "END_DATE": "วันที่สิ้นสุด",
+        "WEEKDAYS": {
+            "SUN": "อา.",
+            "MON": "จ.",
+            "TUE": "อ.",
+            "WED": "พ.",
+            "THU": "พฤ.",
+            "FRI": "ศ.",
+            "SAT": "ส."
+        }
+    },
+    "SIDEBAR": {
+        "SECTIONS": {
+            "MAIN": "หลัก",
+            "ADMINISTRATION": "จัดการระบบ",
+            "HR_MANAGEMENT": "บริหารทรัพยากรบุคคล",
+            "PROJECT_MANAGEMENT": "จัดการโปรเจกต์",
+            "SALES": "ฝ่ายขาย",
+            "FINANCE": "การเงิน"
+        },
+        "MAIN": {
+            "LEAVE_REQUESTS": "คำขอลา",
+            "CALENDAR": "ปฏิทิน",
+            "PROJECT_MANAGEMENT": "จัดการโปรเจกต์",
+            "TASKS": "งานที่ต้องทำ",
+            "MY_CV": "ประวัติของฉัน"
+        },
+        "ADMIN": {
+            "TEAM": "ทีมงาน",
+            "COMPANY": "บริษัท",
+            "REPORTS": "รายงาน"
+        },
+        "HR": {
+            "DASHBOARD": "ภาพรวม",
+            "EMPLOYEES": "พนักงาน",
+            "DEPARTMENTS": "แผนก",
+            "SCHEDULES": "ตารางเวลา",
+            "ATTENDANCE": "การลงเวลา",
+            "REQUESTS": "คำขอ",
+            "ORG_CHART": "โครงสร้างองค์กร",
+            "SETTINGS": "ตั้งค่า"
+        },
+        "PM": {
+            "PROJECTS": "โปรเจกต์"
+        },
+        "SALES": {
+            "DASHBOARD": "ภาพรวม",
+            "CUSTOMERS": "ลูกค้า",
+            "QUOTATIONS": "ใบเสนอราคา",
+            "PROJECTS": "โปรเจกต์",
+            "CATALOG": "แคตตาล็อก",
+            "NOTIFICATIONS": "การแจ้งเตือน"
+        },
+        "FINANCE": {
+            "DASHBOARD": "ภาพรวม",
+            "INVOICES": "ใบแจ้งหนี้",
+            "VENDORS": "ผู้จัดจำหน่าย",
+            "BILLS": "บิล",
+            "RECEIPTS": "ใบเสร็จ",
+            "PAYMENT_VOUCHERS": "ใบสำคัญจ่าย",
+            "REPORTS": "รายงาน",
+            "CHART_OF_ACCOUNTS": "ผังบัญชี"
+        }
+    },
+    "TEAM": {
+        "TITLE": "การจัดการทีม",
+        "SUBTITLE": "จัดการสมาชิกในทีมและนโยบายการลา",
+        "TABS": {
+            "MEMBERS": "เวลาและสมาชิก",
+            "INVITATIONS": "คำเชิญ",
+            "LEAVE_TYPES": "ประเภทการลา"
+        },
+        "MEMBERS": {
+            "SEARCH": "ค้นหาสมาชิก...",
+            "COLUMNS": {
+                "MEMBER": "สมาชิก",
+                "ROLE": "บทบาทและสิทธิ์",
+                "WORKFLOW": "การตั้งค่าเวิร์กโฟลว์",
+                "ACTIONS": "การดำเนินการ"
+            },
+            "ROLL_UP": {
+                "REPORTS_TO": "รายงานต่อ",
+                "REVIEWERS": "ผู้ตรวจสอบ"
+            },
+            "ACTIONS": {
+                "VIEW_BALANCES": "ดูวันลาคงเหลือ",
+                "HIDE_BALANCES": "ซ่อนวันลาคงเหลือ",
+                "REMOVE_TITLE": "ลบออกจากทีม"
+            },
+            "EMPTY": {
+                "TITLE": "ไม่มีสมาชิกในทีม",
+                "SUBTITLE": "เริ่มต้นด้วยการเชิญสมาชิกใหม่"
+            },
+            "BALANCE": {
+                "TOTAL": "ทั้งหมด",
+                "USED": "ใช้ไป",
+                "REMAINING": "คงเหลือ"
+            }
+        },
+        "INVITATIONS": {
+            "INVITE_BTN": "เชิญสมาชิกใหม่",
+            "EMAIL_PLACEHOLDER": "ใส่อีเมล",
+            "SEND": "ส่งคำเชิญ",
+            "SENDING": "กำลังส่ง...",
+            "GENERATED": "สร้างลิงก์คำเชิญเรียบร้อยแล้ว",
+            "COPY": "คัดลอกลิงก์",
+            "COPIED": "คัดลอกลิงก์ไปยังคลิปบอร์ดแล้ว!",
+            "COLUMNS": {
+                "EMAIL": "อีเมล",
+                "SENT": "วันที่ส่ง",
+                "EXPIRY": "หมดอายุ",
+                "STATUS": "สถานะ"
+            },
+            "STATUS": {
+                "USED": "ใช้แล้ว",
+                "ACTIVE": "ใช้งานอยู่"
+            },
+            "EMPTY": "ไม่พบคำเชิญ"
+        },
+        "LEAVE_TYPES": {
+            "ADD_TITLE": "เพิ่มประเภทการลา",
+            "NAME_LABEL": "ชื่อ",
+            "NAME_PLACEHOLDER": "เช่น ลาคลอด",
+            "ALLOWANCE_LABEL": "จำนวนวันเริ่มต้น (วัน)",
+            "CREATE_BTN": "สร้างประเภท",
+            "COLUMNS": {
+                "TYPE": "ประเภทการลา",
+                "DAYS": "วัน/ปี",
+                "ACTIONS": "การดำเนินการ"
+            },
+            "EMPTY": "ยังไม่มีการกำหนดประเภทการลา"
+        },
+        "MODALS": {
+            "REMOVE_MEMBER_TITLE": "ลบสมาชิกออกจากทีม",
+            "REMOVE_MEMBER_MSG": "คุณแน่ใจหรือไม่ว่าต้องการลบ {{name}} ออกจากทีม? การกระทำนี้ไม่สามารถย้อนกลับได้",
+            "DELETE_LEAVE_TYPE_MSG": "คุณแน่ใจหรือไม่ว่าต้องการลบประเภทการลานี้?"
+        },
+        "MESSAGES": {
+            "LOAD_MEMBERS_ERROR": "โหลดข้อมูลสมาชิกทีมไม่สำเร็จ",
+            "LOAD_INVITATIONS_ERROR": "โหลดข้อมูลคำเชิญไม่สำเร็จ",
+            "LOAD_LEAVE_TYPES_ERROR": "โหลดประเภทการลาไม่สำเร็จ",
+            "MEMBER_EXISTS": "ผู้ใช้นี้เป็นสมาชิกในทีมอยู่แล้ว",
+            "CREATE_LEAVE_TYPE_SUCCESS": "สร้างประเภทการลาเรียบร้อยแล้ว!",
+            "CREATE_LEAVE_TYPE_ERROR": "สร้างประเภทการลาไม่สำเร็จ",
+            "DELETE_LEAVE_TYPE_SUCCESS": "ลบประเภทการลาเรียบร้อยแล้ว!",
+            "DELETE_LEAVE_TYPE_ERROR": "ลบประเภทการลาไม่สำเร็จ",
+            "UPDATE_ROLE_SUCCESS": "อัปเดตบทบาทเรียบร้อยแล้ว!",
+            "UPDATE_ROLE_ERROR": "อัปเดตบทบาทไม่สำเร็จ โปรดลองอีกครั้ง",
+            "UPDATE_NICKNAME_SUCCESS": "อัปเดตชื่อเล่นงานเรียบร้อยแล้ว!",
+            "UPDATE_NICKNAME_ERROR": "อัปเดตชื่อเล่นไม่สำเร็จ",
+            "UPDATE_APPROVER_SUCCESS": "อัปเดตผู้อนุมัติเรียบร้อยแล้ว!",
+            "UPDATE_APPROVER_ERROR": "อัปเดตผู้อนุมัติไม่สำเร็จ",
+            "UPDATE_REVIEWER_SUCCESS": "อัปเดตผู้ตรวจสอบเรียบร้อยแล้ว!",
+            "UPDATE_REVIEWER_ERROR": "อัปเดตผู้ตรวจสอบไม่สำเร็จ",
+            "UPDATE_BALANCE_SUCCESS": "อัปเดตวันลาคงเหลือเรียบร้อยแล้ว!",
+            "UPDATE_BALANCE_ERROR": "อัปเดตวันลาคงเหลือไม่สำเร็จ",
+            "UPDATE_LEAVE_TYPE_SUCCESS": "อัปเดตประเภทการลาเรียบร้อยแล้ว!",
+            "UPDATE_LEAVE_TYPE_ERROR": "อัปเดตประเภทการลาไม่สำเร็จ",
+            "INVITATION_SENT_SUCCESS": "ส่งคำเชิญเรียบร้อยแล้ว!",
+            "CREATE_INVITATION_ERROR": "ส่งคำเชิญไม่สำเร็จ",
+            "REMOVE_MEMBER_SUCCESS": "ลบ {{name}} ออกจากทีมแล้ว",
+            "DELETE_MEMBER_ERROR": "ลบสมาชิกไม่สำเร็จ"
+        }
+    },
+    "HR": {
+        "EMPLOYEES": {
+            "LIST": {
+                "TITLE": "รายชื่อพนักงาน",
+                "SEARCH_PLACEHOLDER": "ค้นหาพนักงาน...",
+                "EXPORT": "ส่งออก",
+                "EXPORTING": "กำลังส่งออก...",
+                "ADD_NEW": "เพิ่มพนักงาน",
+                "FILTER_ALL_DEPTS": "ทุกแผนก",
+                "FILTER_ALL_STATUS": "ทุกสถานะ",
+                "INCLUDE_INACTIVE": "รวมที่ลาออก",
+                "ACTIVE": "ใช้งานอยู่",
+                "TOTAL": "ทั้งหมด",
+                "LOADING": "กำลังโหลดรายชื่อ...",
+                "NO_EMPLOYEES": "ไม่พบพนักงาน",
+                "NO_EMPLOYEES_HINT_FILTER": "ลองปรับตัวกรองหรือคำค้นหาใหม่",
+                "NO_EMPLOYEES_HINT_NEW": "เริ่มต้นด้วยการเพิ่มพนักงานคนแรก",
+                "CLEAR_FILTERS": "ล้างตัวกรองทั้งหมด",
+                "COLUMNS": {
+                    "ID": "รหัส",
+                    "NAME": "ชื่อ",
+                    "DEPARTMENT": "แผนก",
+                    "JOB_TITLE": "ตำแหน่ง",
+                    "HIRE_DATE": "วันที่เริ่มงาน",
+                    "STATUS": "สถานะ",
+                    "ACTIONS": "การดำเนินการ"
+                },
+                "PAGE": "หน้า",
+                "OF": "จาก"
+            },
+            "PROFILE": {
+                "ACTIONS": {
+                    "VIEW_CV": "ดูประวัติย่อ",
+                    "CHANGE_STATUS": "เปลี่ยนสถานะ",
+                    "OFFBOARD": "จัดการการลาออก",
+                    "EDIT": "แก้ไขข้อมูล",
+                    "CANCEL_EDIT": "ยกเลิกการแก้ไข",
+                    "DELETE": "ลบข้อมูลพนักงาน",
+                    "SAVE": "บันทึกการเปลี่ยนแปลง",
+                    "UPLOADING": "กำลังอัปโหลด..."
+                },
+                "TABS": {
+                    "PERSONAL": "ข้อมูลส่วนตัว",
+                    "EMPLOYMENT": "ข้อมูลการจ้างงาน",
+                    "ORGANIZATION": "องค์กร",
+                    "ASSETS": {
+                        "TITLE": "ทรัพย์สิน",
+                        "ADD": "มอบหมายทรัพย์สิน",
+                        "HEADERS": {
+                            "ASSET_ID": "รหัสทรัพย์สิน",
+                            "ITEM": "รายการ",
+                            "SERIAL": "หมายเลขซีเรียล",
+                            "ASSIGNED_DATE": "วันที่ได้รับ",
+                            "STATUS": "สถานะ",
+                            "ACTIONS": "การกระทำ"
+                        },
+                        "EMPTY": "ไม่มีทรัพย์สินที่ได้รับมอบหมาย",
+                        "STATUS": {
+                            "ASSIGNED": "ถูกมอบหมายแล้ว",
+                            "RETURNED": "คืนแล้ว",
+                            "LOST": "สูญหาย",
+                            "DAMAGED": "เสียหาย"
+                        },
+                        "ACTIONS": {
+                            "RETURN": "คืน",
+                            "DELETE": "ลบ"
+                        },
+                        "ASSIGN_MODAL": {
+                            "TITLE": "มอบหมายทรัพย์สิน",
+                            "ASSET_ID_LABEL": "รหัสทรัพย์สิน / แท็ก",
+                            "ITEM_LABEL": "รายละเอียด",
+                            "SERIAL_LABEL": "หมายเลขซีเรียล",
+                            "DATE_LABEL": "วันที่มอบหมาย",
+                            "CANCEL": "ยกเลิก",
+                            "CONFIRM": "ยืนยัน"
+                        },
+                        "RETURN_MODAL": {
+                            "TITLE": "คืนทรัพย์สิน",
+                            "DATE_LABEL": "วันที่คืน",
+                            "STATUS_LABEL": "สถานะ",
+                            "CONDITION_LABEL": "สภาพ / หมายเหตุ",
+                            "CANCEL": "ยกเลิก",
+                            "CONFIRM": "ยืนยันการคืน"
+                        },
+                        "DELETE_CONFIRM": "คุณต้องการลบบันทึกการมอบหมายทรัพย์สินนี้ใช่หรือไม่?"
+                    },
+                    "DOCUMENTS": "เอกสาร",
+                    "CHECKLISTS": "รายการตรวจสอบ",
+                    "CONTACTS": "ผู้ติดต่อฉุกเฉิน",
+                    "HISTORY": "ประวัติ"
+                },
+                "SECTIONS": {
+                    "IDENTITY": "ข้อมูลระบุตัวตน",
+                    "PERSONAL": "รายละเอียดส่วนตัว",
+                    "CONTACT": "ข้อมูลการติดต่อ",
+                    "ADDITIONAL": "ข้อมูลเพิ่มเติม",
+                    "REPORTING_LINE": "สายงานการบังคับบัญชา",
+                    "DIRECT_REPORTS": "ผู้ใต้บังคับบัญชา"
+                },
+                "LABELS": {
+                    "FULL_NAME_EN": "ชื่อ-นามสกุล (อังกฤษ)",
+                    "FULL_NAME_TH": "ชื่อ-นามสกุล (ไทย)",
+                    "CITIZEN_ID": "เลขบัตรประชาชน",
+                    "PASSPORT": "เลขที่หนังสือเดินทาง",
+                    "PASSPORT_EXPIRY": "วันหมดอายุหนังสือเดินทาง",
+                    "DOB": "วันเกิด",
+                    "GENDER": "เพศ",
+                    "NATIONALITY": "สัญชาติ",
+                    "MARITAL_STATUS": "สถานภาพสมรส",
+                    "EMAIL": "อีเมล",
+                    "PHONE": "เบอร์โทรศัพท์",
+                    "ADDRESS_CURRENT": "ที่อยู่ปัจจุบัน",
+                    "ADDRESS_REGISTERED": "ที่อยู่ตามทะเบียนบ้าน",
+                    "DEPARTMENT": "แผนก",
+                    "JOB_TITLE": "ตำแหน่ง",
+                    "JOB_GRADE": "ระดับงาน",
+                    "EMPLOYMENT_TYPE": "ประเภทการจ้างงาน",
+                    "WORK_SCHEDULE": "ตารางงาน",
+                    "STATUS": "สถานะ",
+                    "PROBATION_END": "วันสิ้นสุดโปร",
+                    "HIRE_DATE": "วันที่เริ่มงาน",
+                    "TERMINATION_DATE": "วันที่สิ้นสุดงาน",
+                    "MANAGER": "หัวหน้างาน",
+                    "REPORTS_TO": "รายงานต่อ"
+                },
+                "CONTACTS": {
+                    "TITLE": "ผู้ติดต่อฉุกเฉิน",
+                    "ADD": "เพิ่มผู้ติดต่อ",
+                    "NAME": "ชื่อ",
+                    "RELATIONSHIP": "ความสัมพันธ์",
+                    "PHONE": "เบอร์โทรศัพท์",
+                    "ALT_PHONE": "เบอร์สำรอง",
+                    "IS_PRIMARY": "ตั้งเป็นผู้ติดต่อหลัก",
+                    "PRIMARY": "ผู้ติดต่อหลัก",
+                    "EMPTY": "ยังไม่มีข้อมูลผู้ติดต่อฉุกเฉิน",
+                    "DELETE_CONFIRM": "คุณแน่ใจหรือไม่ว่าต้องการลบผู้ติดต่อนี้?",
+                    "EDIT_TITLE": "แก้ไขผู้ติดต่อฉุกเฉิน",
+                    "ADD_TITLE": "เพิ่มผู้ติดต่อฉุกเฉิน"
+                },
+                "ORGANIZATION": {
+                    "REPORTING_LINE": "สายการรายงาน",
+                    "REPORTS_TO": "รายงานต่อ",
+                    "NO_MANAGER": "ไม่ได้ระบุหัวหน้างาน",
+                    "DIRECT_REPORTS": "ผู้ใต้บังคับบัญชา",
+                    "NO_REPORTS": "ไม่พบผู้ใต้บังคับบัญชา",
+                    "NO_TITLE": "ไม่มีตำแหน่ง"
+                },
+                "DOCUMENTS": {
+                    "REQUIRED_TITLE": "เอกสารที่จำเป็น",
+                    "REQUIRED_BADGE": "จำเป็น",
+                    "NO_DESC": "ไม่มีคำอธิบาย",
+                    "TEMPLATE": "แม่แบบ",
+                    "UPLOAD": "อัปโหลด",
+                    "UPLOAD_TITLE": "อัปโหลดเอกสาร",
+                    "DRAG_DROP": "ลากไฟล์มาวางที่นี่หรือคลิกเพื่อเลือกไฟล์",
+                    "FORMATS": "PDF, JPG, PNG, DOC (สูงสุด 10MB ต่อไฟล์)",
+                    "UPLOAD_SELECTED": "อัปโหลดไฟล์ที่เลือก",
+                    "UPLOADING": "กำลังอัปโหลด...",
+                    "ADDITIONAL_TITLE": "เอกสารเพิ่มเติม",
+                    "ACTIVE": "ใช้งานอยู่",
+                    "ARCHIVED": "จัดเก็บแล้ว",
+                    "NO_DOCS": "ไม่พบเอกสาร {{filter}}",
+                    "EXPIRED": "หมดอายุ",
+                    "SUPERSEDED": "ถูกแทนที่",
+                    "DELETE_CONFIRM": "ต้องการลบเอกสารนี้ใช่หรือไม่?"
+                },
+                "HISTORY": {
+                    "TITLE": "ประวัติการทำงาน",
+                    "LABEL_TITLE": "ตำแหน่ง",
+                    "LABEL_DEPT": "แผนก",
+                    "LABEL_STATUS": "สถานะ",
+                    "NONE": "(ไม่มี)",
+                    "UPDATED_BY": "อัปเดตโดย",
+                    "EMPTY": "ไม่พบประวัติการทำงาน"
+                },
+                "OFFBOARD": {
+                    "TITLE": "พนักงานลาออก",
+                    "DESCRIPTION": "การดำเนินการนี้จะปิดใช้งานพนักงานและบันทึกการสิ้นสุดการจ้างงาน โปรดยืนยันรายละเอียด",
+                    "SEPARATION_TYPE": "ประเภทการสิ้นสุด *",
+                    "LAST_WORKING_DAY": "วันทำงานวันสุดท้าย *",
+                    "NOTES": "หมายเหตุ",
+                    "CONFIRM": "ยืนยันการลาออก",
+                    "TYPES": {
+                        "RESIGNATION": "ลาออก",
+                        "TERMINATION": "เลิกจ้าง",
+                        "RETIREMENT": "เกษียณอายุ",
+                        "END_OF_CONTRACT": "หมดสัญญาจ้าง"
+                    }
+                },
+                "DELETE_MODAL": {
+                    "TITLE": "ลบพนักงาน",
+                    "MESSAGE": "คุณแน่ใจหรือไม่ว่าต้องการลบพนักงานนี้อย่างถาวร? การดำเนินการนี้ไม่สามารถย้อนกลับได้และจะถูกบันทึกไว้ในระบบ",
+                    "CONFIRM": "ลบพนักงาน"
+                },
+                "MESSAGES": {
+                    "DELETE_CONFIRM_TITLE": "ลบพนักงาน",
+                    "DELETE_CONFIRM_MSG": "คุณแน่ใจหรือไม่ว่าต้องการลบพนักงานคนนี้อย่างถาวร? การกระทำนี้ไม่สามารถย้อนกลับได้และจะถูกบันทึกไว้",
+                    "EDITING_MODE": "กำลังอยู่ในโหมดแก้ไข"
+                },
+                "STATUS": {
+                    "READ_ONLY": "โหมดอ่านอย่างเดียว",
+                    "ACTIVE": "ใช้งานอยู่",
+                    "ON_LEAVE": "ลาหยุด",
+                    "PROBATION": "ทดลองงาน",
+                    "INACTIVE": "ลาออก/ไม่ใช้งาน"
+                },
+                "EMPLOYMENT_TYPE": {
+                    "FULL_TIME": "เต็มเวลา",
+                    "PART_TIME": "พาร์ทไทม์",
+                    "CONTRACT": "สัญญาจ้าง",
+                    "INTERN": "ฝึกงาน"
+                }
+            }
+        }
+    },
+    "pm": {
+        "projects": {
+            "title": "โปรเจกต์",
+            "subtitle": "จัดการโปรเจกต์และติดตามความคืบหน้า",
+            "createNew": "โปรเจกต์ใหม่",
+            "createProject": "สร้างโปรเจกต์",
+            "name": "ชื่อโปรเจกต์",
+            "namePlaceholder": "ระบุชื่อโปรเจกต์",
+            "description": "รายละเอียด",
+            "descriptionPlaceholder": "ระบุรายละเอียดโปรเจกต์",
+            "owner": "เจ้าของ",
+            "dateRange": "ช่วงวันที่",
+            "startDate": "วันที่เริ่ม",
+            "endDate": "วันที่สิ้นสุด",
+            "status": "สถานะ",
+            "progress": "ความคืบหน้า",
+            "tasks": "งาน",
+            "searchPlaceholder": "ค้นหาโปรเจกต์...",
+            "allStatuses": "ทุกสถานะ",
+            "noProjects": "ไม่พบโปรเจกต์",
+            "createFirst": "สร้างโปรเจกต์แรกเพื่อเริ่มต้น",
+            "dateRangeError": "วันที่สิ้นสุดต้องมาหลังวันที่เริ่ม"
+        },
+        "tasks": {
+            "title": "งาน",
+            "items": "รายการ",
+            "addTask": "เพิ่มงาน",
+            "addChild": "เพิ่มงานย่อย",
+            "editTask": "แก้ไขงาน",
+            "expandAll": "ขยายทั้งหมด",
+            "collapseAll": "ยุบทั้งหมด",
+            "filter": "กรอง",
+            "filters": "ตัวกรอง",
+            "clearFilters": "ล้างตัวกรอง",
+            "allUsers": "ทุกคน",
+            "startDateRange": "ช่วงวันที่เริ่ม",
+            "endDateRange": "ช่วงวันที่สิ้นสุด",
+            "name": "ชื่องาน",
+            "namePlaceholder": "ระบุชื่องาน",
+            "description": "รายละเอียด",
+            "descriptionPlaceholder": "ระบุรายละเอียดงาน",
+            "responsible": "รหัสเจ้าของงาน",
+            "unassigned": "ไม่ระบุ",
+            "dateRange": "ช่วงวันที่",
+            "start": "เริ่ม",
+            "end": "สิ้นสุด",
+            "startDate": "วันที่เริ่ม",
+            "endDate": "วันที่สิ้นสุด",
+            "duration": "ระยะเวลา",
+            "days": "วัน",
+            "status": "สถานะ",
+            "progress": "ความคืบหน้า",
+            "progressAutoCalculated": "ความคืบหน้าคำนวณจากงานย่อยโดยอัตโนมัติ",
+            "noTasks": "ยังไม่มีงาน",
+            "createFirst": "เพิ่มงานแรกเพื่อเริ่มต้น",
+            "parentTaskNote": "งานหลัก - ความคืบหน้าคำนวณจากงานย่อย",
+            "leafTaskNote": "งานใบ - สามารถตั้งค่าความคืบหน้าได้เอง",
+            "unsavedChanges": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก",
+            "discardChanges": "ยกเลิก",
+            "metadata": "รายละเอียดงาน",
+            "level": "ระดับ",
+            "childTasks": "งานย่อย",
+            "taskId": "รหัสงาน"
+        },
+        "status": {
+            "draft": "แบบร่าง",
+            "inProgress": "กำลังดำเนินการ",
+            "onHold": "พักไว้",
+            "completed": "เสร็จสิ้น"
+        },
+        "taskStatus": {
+            "backlog": "Backlog",
+            "inProgress": "กำลังดำเนินการ",
+            "blocked": "ติดขัด",
+            "review": "รอตรวจสอบ",
+            "done": "เสร็จสิ้น"
+        }
+    },
+    "common": {
+        "required": "จำเป็นต้องกรอกข้อมูลนี้",
+        "cancel": "ยกเลิก",
+        "create": "สร้าง",
+        "save": "บันทึก",
+        "delete": "ลบ",
+        "edit": "แก้ไข",
+        "back": "กลับ",
+        "actions": "การดำเนินการ",
+        "showing": "แสดง",
+        "of": "จาก",
+        "previous": "ก่อนหน้า",
+        "next": "ถัดไป",
+        "loading": "กำลังโหลด..."
+    }
+}

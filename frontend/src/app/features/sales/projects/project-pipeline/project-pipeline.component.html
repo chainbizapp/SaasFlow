@@ -1,0 +1,57 @@
+<div class="container mx-auto px-4 py-6 h-full flex flex-col max-h-[calc(100vh-64px)]">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 flex-shrink-0">
+        <div class="flex items-center gap-3">
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Project Pipeline</h1>
+            @if (isLoading()) {
+            <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+            }
+        </div>
+        <div class="flex gap-2">
+            <a routerLink="/app/sales/projects/new"
+                class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                New Project
+            </a>
+        </div>
+    </div>
+
+    <!-- Board -->
+    <div class="flex-1 overflow-x-auto overflow-y-hidden pb-4">
+        <div class="flex h-full gap-4 min-w-max" cdkDropListGroup>
+
+            @for (status of statuses; track status) {
+            <div
+                class="w-80 flex-shrink-0 flex flex-col bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
+                <!-- Column Header -->
+                <div
+                    class="p-3 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center sticky top-0 bg-inherit rounded-t-lg z-10">
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-gray-900 dark:text-white">{{ statusLabels[status] }}</span>
+                        <span
+                            class="bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-xs px-2 py-0.5 rounded-full">
+                            {{ getProjectsByStatus(status).length }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Column Content (Drop List) -->
+                <div class="flex-1 p-2 overflow-y-auto project-list min-h-[100px]" cdkDropList
+                    [id]="getStatusId(status)" [cdkDropListData]="getProjectsByStatus(status)"
+                    (cdkDropListDropped)="drop($event)">
+
+                    @for (project of getProjectsByStatus(status); track project.id) {
+                    <div class="mb-3 project-card" cdkDrag>
+                        <div class="cdk-drag-placeholder opacity-0"></div> <!-- Placeholder -->
+                        <app-project-card [project]="project"></app-project-card>
+                    </div>
+                    }
+                </div>
+            </div>
+            }
+
+        </div>
+    </div>
+</div>

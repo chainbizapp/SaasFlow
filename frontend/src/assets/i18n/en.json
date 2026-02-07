@@ -1,0 +1,642 @@
+{
+    "NAV": {
+        "DASHBOARD": "Dashboard",
+        "TASKS": "Tasks",
+        "HR": "Human Resources",
+        "SALES": "Sales",
+        "FINANCE": "Finance",
+        "SETTINGS": "Settings",
+        "LOGOUT": "Logout"
+    },
+    "COMMON": {
+        "SAVE": "Save",
+        "CANCEL": "Cancel",
+        "DELETE": "Delete",
+        "EDIT": "Edit",
+        "VIEW_DETAILS": "View Details",
+        "ADD": "Add",
+        "SEARCH": "Search",
+        "LOADING": "Loading...",
+        "LOADING_DETAILS": "Loading details...",
+        "NO_DATA": "No data available",
+        "CONFIRM": "Confirm",
+        "CLOSE": "Close",
+        "YES": "Yes",
+        "NO": "No",
+        "UNASSIGNED": "Unassigned",
+        "ADD_TAG": "Add tag...",
+        "VIEW_ALL": "View All",
+        "SUBMIT": "Submit",
+        "APPROVE": "Approve",
+        "REJECT": "Reject",
+        "DATE": "Date",
+        "TYPE": "Type",
+        "STATUS": "Status",
+        "ACTIONS": "Actions",
+        "EMPLOYEE": "Employee",
+        "REASON": "Reason",
+        "TODAY": "Today",
+        "MORE": "more",
+        "OFF": "Off",
+        "TASK": "Task",
+        "ALL_MEMBERS": "All Members",
+        "SEARCH_TAGS": "Search tags..."
+    },
+    "LEAVE": {
+        "TYPES": {
+            "SICK": "Sick Leave",
+            "VACATION": "Vacation",
+            "PERSONAL": "Personal",
+            "OTHER": "Other",
+            "MATERNITY_LEAVE": "Maternity Leave"
+        },
+        "DAYS_AVAILABLE": "Days Available",
+        "DAYS_USED_OF": "days used of",
+        "LEAVE": "Leave",
+        "STATUS": {
+            "APPROVED": "Approved",
+            "PENDING": "Pending",
+            "REJECTED": "Rejected"
+        }
+    },
+    "TASKS": {
+        "TITLE": "Task Board",
+        "NEW_TASK": "New Task",
+        "EDIT_TASK": "Edit Task",
+        "DELETE_TASK": "Delete Task",
+        "NO_TASKS": "No tasks",
+        "NO_TASKS_FOUND": "No tasks found matching your criteria.",
+        "KANBAN": "Kanban",
+        "LIST": "List",
+        "DASHBOARD": "Dashboard",
+        "WIP_LIMIT": "WIP Limit",
+        "SET_WIP": "Set WIP Limit",
+        "STATUS": {
+            "OPEN": "Open",
+            "IN_PROGRESS": "In Progress",
+            "DONE": "Done",
+            "ON_HOLD": "On Hold"
+        },
+        "DETAIL": {
+            "OBJECTIVE": "Objective",
+            "OBJECTIVE_PLACEHOLDER": "What needs to be done?",
+            "DESCRIPTION": "Description",
+            "ASSIGNEE": "Assignee",
+            "REVIEWER": "Reviewer",
+            "START_DATE": "Start Date",
+            "DUE_DATE": "Due Date",
+            "TARGET_DATE": "Target Date",
+            "PRIORITY": "Priority",
+            "STAGE": "Stage",
+            "STATUS": "Status",
+            "SIZE": "Size",
+            "TAGS": "Tags",
+            "DEFINITION_OF_DONE": "Definition of Done",
+            "DOD_PLACEHOLDER": "List the criteria for completion...",
+            "EVIDENCE_TYPE": "Evidence Type",
+            "SIZE_AUTO": "Size (Auto-calculated)",
+            "PROJECT_NAME": "Project Name",
+            "NOTES": "Activity & Notes",
+            "NOTES_PLACEHOLDER": "Type a note...",
+            "NOTES_SEND_HINT": "Press Enter to send",
+            "NO_NOTES": "No activity yet."
+        },
+        "TABS": {
+            "GENERAL": "General Information",
+            "EVIDENCE": "Evidence & Attachments"
+        },
+        "SIZE": {
+            "S": "S (1 day)",
+            "M": "M (2 days)",
+            "L": "L (>2 days)"
+        },
+        "EVIDENCE": {
+            "LINK": "Link",
+            "FILE": "File",
+            "SCREENSHOT": "Screenshot"
+        },
+        "DUE": {
+            "TODAY": "Due today",
+            "OVERDUE": "overdue",
+            "LEFT": "left"
+        },
+        "ADMIN_DASHBOARD": {
+            "TITLE": "Admin Task Dashboard",
+            "SUBTITLE": "Real-time performance metrics and throughput analysis.",
+            "LAST_UPDATED": "Last Updated",
+            "GO_TO_BOARD": "Go to Board",
+            "ANALYZING": "Analyzing...",
+            "GENERATE_AI_REPORT": "Generate AI Report",
+            "COMPLETION_RATE": "Completion Rate",
+            "DONE": "Done",
+            "TASKS_CLOSED": "Tasks officially closed",
+            "ACTIVE": "Active",
+            "IN_PROGRESS_REVIEW": "In Progress or Review",
+            "BLOCKED": "Blocked",
+            "REQUIRES_ATTENTION": "Requires attention",
+            "CLEAR_PIPELINE": "Clear pipeline",
+            "WEEKLY_THROUGHPUT": "Weekly Team Throughput",
+            "TASKS_COMPLETED_7DAYS": "Tasks Completed (Last 7 Days)",
+            "PER_MEMBER": "Per Member",
+            "NO_ACTIVITY": "No member activity recorded this week",
+            "VELOCITY_MIX": "Velocity Mix",
+            "SMALL_TASKS": "Small Tasks",
+            "MEDIUM_TASKS": "Medium Tasks",
+            "LARGE_TASKS": "Large Tasks",
+            "RECENT_THROUGHPUT": "Recent Throughput",
+            "RECENT_ACTIVITY": "Recent Activity",
+            "TASKS": "tasks"
+        }
+    },
+    "DASHBOARD": {
+        "TITLE": "Dashboard",
+        "OVERVIEW": "Overview",
+        "WELCOME": "Welcome",
+        "NEW_LEAVE_REQUEST": "New Leave Request",
+        "RECENT_REQUESTS": "Recent Requests",
+        "PENDING_APPROVALS": "Pending Approvals",
+        "SUBMIT_REQUEST": "Submit Request",
+        "END_TO": "End To",
+        "HALF_DAY": "Half Day",
+        "ONLY_SINGLE_DAY": "only for single day",
+        "LEAVE_TYPE": "Leave Type",
+        "DATES": "Dates",
+        "REQUESTED": "Requested"
+    },
+    "CALENDAR": {
+        "TITLE": "Leave Calendar",
+        "LEAVE_DETAILS": "Leave Details",
+        "START_DATE": "Start Date",
+        "END_DATE": "End Date",
+        "WEEKDAYS": {
+            "SUN": "Sun",
+            "MON": "Mon",
+            "TUE": "Tue",
+            "WED": "Wed",
+            "THU": "Thu",
+            "FRI": "Fri",
+            "SAT": "Sat"
+        }
+    },
+    "SIDEBAR": {
+        "SECTIONS": {
+            "MAIN": "Main",
+            "ADMINISTRATION": "Administration",
+            "HR_MANAGEMENT": "HR Management",
+            "PROJECT_MANAGEMENT": "Project Management",
+            "SALES": "Sales",
+            "FINANCE": "Finance"
+        },
+        "MAIN": {
+            "LEAVE_REQUESTS": "Leave Requests",
+            "CALENDAR": "Calendar",
+            "PROJECT_MANAGEMENT": "Project Management",
+            "TASKS": "Tasks",
+            "MY_CV": "My CV"
+        },
+        "ADMIN": {
+            "TEAM": "Team",
+            "COMPANY": "Company",
+            "REPORTS": "Reports"
+        },
+        "HR": {
+            "DASHBOARD": "Dashboard",
+            "EMPLOYEES": "Employees",
+            "DEPARTMENTS": "Departments",
+            "SCHEDULES": "Schedules",
+            "ATTENDANCE": "Attendance",
+            "REQUESTS": "Requests",
+            "ORG_CHART": "Org Chart",
+            "SETTINGS": "Settings"
+        },
+        "PM": {
+            "PROJECTS": "Projects"
+        },
+        "SALES": {
+            "DASHBOARD": "Dashboard",
+            "CUSTOMERS": "Customers",
+            "QUOTATIONS": "Quotations",
+            "PROJECTS": "Projects",
+            "CATALOG": "Catalog",
+            "NOTIFICATIONS": "Notifications"
+        },
+        "FINANCE": {
+            "DASHBOARD": "Dashboard",
+            "INVOICES": "Invoices",
+            "VENDORS": "Vendors",
+            "BILLS": "Bills",
+            "RECEIPTS": "Receipts",
+            "PAYMENT_VOUCHERS": "Payment Vouchers",
+            "REPORTS": "Reports",
+            "CHART_OF_ACCOUNTS": "Chart of Accounts"
+        }
+    },
+    "TEAM": {
+        "TITLE": "Team Management",
+        "SUBTITLE": "Manage your team members and leave policies",
+        "TABS": {
+            "MEMBERS": "Time & Members",
+            "INVITATIONS": "Invitations",
+            "LEAVE_TYPES": "Leave Types"
+        },
+        "MEMBERS": {
+            "SEARCH": "Search members...",
+            "COLUMNS": {
+                "MEMBER": "Member",
+                "ROLE": "Role & Permissions",
+                "WORKFLOW": "Workflow Config",
+                "ACTIONS": "Actions"
+            },
+            "ROLL_UP": {
+                "REPORTS_TO": "Reports To",
+                "REVIEWERS": "Reviewers"
+            },
+            "ACTIONS": {
+                "VIEW_BALANCES": "View Balances",
+                "HIDE_BALANCES": "Hide Balances",
+                "REMOVE_TITLE": "Remove from team"
+            },
+            "EMPTY": {
+                "TITLE": "No team members",
+                "SUBTITLE": "Get started by inviting a new member."
+            },
+            "BALANCE": {
+                "TOTAL": "Total",
+                "USED": "Used",
+                "REMAINING": "Remaining"
+            }
+        },
+        "INVITATIONS": {
+            "INVITE_BTN": "Invite New Member",
+            "EMAIL_PLACEHOLDER": "Enter email address",
+            "SEND": "Send Invite",
+            "SENDING": "Sending...",
+            "GENERATED": "Invitation Link Generated",
+            "COPY": "Copy Link",
+            "COPIED": "Link copied to clipboard!",
+            "COLUMNS": {
+                "EMAIL": "Email",
+                "SENT": "Sent Date",
+                "EXPIRY": "Expiries",
+                "STATUS": "Status"
+            },
+            "STATUS": {
+                "USED": "Used",
+                "ACTIVE": "Active"
+            },
+            "EMPTY": "No invitations found"
+        },
+        "LEAVE_TYPES": {
+            "ADD_TITLE": "Add Leave Type",
+            "NAME_LABEL": "Name",
+            "NAME_PLACEHOLDER": "e.g. Maternity Leave",
+            "ALLOWANCE_LABEL": "Default Allowance (Days)",
+            "CREATE_BTN": "Create Type",
+            "COLUMNS": {
+                "TYPE": "Leave Type",
+                "DAYS": "Days/Year",
+                "ACTIONS": "Actions"
+            },
+            "EMPTY": "No leave types configured."
+        },
+        "MODALS": {
+            "REMOVE_MEMBER_TITLE": "Remove Team Member",
+            "REMOVE_MEMBER_MSG": "Are you sure you want to remove {{name}} from the team? This action cannot be undone.",
+            "DELETE_LEAVE_TYPE_MSG": "Are you sure you want to delete this leave type?"
+        },
+        "MESSAGES": {
+            "LOAD_MEMBERS_ERROR": "Failed to load team members.",
+            "LOAD_INVITATIONS_ERROR": "Failed to load invitations.",
+            "LOAD_LEAVE_TYPES_ERROR": "Failed to load leave types.",
+            "MEMBER_EXISTS": "This user is already a team member.",
+            "CREATE_LEAVE_TYPE_SUCCESS": "Leave type created successfully!",
+            "CREATE_LEAVE_TYPE_ERROR": "Failed to create leave type.",
+            "DELETE_LEAVE_TYPE_SUCCESS": "Leave type deleted successfully!",
+            "DELETE_LEAVE_TYPE_ERROR": "Failed to delete leave type.",
+            "UPDATE_ROLE_SUCCESS": "Role updated successfully!",
+            "UPDATE_ROLE_ERROR": "Failed to update role. Please try again.",
+            "UPDATE_NICKNAME_SUCCESS": "Task nickname updated successfully!",
+            "UPDATE_NICKNAME_ERROR": "Failed to update nickname.",
+            "UPDATE_APPROVER_SUCCESS": "Approver updated successfully!",
+            "UPDATE_APPROVER_ERROR": "Failed to update approver.",
+            "UPDATE_REVIEWER_SUCCESS": "Reviewers updated successfully!",
+            "UPDATE_REVIEWER_ERROR": "Failed to update reviewers.",
+            "UPDATE_BALANCE_SUCCESS": "Leave balance updated successfully!",
+            "UPDATE_BALANCE_ERROR": "Failed to update leave balance.",
+            "UPDATE_LEAVE_TYPE_SUCCESS": "Leave type updated successfully!",
+            "UPDATE_LEAVE_TYPE_ERROR": "Failed to update leave type.",
+            "INVITATION_SENT_SUCCESS": "Invitation sent successfully!",
+            "CREATE_INVITATION_ERROR": "Failed to create invitation.",
+            "REMOVE_MEMBER_SUCCESS": "Removed {{name}} from the team.",
+            "DELETE_MEMBER_ERROR": "Failed to delete member."
+        }
+    },
+    "HR": {
+        "EMPLOYEES": {
+            "LIST": {
+                "TITLE": "Employee Directory",
+                "SEARCH_PLACEHOLDER": "Search employees...",
+                "EXPORT": "Export",
+                "EXPORTING": "Exporting...",
+                "ADD_NEW": "Add Employee",
+                "FILTER_ALL_DEPTS": "All Departments",
+                "FILTER_ALL_STATUS": "All Statuses",
+                "INCLUDE_INACTIVE": "Include Inactive",
+                "ACTIVE": "Active",
+                "TOTAL": "Total",
+                "LOADING": "Loading directory...",
+                "NO_EMPLOYEES": "No employees found",
+                "NO_EMPLOYEES_HINT_FILTER": "Try adjusting your filters or search terms.",
+                "NO_EMPLOYEES_HINT_NEW": "Get started by adding your first employee.",
+                "CLEAR_FILTERS": "Clear all filters",
+                "COLUMNS": {
+                    "ID": "ID",
+                    "NAME": "Name",
+                    "DEPARTMENT": "Department",
+                    "JOB_TITLE": "Job Title",
+                    "HIRE_DATE": "Hire Date",
+                    "STATUS": "Status",
+                    "ACTIONS": "Actions"
+                },
+                "PAGE": "Page",
+                "OF": "of"
+            },
+            "PROFILE": {
+                "ACTIONS": {
+                    "VIEW_CV": "View CV",
+                    "CHANGE_STATUS": "Change Status",
+                    "OFFBOARD": "Offboard",
+                    "EDIT": "Edit Profile",
+                    "CANCEL_EDIT": "Cancel Editing",
+                    "DELETE": "Delete Employee",
+                    "SAVE": "Save Changes",
+                    "UPLOADING": "Uploading..."
+                },
+                "TABS": {
+                    "PERSONAL": "Personal Information",
+                    "EMPLOYMENT": "Employment Details",
+                    "ORGANIZATION": "Organization",
+                    "ASSETS": {
+                        "TITLE": "Assets",
+                        "ADD": "Assign Asset",
+                        "HEADERS": {
+                            "ASSET_ID": "Asset ID",
+                            "ITEM": "Item",
+                            "SERIAL": "Serial Number",
+                            "ASSIGNED_DATE": "Assigned Date",
+                            "STATUS": "Status",
+                            "ACTIONS": "Actions"
+                        },
+                        "EMPTY": "No assets assigned.",
+                        "STATUS": {
+                            "ASSIGNED": "Assigned",
+                            "RETURNED": "Returned",
+                            "LOST": "Lost",
+                            "DAMAGED": "Damaged"
+                        },
+                        "ACTIONS": {
+                            "RETURN": "Return",
+                            "DELETE": "Delete"
+                        },
+                        "ASSIGN_MODAL": {
+                            "TITLE": "Assign Asset",
+                            "ASSET_ID_LABEL": "Asset ID / Tag",
+                            "ITEM_LABEL": "Item Description",
+                            "SERIAL_LABEL": "Serial Number",
+                            "DATE_LABEL": "Assigned Date",
+                            "CANCEL": "Cancel",
+                            "CONFIRM": "Assign"
+                        },
+                        "RETURN_MODAL": {
+                            "TITLE": "Return Asset",
+                            "DATE_LABEL": "Return Date",
+                            "STATUS_LABEL": "Status",
+                            "CONDITION_LABEL": "Condition / Notes",
+                            "CANCEL": "Cancel",
+                            "CONFIRM": "Confirm Return"
+                        },
+                        "DELETE_CONFIRM": "Delete this asset assignment record?"
+                    },
+                    "DOCUMENTS": "Documents",
+                    "CHECKLISTS": "Checklists",
+                    "CONTACTS": "Emergency Contacts",
+                    "HISTORY": "History"
+                },
+                "SECTIONS": {
+                    "IDENTITY": "Identity",
+                    "PERSONAL": "Personal Details",
+                    "CONTACT": "Contact Information",
+                    "ADDITIONAL": "Additional Information",
+                    "REPORTING_LINE": "Reporting Line",
+                    "DIRECT_REPORTS": "Direct Reports"
+                },
+                "LABELS": {
+                    "FULL_NAME_EN": "Full Name (EN)",
+                    "FULL_NAME_TH": "Full Name (TH)",
+                    "CITIZEN_ID": "Thai Citizen ID",
+                    "PASSPORT": "Passport Number",
+                    "PASSPORT_EXPIRY": "Passport Expiry",
+                    "DOB": "Date of Birth",
+                    "GENDER": "Gender",
+                    "NATIONALITY": "Nationality",
+                    "MARITAL_STATUS": "Marital Status",
+                    "EMAIL": "Email",
+                    "PHONE": "Phone",
+                    "ADDRESS_CURRENT": "Current Address",
+                    "ADDRESS_REGISTERED": "Registered Address",
+                    "DEPARTMENT": "Department",
+                    "JOB_TITLE": "Job Title",
+                    "JOB_GRADE": "Job Grade",
+                    "EMPLOYMENT_TYPE": "Employment Type",
+                    "WORK_SCHEDULE": "Work Schedule",
+                    "STATUS": "Status",
+                    "PROBATION_END": "Probation End Date",
+                    "HIRE_DATE": "Hire Date",
+                    "TERMINATION_DATE": "Termination Date",
+                    "MANAGER": "Manager",
+                    "REPORTS_TO": "Reports To"
+                },
+                "CONTACTS": {
+                    "TITLE": "Emergency Contacts",
+                    "ADD": "Add Contact",
+                    "NAME": "Name",
+                    "RELATIONSHIP": "Relationship",
+                    "PHONE": "Phone",
+                    "ALT_PHONE": "Alt Phone",
+                    "IS_PRIMARY": "Set as Primary Contact",
+                    "PRIMARY": "Primary",
+                    "EMPTY": "No emergency contacts added yet.",
+                    "DELETE_CONFIRM": "Are you sure you want to remove this contact?",
+                    "EDIT_TITLE": "Edit Emergency Contact",
+                    "ADD_TITLE": "Add Emergency Contact"
+                },
+                "MESSAGES": {
+                    "DELETE_CONFIRM_TITLE": "Delete Employee",
+                    "DELETE_CONFIRM_MSG": "Are you sure you want to PERMANENTLY delete this employee? This action cannot be undone and will be audited.",
+                    "EDITING_MODE": "Editing Mode Active"
+                },
+                "STATUS": {
+                    "READ_ONLY": "Read-only Mode",
+                    "ACTIVE": "Active",
+                    "ON_LEAVE": "On Leave",
+                    "PROBATION": "Probation",
+                    "INACTIVE": "Inactive"
+                },
+                "EMPLOYMENT_TYPE": {
+                    "FULL_TIME": "Full-Time",
+                    "PART_TIME": "Part-Time",
+                    "CONTRACT": "Contract",
+                    "INTERN": "Intern"
+                },
+                "ORGANIZATION": {
+                    "REPORTING_LINE": "Reporting Line",
+                    "REPORTS_TO": "Reports To",
+                    "NO_MANAGER": "No manager assigned.",
+                    "DIRECT_REPORTS": "Direct Reports",
+                    "NO_REPORTS": "No direct reports found.",
+                    "NO_TITLE": "No Title"
+                },
+                "DOCUMENTS": {
+                    "REQUIRED_TITLE": "Required Documents",
+                    "REQUIRED_BADGE": "Required",
+                    "NO_DESC": "No description provided.",
+                    "TEMPLATE": "Template",
+                    "UPLOAD": "Upload",
+                    "UPLOAD_TITLE": "Upload Documents",
+                    "DRAG_DROP": "Drag files here or click to browse",
+                    "FORMATS": "PDF, JPG, PNG, DOC (max 10MB each)",
+                    "UPLOAD_SELECTED": "Upload Selected",
+                    "UPLOADING": "Uploading...",
+                    "ADDITIONAL_TITLE": "Additional Documents",
+                    "ACTIVE": "Active",
+                    "ARCHIVED": "Archived",
+                    "NO_DOCS": "No {{filter}} documents found.",
+                    "EXPIRED": "Expired",
+                    "SUPERSEDED": "Superseded",
+                    "DELETE_CONFIRM": "Delete this document?"
+                },
+                "HISTORY": {
+                    "TITLE": "Employment History",
+                    "LABEL_TITLE": "Title",
+                    "LABEL_DEPT": "Dept",
+                    "LABEL_STATUS": "Status",
+                    "NONE": "(None)",
+                    "UPDATED_BY": "Updated by",
+                    "EMPTY": "No history records found."
+                },
+                "OFFBOARD": {
+                    "TITLE": "Offboard Employee",
+                    "DESCRIPTION": "This action will deactivate the employee and record their termination. Please confirm details.",
+                    "SEPARATION_TYPE": "Separation Type",
+                    "LAST_WORKING_DAY": "Last Working Day",
+                    "NOTES": "Notes",
+                    "CONFIRM": "Confirm Offboarding",
+                    "TYPES": {
+                        "RESIGNATION": "Resignation",
+                        "TERMINATION": "Termination",
+                        "RETIREMENT": "Retirement",
+                        "END_OF_CONTRACT": "End of Contract"
+                    }
+                },
+                "DELETE_MODAL": {
+                    "TITLE": "Delete Employee",
+                    "MESSAGE": "Are you sure you want to PERMANENTLY delete this employee? This action cannot be undone and will be audited.",
+                    "CONFIRM": "Delete Employee"
+                }
+            }
+        }
+    },
+    "pm": {
+        "projects": {
+            "title": "Projects",
+            "subtitle": "Manage your projects and track progress",
+            "createNew": "New Project",
+            "createProject": "Create Project",
+            "name": "Project Name",
+            "namePlaceholder": "Enter project name",
+            "description": "Description",
+            "descriptionPlaceholder": "Enter project description",
+            "owner": "Owner",
+            "dateRange": "Date Range",
+            "startDate": "Start Date",
+            "endDate": "End Date",
+            "status": "Status",
+            "progress": "Progress",
+            "tasks": "Tasks",
+            "searchPlaceholder": "Search projects...",
+            "allStatuses": "All Statuses",
+            "noProjects": "No projects found",
+            "createFirst": "Create your first project to get started",
+            "dateRangeError": "End date must be after start date"
+        },
+        "tasks": {
+            "title": "Tasks",
+            "items": "items",
+            "addTask": "Add Task",
+            "addChild": "Add Child Task",
+            "editTask": "Edit Task",
+            "expandAll": "Expand All",
+            "collapseAll": "Collapse All",
+            "filter": "Filter",
+            "filters": "Filters",
+            "clearFilters": "Clear Filters",
+            "allUsers": "All Users",
+            "startDateRange": "Start Date Range",
+            "endDateRange": "End Date Range",
+            "name": "Task Name",
+            "namePlaceholder": "Enter task name",
+            "description": "Description",
+            "descriptionPlaceholder": "Enter task description",
+            "responsible": "Owner ID",
+            "unassigned": "Unassigned",
+            "dateRange": "Date Range",
+            "start": "Start",
+            "end": "End",
+            "startDate": "Start Date",
+            "endDate": "End Date",
+            "duration": "Duration",
+            "days": "days",
+            "status": "Status",
+            "progress": "Progress",
+            "progressAutoCalculated": "Progress is auto-calculated from child tasks",
+            "noTasks": "No tasks yet",
+            "createFirst": "Add your first task to get started",
+            "parentTaskNote": "Parent task - progress is calculated from children",
+            "leafTaskNote": "Leaf task - you can set progress manually",
+            "unsavedChanges": "Unsaved changes",
+            "discardChanges": "Discard",
+            "metadata": "Task Details",
+            "level": "Level",
+            "childTasks": "Child Tasks",
+            "taskId": "Task ID"
+        },
+        "status": {
+            "draft": "Draft",
+            "inProgress": "In Progress",
+            "onHold": "On Hold",
+            "completed": "Completed"
+        },
+        "taskStatus": {
+            "backlog": "Backlog",
+            "inProgress": "In Progress",
+            "blocked": "Blocked",
+            "review": "Review",
+            "done": "Done"
+        }
+    },
+    "common": {
+        "required": "This field is required",
+        "cancel": "Cancel",
+        "create": "Create",
+        "save": "Save",
+        "delete": "Delete",
+        "edit": "Edit",
+        "back": "Back",
+        "actions": "Actions",
+        "showing": "Showing",
+        "of": "of",
+        "previous": "Previous",
+        "next": "Next",
+        "loading": "Loading..."
+    }
+}

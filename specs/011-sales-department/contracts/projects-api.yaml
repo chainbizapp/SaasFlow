@@ -1,0 +1,439 @@
+openapi: 3.0.3
+info:
+  title: Sales - Projects API
+  version: 1.0.0
+  description: Project pipeline and tracking endpoints for Sales Department module
+
+servers:
+  - url: /api/sales
+
+paths:
+  /projects:
+    get:
+      summary: List projects
+      operationId: getProjects
+      tags: [Projects]
+      parameters:
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [New, InProgress, Review, Completed, OnHold]
+        - name: assignedToId
+          in: query
+          schema:
+            type: integer
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Paginated list of projects
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectListResponse'
+
+    post:
+      summary: Create project manually
+      operationId: createProject
+      tags: [Projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectCreateRequest'
+      responses:
+        '201':
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Project'
+        '400':
+          description: Validation error
+
+  /projects/pipeline:
+    get:
+      summary: Get projects grouped by status for Kanban view
+      operationId: getProjectPipeline
+      tags: [Projects]
+      parameters:
+        - name: assignedToId
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Projects grouped by status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectPipelineResponse'
+
+  /projects/{id}:
+    get:
+      summary: Get project details
+      operationId: getProject
+      tags: [Projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Project details with linked quotation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDetail'
+        '404':
+          description: Project not found
+
+    put:
+      summary: Update project
+      operationId: updateProject
+      tags: [Projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectUpdateRequest'
+      responses:
+        '200':
+          description: Project updated
+        '400':
+          description: Validation error
+        '404':
+          description: Project not found
+
+    delete:
+      summary: Delete project
+      operationId: deleteProject
+      tags: [Projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Project deleted
+        '404':
+          description: Project not found
+
+  /projects/{id}/status:
+    patch:
+      summary: Update project status (for Kanban drag-drop)
+      operationId: updateProjectStatus
+      tags: [Projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [New, InProgress, Review, Completed, OnHold]
+      responses:
+        '200':
+          description: Status updated
+        '404':
+          description: Project not found
+
+  /projects/{id}/notes:
+    post:
+      summary: Add note to project
+      operationId: addProjectNote
+      tags: [Projects]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - note
+              properties:
+                note:
+                  type: string
+      responses:
+        '200':
+          description: Note added
+
+  /projects/overdue:
+    get:
+      summary: Get overdue projects
+      operationId: getOverdueProjects
+      tags: [Projects]
+      responses:
+        '200':
+          description: List of overdue projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Project'
+
+components:
+  schemas:
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectName:
+          type: string
+        projectCode:
+          type: string
+        customerId:
+          type: integer
+        customerCompanyName:
+          type: string
+        quotationId:
+          type: integer
+        quotationNo:
+          type: string
+        status:
+          type: string
+          enum: [New, InProgress, Review, Completed, OnHold]
+        startDate:
+          type: string
+          format: date
+        expectedEndDate:
+          type: string
+          format: date
+        actualEndDate:
+          type: string
+          format: date
+        value:
+          type: number
+        currency:
+          type: string
+        assignedToId:
+          type: integer
+        assignedToName:
+          type: string
+        isOverdue:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        createdByName:
+          type: string
+
+    ProjectDetail:
+      allOf:
+        - $ref: '#/components/schemas/Project'
+        - type: object
+          properties:
+            notes:
+              type: string
+            customer:
+              $ref: '#/components/schemas/CustomerSummary'
+            quotation:
+              $ref: '#/components/schemas/QuotationSummary'
+            statusHistory:
+              type: array
+              items:
+                $ref: '#/components/schemas/StatusChange'
+
+    CustomerSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyName:
+          type: string
+        contactName:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+
+    QuotationSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        quotationNo:
+          type: string
+        grandTotal:
+          type: number
+        issueDate:
+          type: string
+          format: date
+
+    StatusChange:
+      type: object
+      properties:
+        fromStatus:
+          type: string
+        toStatus:
+          type: string
+        changedAt:
+          type: string
+          format: date-time
+        changedByName:
+          type: string
+
+    ProjectCreateRequest:
+      type: object
+      required:
+        - projectName
+        - customerId
+        - startDate
+        - expectedEndDate
+        - value
+      properties:
+        projectName:
+          type: string
+          maxLength: 200
+        projectCode:
+          type: string
+          maxLength: 50
+        customerId:
+          type: integer
+        quotationId:
+          type: integer
+        startDate:
+          type: string
+          format: date
+        expectedEndDate:
+          type: string
+          format: date
+        value:
+          type: number
+        currency:
+          type: string
+          default: THB
+        notes:
+          type: string
+        assignedToId:
+          type: integer
+
+    ProjectUpdateRequest:
+      type: object
+      properties:
+        projectName:
+          type: string
+        projectCode:
+          type: string
+        startDate:
+          type: string
+          format: date
+        expectedEndDate:
+          type: string
+          format: date
+        actualEndDate:
+          type: string
+          format: date
+        value:
+          type: number
+        notes:
+          type: string
+        assignedToId:
+          type: integer
+
+    ProjectListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalPages:
+          type: integer
+
+    ProjectPipelineResponse:
+      type: object
+      properties:
+        new:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        inProgress:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        review:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        completed:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        onHold:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+        summary:
+          type: object
+          properties:
+            totalProjects:
+              type: integer
+            totalValue:
+              type: number
+            overdueCount:
+              type: integer

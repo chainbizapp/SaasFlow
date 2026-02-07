@@ -1,0 +1,569 @@
+openapi: 3.0.3
+info:
+  title: SaasFlow Project Tasks API
+  description: API for managing hierarchical tasks within projects
+  version: 1.0.0
+  contact:
+    name: SaasFlow API Support
+
+servers:
+  - url: http://localhost:5229/api
+    description: Local development server
+  - url: https://api.saasflow.com/api
+    description: Production server
+
+tags:
+  - name: Project Tasks
+    description: Task CRUD, hierarchy management, and progress operations
+
+paths:
+  /projects/{projectId}/tasks:
+    get:
+      tags:
+        - Project Tasks
+      summary: Get all tasks for a project (flat list)
+      description: Returns all tasks for a project in a flat list format. For hierarchical view, use /projects/{projectId}/tasks/tree
+      operationId: listProjectTasks
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          description: Project ID
+          schema:
+            type: integer
+        - name: status
+          in: query
+          description: Filter by task status
+          required: false
+          schema:
+            type: string
+            enum: [NotStarted, InProgress, Blocked, Completed]
+        - name: responsibleUserId
+          in: query
+          description: Filter by responsible user ID
+          required: false
+          schema:
+            type: integer
+        - name: level
+          in: query
+          description: Filter by hierarchy level (0=top-level, 1=children, 2=grandchildren)
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 2
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectTaskDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Project Tasks
+      summary: Create a new task in a project
+      description: Creates a new top-level task or child task (specify parentTaskId in body)
+      operationId: createProjectTask
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          description: Project ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectTaskDto'
+      responses:
+        '201':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectTaskDto'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /projects/{projectId}/tasks/tree:
+    get:
+      tags:
+        - Project Tasks
+      summary: Get hierarchical task tree for a project
+      description: Returns all tasks structured as a tree with nested children. Includes computed progress for all parent tasks.
+      operationId: getProjectTaskTree
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          description: Project ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectTaskTreeDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /tasks/{id}:
+    get:
+      tags:
+        - Project Tasks
+      summary: Get a single task by ID
+      description: Returns detailed information about a specific task
+      operationId: getProjectTask
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectTaskDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      tags:
+        - Project Tasks
+      summary: Update an existing task
+      description: Updates task details and triggers progress recalculation for ancestors
+      operationId: updateProjectTask
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectTaskDto'
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectTaskDto'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - Project Tasks
+      summary: Delete a task
+      description: Deletes a task. If task has children, deletion is prevented (must delete children first).
+      operationId: deleteProjectTask
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Task deleted successfully
+        '400':
+          description: Cannot delete task with children
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Bad request"
+                message: "Cannot delete task with children. Delete child tasks first."
+                statusCode: 400
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /tasks/{id}/progress:
+    patch:
+      tags:
+        - Project Tasks
+      summary: Quick update task progress only
+      description: Updates only the progress field for a leaf task and recalculates ancestor progress. Fails if task has children (parent progress is auto-calculated).
+      operationId: updateTaskProgress
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - progress
+              properties:
+                progress:
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  example: 75
+      responses:
+        '200':
+          description: Progress updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectTaskDto'
+        '400':
+          description: Validation error (e.g., task has children)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error: "Bad request"
+                message: "Cannot manually set progress for parent tasks. Progress is auto-calculated from children."
+                statusCode: 400
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ProjectTaskDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 5
+        projectId:
+          type: integer
+          example: 1
+        parentTaskId:
+          type: integer
+          nullable: true
+          example: 2
+        path:
+          type: string
+          example: "/2/5/"
+          description: Materialized path for hierarchy queries
+        level:
+          type: integer
+          minimum: 0
+          maximum: 2
+          example: 1
+          description: Hierarchy depth (0=top-level, 1=child, 2=grandchild)
+        name:
+          type: string
+          maxLength: 200
+          example: "Design homepage mockup"
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+          example: "Create Figma mockup for new homepage design with updated branding"
+        startDate:
+          type: string
+          format: date
+          example: "2026-02-10"
+        endDate:
+          type: string
+          format: date
+          example: "2026-02-17"
+        duration:
+          type: integer
+          description: Calendar days (computed)
+          example: 8
+        responsibleUserId:
+          type: integer
+          example: 15
+        responsibleUserName:
+          type: string
+          description: Computed from ResponsibleUser.FullName
+          example: "Jane Doe"
+        status:
+          type: string
+          enum: [NotStarted, InProgress, Blocked, Completed]
+          example: "InProgress"
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Progress percentage (cached, auto-calculated for parents)
+          example: 60
+        order:
+          type: integer
+          description: Sort order within siblings
+          example: 1
+        hasChildren:
+          type: boolean
+          description: Indicates if task has child tasks
+          example: false
+        childCount:
+          type: integer
+          description: Number of direct children
+          example: 0
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-02-06T10:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-02-06T15:30:00Z"
+
+    ProjectTaskTreeDto:
+      allOf:
+        - $ref: '#/components/schemas/ProjectTaskDto'
+        - type: object
+          properties:
+            children:
+              type: array
+              items:
+                $ref: '#/components/schemas/ProjectTaskTreeDto'
+              description: Nested child tasks (recursive structure)
+
+    CreateProjectTaskDto:
+      type: object
+      required:
+        - name
+        - responsibleUserId
+        - startDate
+        - endDate
+      properties:
+        parentTaskId:
+          type: integer
+          nullable: true
+          description: Parent task ID (null for top-level tasks)
+          example: null
+        name:
+          type: string
+          maxLength: 200
+          example: "Implement user authentication"
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+          example: "Build JWT-based authentication system with login, logout, and password reset"
+        startDate:
+          type: string
+          format: date
+          example: "2026-03-01"
+        endDate:
+          type: string
+          format: date
+          example: "2026-03-10"
+        responsibleUserId:
+          type: integer
+          description: User ID of the responsible person
+          example: 20
+        status:
+          type: string
+          enum: [NotStarted, InProgress, Blocked, Completed]
+          default: NotStarted
+          example: "NotStarted"
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          default: 0
+          example: 0
+        order:
+          type: integer
+          description: Sort order within siblings (auto-assigned if not provided)
+          example: 1
+
+    UpdateProjectTaskDto:
+      type: object
+      properties:
+        parentTaskId:
+          type: integer
+          nullable: true
+          description: Change parent (move task in hierarchy)
+          example: 3
+        name:
+          type: string
+          maxLength: 200
+          example: "Updated task name"
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+          example: "Updated description"
+        startDate:
+          type: string
+          format: date
+          example: "2026-03-05"
+        endDate:
+          type: string
+          format: date
+          example: "2026-03-15"
+        responsibleUserId:
+          type: integer
+          example: 25
+        status:
+          type: string
+          enum: [NotStarted, InProgress, Blocked, Completed]
+          example: "InProgress"
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Only applies to leaf tasks (ignored for parents)
+          example: 50
+        order:
+          type: integer
+          description: Change sort order within siblings
+          example: 2
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Validation failed"
+        message:
+          type: string
+          example: "End date must be greater than or equal to start date"
+        statusCode:
+          type: integer
+          example: 400
+
+  responses:
+    BadRequestError:
+      description: Bad request (validation error)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    UnauthorizedError:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Unauthorized"
+            message: "Authentication token is missing or invalid"
+            statusCode: 401
+
+    ForbiddenError:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Forbidden"
+            message: "You do not have permission to modify this task"
+            statusCode: 403
+
+    NotFoundError:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Not found"
+            message: "Task with ID 123 not found"
+            statusCode: 404
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Internal server error"
+            message: "An unexpected error occurred"
+            statusCode: 500

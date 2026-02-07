@@ -1,0 +1,293 @@
+<div class="space-y-6">
+    <div class="md:flex md:items-center md:justify-between">
+        <div class="flex-1 min-w-0">
+            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl">
+                Company Settings
+            </h2>
+        </div>
+        <div *ngIf="isAdmin && !isEditing" class="mt-4 md:mt-0">
+            <button (click)="startEditing()" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">
+                Edit Company Info
+            </button>
+        </div>
+    </div>
+
+    <!-- Error Display -->
+    <div *ngIf="error" class="bg-red-50 border-l-4 border-red-500 p-4">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm text-red-700">{{ error }}</p>
+            </div>
+            <button (click)="error = null" class="ml-auto text-red-400 hover:text-red-600">×</button>
+        </div>
+    </div>
+
+    <!-- Success Display -->
+    <div *ngIf="success" class="bg-green-50 border-l-4 border-green-400 p-4">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm text-green-700">{{ success }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg" *ngIf="company">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">Company Information</h3>
+            <p class="mt-1 max-w-2xl text-sm text-gray-500">Manage your company details and branding.</p>
+        </div>
+
+        <!-- Logo Section -->
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200 bg-gray-50">
+            <div class="flex items-center space-x-6">
+                <div class="flex-shrink-0">
+                    <div class="relative h-24 w-24 rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
+                        <img *ngIf="previewUrl" [src]="previewUrl" alt="Logo Preview"
+                            class="h-full w-full object-contain" />
+                        <img *ngIf="!previewUrl && getLogoUrl()" [src]="getLogoUrl()" alt="Company Logo"
+                            class="h-full w-full object-contain" />
+                        <div *ngIf="!previewUrl && !getLogoUrl()"
+                            class="h-full w-full flex items-center justify-center text-gray-400">
+                            <svg class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="isAdmin" class="flex flex-col space-y-2">
+                    <label
+                        class="cursor-pointer px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        <span>Choose Logo</span>
+                        <input type="file" class="hidden" accept="image/*" (change)="onFileSelected($event)" />
+                    </label>
+                    <div *ngIf="selectedFile" class="flex space-x-2">
+                        <button (click)="uploadLogo()" [disabled]="loading"
+                            class="px-3 py-1 bg-indigo-600 text-white text-sm rounded hover:bg-indigo-700 disabled:opacity-50">
+                            Upload
+                        </button>
+                        <button (click)="selectedFile = null; previewUrl = null"
+                            class="px-3 py-1 bg-gray-200 text-gray-700 text-sm rounded hover:bg-gray-300">
+                            Cancel
+                        </button>
+                    </div>
+                    <button *ngIf="getLogoUrl() && !selectedFile" (click)="deleteLogo()"
+                        class="text-sm text-red-600 hover:text-red-800">
+                        Remove Logo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signature Section -->
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200 bg-gray-50">
+            <h4 class="text-sm font-medium text-gray-500 mb-2">Authorized Signature</h4>
+            <div class="flex items-center space-x-6">
+                <div class="flex-shrink-0">
+                    <div class="relative h-24 w-48 rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
+                        <img *ngIf="previewSignatureUrl" [src]="previewSignatureUrl" alt="Signature Preview"
+                            class="h-full w-full object-contain" />
+                        <img *ngIf="!previewSignatureUrl && getSignatureUrl()" [src]="getSignatureUrl()"
+                            alt="Company Signature" class="h-full w-full object-contain" />
+                        <div *ngIf="!previewSignatureUrl && !getSignatureUrl()"
+                            class="h-full w-full flex items-center justify-center text-gray-400">
+                            <span class="text-xs">No Signature</span>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="isAdmin" class="flex flex-col space-y-2">
+                    <label
+                        class="cursor-pointer px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        <span>Choose Signature</span>
+                        <input type="file" class="hidden" accept="image/*" (change)="onSignatureSelected($event)" />
+                    </label>
+                    <div *ngIf="selectedSignature" class="flex space-x-2">
+                        <button (click)="uploadSignature()" [disabled]="loading"
+                            class="px-3 py-1 bg-indigo-600 text-white text-sm rounded hover:bg-indigo-700 disabled:opacity-50">
+                            Upload
+                        </button>
+                        <button (click)="selectedSignature = null; previewSignatureUrl = null"
+                            class="px-3 py-1 bg-gray-200 text-gray-700 text-sm rounded hover:bg-gray-300">
+                            Cancel
+                        </button>
+                    </div>
+                    <button *ngIf="getSignatureUrl() && !selectedSignature" (click)="deleteSignature()"
+                        class="text-sm text-red-600 hover:text-red-800">
+                        Remove Signature
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Document Numbering Section -->
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200 bg-gray-50" *ngIf="isAdmin">
+            <h4 class="text-sm font-medium text-gray-500 mb-4">Document Numbering</h4>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                Document</th>
+                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                Prefix</th>
+                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date
+                                Format</th>
+                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Sep
+                            </th>
+                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                Digits</th>
+                            <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                                Preview</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr *ngFor="let setting of (isEditing ? settingsForm : documentSettings)">
+                            <td class="px-3 py-3 whitespace-nowrap text-sm text-gray-900 font-medium">
+                                {{ docLabels[setting.documentType] }}
+                            </td>
+                            <td class="px-3 py-3 whitespace-nowrap text-sm text-gray-900">
+                                <span *ngIf="!isEditing">{{ setting.prefix }}</span>
+                                <input *ngIf="isEditing" [(ngModel)]="setting.prefix"
+                                    class="w-20 border-gray-300 rounded-md shadow-sm sm:text-sm p-1 border">
+                            </td>
+                            <td class="px-3 py-3 whitespace-nowrap text-sm text-gray-900">
+                                <span *ngIf="!isEditing">{{ setting.dateFormat || 'None' }}</span>
+                                <select *ngIf="isEditing" [(ngModel)]="setting.dateFormat"
+                                    class="border-gray-300 rounded-md shadow-sm sm:text-sm p-1 border">
+                                    <option value="yyyy">YYYY (Year)</option>
+                                    <option value="yyyyMM">YYYYMM (Month)</option>
+                                    <option value="">None</option>
+                                </select>
+                            </td>
+                            <td class="px-3 py-3 whitespace-nowrap text-sm text-gray-900">
+                                <span *ngIf="!isEditing">{{ setting.separator }}</span>
+                                <input *ngIf="isEditing" [(ngModel)]="setting.separator"
+                                    class="w-10 border-gray-300 rounded-md shadow-sm sm:text-sm p-1 border">
+                            </td>
+                            <td class="px-3 py-3 whitespace-nowrap text-sm text-gray-900">
+                                <span *ngIf="!isEditing">{{ setting.runningLength }}</span>
+                                <input *ngIf="isEditing" type="number" [(ngModel)]="setting.runningLength" min="3"
+                                    max="8" class="w-16 border-gray-300 rounded-md shadow-sm sm:text-sm p-1 border">
+                            </td>
+                            <td class="px-3 py-3 whitespace-nowrap text-sm text-gray-500 font-mono">
+                                {{ getExampleNumber(setting) }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Details Section -->
+        <div class="px-4 py-5 sm:p-6">
+            <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+                <!-- Company Name -->
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Company Name</dt>
+                    <dd class="mt-1 text-sm text-gray-900" *ngIf="!isEditing">{{ company.name }}</dd>
+                    <input *ngIf="isEditing" type="text" [(ngModel)]="form.name"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" />
+                </div>
+
+                <!-- Tax ID -->
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Tax ID</dt>
+                    <dd class="mt-1 text-sm text-gray-900" *ngIf="!isEditing">{{ company.taxId || 'Not specified' }}
+                    </dd>
+                    <input *ngIf="isEditing" type="text" [(ngModel)]="form.taxId" placeholder="e.g., 1234567890"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" />
+                </div>
+
+                <!-- Phone -->
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Phone</dt>
+                    <dd class="mt-1 text-sm text-gray-900" *ngIf="!isEditing">{{ company.phone || 'Not specified' }}
+                    </dd>
+                    <input *ngIf="isEditing" type="tel" [(ngModel)]="form.phone" placeholder="e.g., +1 555-123-4567"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" />
+                </div>
+
+                <!-- Contact Name -->
+                <div class="sm:col-span-1">
+                    <dt class="text-sm font-medium text-gray-500">Contact Person</dt>
+                    <dd class="mt-1 text-sm text-gray-900" *ngIf="!isEditing">{{ company.contactName || 'Not specified'
+                        }}</dd>
+                    <input *ngIf="isEditing" type="text" [(ngModel)]="form.contactName"
+                        placeholder="e.g., HR Department"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2" />
+                </div>
+
+                <!-- Address -->
+                <div class="sm:col-span-2">
+                    <dt class="text-sm font-medium text-gray-500">Address</dt>
+                    <dd class="mt-1 text-sm text-gray-900" *ngIf="!isEditing">{{ company.address || 'Not specified' }}
+                    </dd>
+                    <textarea *ngIf="isEditing" [(ngModel)]="form.address" rows="2"
+                        placeholder="Enter company address..."
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"></textarea>
+                </div>
+
+                <!-- Description -->
+                <div class="sm:col-span-2">
+                    <dt class="text-sm font-medium text-gray-500">Company Description</dt>
+                    <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line" *ngIf="!isEditing">{{ company.description
+                        || 'No description provided.' }}</dd>
+                    <textarea *ngIf="isEditing" [(ngModel)]="form.description" rows="4"
+                        placeholder="Describe your company..."
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"></textarea>
+                </div>
+
+                <!-- Default Invoice Notes -->
+                <div class="sm:col-span-2">
+                    <dt class="text-sm font-medium text-gray-500">Default Invoice Notes</dt>
+                    <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line" *ngIf="!isEditing">{{
+                        company.defaultInvoiceNotes || 'Not defined' }}</dd>
+                    <textarea *ngIf="isEditing" [(ngModel)]="form.defaultInvoiceNotes" rows="3"
+                        placeholder="Default notes for new invoices..."
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"></textarea>
+                </div>
+
+                <!-- Default Quotation Terms -->
+                <div class="sm:col-span-2">
+                    <dt class="text-sm font-medium text-gray-500">Default Quotation Terms & Conditions</dt>
+                    <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line" *ngIf="!isEditing">{{
+                        company.defaultQuotationTerms || 'Not defined' }}</dd>
+                    <textarea *ngIf="isEditing" [(ngModel)]="form.defaultQuotationTerms" rows="3"
+                        placeholder="Default terms for new quotations..."
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"></textarea>
+                </div>
+            </dl>
+        </div>
+
+        <!-- Edit Actions -->
+        <div *ngIf="isEditing" class="px-4 py-3 bg-gray-50 text-right sm:px-6 border-t border-gray-200">
+            <button (click)="cancelEditing()" class="mr-3 text-sm text-gray-600 hover:text-gray-900">
+                Cancel
+            </button>
+            <button (click)="saveChanges()" [disabled]="loading"
+                class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50">
+                Save Changes
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading && !company" class="text-center py-12">
+        <p class="text-gray-500">Loading company details...</p>
+    </div>
+</div>

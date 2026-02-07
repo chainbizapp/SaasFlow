@@ -1,0 +1,335 @@
+openapi: 3.0.3
+info:
+  title: SaasFlow HR - Work Schedules API
+  description: API for managing work schedules and shifts
+  version: 1.0.0
+  
+servers:
+  - url: /api/hr
+
+tags:
+  - name: Schedules
+    description: Work schedule management
+
+paths:
+  /schedules:
+    get:
+      tags: [Schedules]
+      summary: List all work schedules
+      operationId: listSchedules
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: includeInactive
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: List of schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleResponse'
+    
+    post:
+      tags: [Schedules]
+      summary: Create work schedule
+      operationId: createSchedule
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateScheduleRequest'
+      responses:
+        '201':
+          description: Schedule created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          description: Requires HR Admin role
+
+  /schedules/{id}:
+    get:
+      tags: [Schedules]
+      summary: Get schedule by ID
+      operationId: getSchedule
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags: [Schedules]
+      summary: Update schedule
+      operationId: updateSchedule
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateScheduleRequest'
+      responses:
+        '200':
+          description: Schedule updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          description: Requires HR Admin role
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    delete:
+      tags: [Schedules]
+      summary: Deactivate schedule
+      operationId: deleteSchedule
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Schedule deactivated
+        '400':
+          description: Cannot deactivate - has assigned employees
+        '403':
+          description: Requires HR Admin role
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /schedules/{id}/set-default:
+    post:
+      tags: [Schedules]
+      summary: Set as default schedule
+      description: Makes this the default schedule for the company
+      operationId: setDefaultSchedule
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Default schedule updated
+        '403':
+          description: Requires HR Admin role
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /schedules/{id}/employees:
+    get:
+      tags: [Schedules]
+      summary: List employees on this schedule
+      operationId: getScheduleEmployees
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EmployeeSummary'
+
+  /schedules/{id}/assign:
+    post:
+      tags: [Schedules]
+      summary: Assign employees to schedule
+      operationId: assignEmployeesToSchedule
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [employeeIds]
+              properties:
+                employeeIds:
+                  type: array
+                  items:
+                    type: integer
+                effectiveDate:
+                  type: string
+                  format: date
+                  description: When assignment takes effect (defaults to today)
+      responses:
+        '200':
+          description: Employees assigned
+        '400':
+          description: Invalid employee IDs
+        '403':
+          description: Requires HR Admin role
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    NotFound:
+      description: Resource not found
+    BadRequest:
+      description: Invalid request
+
+  schemas:
+    CreateScheduleRequest:
+      type: object
+      required: [name, startTime, endTime, workingDays]
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        startTime:
+          type: string
+          format: time
+          example: "09:00"
+        endTime:
+          type: string
+          format: time
+          example: "18:00"
+        breakDurationMinutes:
+          type: integer
+          default: 60
+          minimum: 0
+          maximum: 120
+        gracePeriodMinutes:
+          type: integer
+          default: 15
+          minimum: 0
+          maximum: 60
+        workingDays:
+          type: string
+          example: "Mon,Tue,Wed,Thu,Fri"
+          description: Comma-separated day abbreviations
+        isNightShift:
+          type: boolean
+          default: false
+
+    UpdateScheduleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        startTime:
+          type: string
+          format: time
+        endTime:
+          type: string
+          format: time
+        breakDurationMinutes:
+          type: integer
+        gracePeriodMinutes:
+          type: integer
+        workingDays:
+          type: string
+        isNightShift:
+          type: boolean
+        isActive:
+          type: boolean
+
+    ScheduleResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        startTime:
+          type: string
+          format: time
+        endTime:
+          type: string
+          format: time
+        breakDurationMinutes:
+          type: integer
+        gracePeriodMinutes:
+          type: integer
+        workingDays:
+          type: string
+        isNightShift:
+          type: boolean
+        isDefault:
+          type: boolean
+        isActive:
+          type: boolean
+        employeeCount:
+          type: integer
+
+    ScheduleDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/ScheduleResponse'
+        - type: object
+          properties:
+            totalWorkedHoursPerDay:
+              type: number
+              format: decimal
+              description: Calculated (endTime - startTime - break)
+            createdAt:
+              type: string
+              format: date-time
+
+    EmployeeSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeCode:
+          type: string
+        fullName:
+          type: string
+        department:
+          type: string

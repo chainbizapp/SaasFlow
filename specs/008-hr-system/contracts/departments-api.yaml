@@ -1,0 +1,337 @@
+openapi: 3.0.3
+info:
+  title: SaasFlow HR - Departments API
+  description: API for managing departments and organization structure
+  version: 1.0.0
+  
+servers:
+  - url: /api/hr
+
+tags:
+  - name: Departments
+    description: Department management and org chart
+
+paths:
+  /departments:
+    get:
+      tags: [Departments]
+      summary: List all departments
+      operationId: listDepartments
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: includeInactive
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: List of departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DepartmentResponse'
+    
+    post:
+      tags: [Departments]
+      summary: Create department
+      operationId: createDepartment
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDepartmentRequest'
+      responses:
+        '201':
+          description: Department created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepartmentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Department name or code already exists
+
+  /departments/tree:
+    get:
+      tags: [Departments]
+      summary: Get organization tree
+      description: Returns hierarchical structure for org chart visualization
+      operationId: getOrgTree
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: includeEmployees
+          in: query
+          description: Include employees in each department node
+          schema:
+            type: boolean
+            default: true
+        - name: maxDepth
+          in: query
+          description: Maximum tree depth to return
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Organization tree
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrgTreeNode'
+
+  /departments/{id}:
+    get:
+      tags: [Departments]
+      summary: Get department by ID
+      operationId: getDepartment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Department details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepartmentDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    put:
+      tags: [Departments]
+      summary: Update department
+      operationId: updateDepartment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDepartmentRequest'
+      responses:
+        '200':
+          description: Department updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    
+    delete:
+      tags: [Departments]
+      summary: Deactivate department
+      description: Soft delete - sets IsActive to false
+      operationId: deleteDepartment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Department deactivated
+        '400':
+          description: Cannot deactivate - has active employees or children
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /departments/{id}/employees:
+    get:
+      tags: [Departments]
+      summary: List employees in department
+      operationId: getDepartmentEmployees
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: includeSubDepartments
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: List of employees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EmployeeSummary'
+
+  /departments/{id}/move:
+    post:
+      tags: [Departments]
+      summary: Move department to new parent
+      operationId: moveDepartment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                newParentId:
+                  type: integer
+                  nullable: true
+                  description: New parent department ID, null for root level
+      responses:
+        '200':
+          description: Department moved
+        '400':
+          description: Invalid move (e.g., circular reference)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Unauthorized:
+      description: Not authenticated
+    Forbidden:
+      description: Not authorized
+    NotFound:
+      description: Resource not found
+    BadRequest:
+      description: Invalid request
+
+  schemas:
+    CreateDepartmentRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        code:
+          type: string
+          maxLength: 20
+        parentId:
+          type: integer
+          nullable: true
+        description:
+          type: string
+          maxLength: 500
+
+    UpdateDepartmentRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        description:
+          type: string
+        isActive:
+          type: boolean
+
+    DepartmentResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        parentId:
+          type: integer
+        level:
+          type: integer
+        employeeCount:
+          type: integer
+        isActive:
+          type: boolean
+
+    DepartmentDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/DepartmentResponse'
+        - type: object
+          properties:
+            description:
+              type: string
+            parentName:
+              type: string
+            path:
+              type: string
+            childCount:
+              type: integer
+            createdAt:
+              type: string
+              format: date-time
+
+    OrgTreeNode:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        level:
+          type: integer
+        employeeCount:
+          type: integer
+        employees:
+          type: array
+          items:
+            $ref: '#/components/schemas/EmployeeSummary'
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrgTreeNode'
+
+    EmployeeSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        employeeCode:
+          type: string
+        fullName:
+          type: string
+        jobTitle:
+          type: string
+        profilePhotoUrl:
+          type: string

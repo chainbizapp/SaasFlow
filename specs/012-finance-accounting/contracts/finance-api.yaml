@@ -1,0 +1,1294 @@
+openapi: 3.0.3
+info:
+  title: SaasFlow Finance & Accounting API
+  description: Finance and Accounting module API for SaasFlow SaaS platform
+  version: 1.0.0
+  contact:
+    name: SaasFlow Team
+
+servers:
+  - url: /api/finance
+    description: Finance API base path
+
+tags:
+  - name: Vendors
+    description: Vendor/Supplier master data management
+  - name: Accounts
+    description: Chart of Accounts management
+  - name: Invoices
+    description: Customer invoicing (AR)
+  - name: Receipts
+    description: Customer payment recording
+  - name: Bills
+    description: Vendor bills (AP)
+  - name: PaymentVouchers
+    description: Vendor payment processing
+  - name: JournalEntries
+    description: General Ledger entries
+  - name: Reports
+    description: Financial reports
+  - name: Approvals
+    description: Approval workflow
+  - name: Periods
+    description: Accounting period management
+
+paths:
+  # ============ VENDORS ============
+  /vendors:
+    get:
+      tags: [Vendors]
+      summary: List all vendors
+      operationId: listVendors
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search by name, code, or tax ID
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Paginated vendor list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorListResponse'
+    post:
+      tags: [Vendors]
+      summary: Create new vendor
+      operationId: createVendor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVendorRequest'
+      responses:
+        '201':
+          description: Vendor created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorResponse'
+
+  /vendors/{id}:
+    get:
+      tags: [Vendors]
+      summary: Get vendor by ID
+      operationId: getVendor
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Vendor details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VendorResponse'
+    put:
+      tags: [Vendors]
+      summary: Update vendor
+      operationId: updateVendor
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateVendorRequest'
+      responses:
+        '200':
+          description: Vendor updated
+    delete:
+      tags: [Vendors]
+      summary: Soft delete vendor
+      operationId: deleteVendor
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '204':
+          description: Vendor deleted
+
+  # ============ ACCOUNTS ============
+  /accounts:
+    get:
+      tags: [Accounts]
+      summary: List chart of accounts
+      operationId: listAccounts
+      parameters:
+        - name: type
+          in: query
+          schema:
+            $ref: '#/components/schemas/AccountType'
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Account list (hierarchical)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AccountResponse'
+    post:
+      tags: [Accounts]
+      summary: Create new account
+      operationId: createAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountRequest'
+      responses:
+        '201':
+          description: Account created
+
+  /accounts/{id}:
+    put:
+      tags: [Accounts]
+      summary: Update account
+      operationId: updateAccount
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAccountRequest'
+      responses:
+        '200':
+          description: Account updated
+
+  /accounts/{id}/deactivate:
+    post:
+      tags: [Accounts]
+      summary: Deactivate account
+      operationId: deactivateAccount
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Account deactivated
+
+  # ============ INVOICES ============
+  /invoices:
+    get:
+      tags: [Invoices]
+      summary: List invoices
+      operationId: listInvoices
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/DocumentStatus'
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Paginated invoice list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceListResponse'
+    post:
+      tags: [Invoices]
+      summary: Create new invoice
+      operationId: createInvoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInvoiceRequest'
+      responses:
+        '201':
+          description: Invoice created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceResponse'
+
+  /invoices/{id}:
+    get:
+      tags: [Invoices]
+      summary: Get invoice details
+      operationId: getInvoice
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Invoice with line items
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceDetailResponse'
+    put:
+      tags: [Invoices]
+      summary: Update invoice (draft only)
+      operationId: updateInvoice
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateInvoiceRequest'
+      responses:
+        '200':
+          description: Invoice updated
+
+  /invoices/{id}/submit:
+    post:
+      tags: [Invoices]
+      summary: Submit invoice for approval
+      operationId: submitInvoice
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Invoice submitted
+
+  /invoices/{id}/cancel:
+    post:
+      tags: [Invoices]
+      summary: Cancel invoice
+      operationId: cancelInvoice
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Invoice cancelled
+
+  /invoices/{id}/pdf:
+    get:
+      tags: [Invoices]
+      summary: Generate Tax Invoice PDF
+      operationId: getInvoicePdf
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [full, abbreviated]
+            default: full
+        - name: language
+          in: query
+          schema:
+            type: string
+            enum: [th, en, both]
+            default: both
+      responses:
+        '200':
+          description: PDF document
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  /invoices/from-quotation/{quotationId}:
+    post:
+      tags: [Invoices]
+      summary: Create invoice from Sales quotation
+      operationId: createInvoiceFromQuotation
+      parameters:
+        - name: quotationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Invoice created from quotation
+
+  # ============ RECEIPTS ============
+  /receipts:
+    get:
+      tags: [Receipts]
+      summary: List customer receipts
+      operationId: listReceipts
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Receipt list
+    post:
+      tags: [Receipts]
+      summary: Record customer payment
+      operationId: createReceipt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReceiptRequest'
+      responses:
+        '201':
+          description: Receipt created
+
+  /receipts/{id}:
+    get:
+      tags: [Receipts]
+      summary: Get receipt details
+      operationId: getReceipt
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Receipt with allocations
+
+  /receipts/{id}/pdf:
+    get:
+      tags: [Receipts]
+      summary: Generate receipt PDF
+      operationId: getReceiptPdf
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: PDF document
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+
+  # ============ BILLS ============
+  /bills:
+    get:
+      tags: [Bills]
+      summary: List bills
+      operationId: listBills
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/DocumentStatus'
+        - name: vendorId
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Bill list
+    post:
+      tags: [Bills]
+      summary: Create new bill
+      operationId: createBill
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBillRequest'
+      responses:
+        '201':
+          description: Bill created
+
+  /bills/{id}:
+    get:
+      tags: [Bills]
+      summary: Get bill details
+      operationId: getBill
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Bill with line items
+    put:
+      tags: [Bills]
+      summary: Update bill (draft only)
+      operationId: updateBill
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBillRequest'
+      responses:
+        '200':
+          description: Bill updated
+
+  # ============ PAYMENT VOUCHERS ============
+  /payment-vouchers:
+    get:
+      tags: [PaymentVouchers]
+      summary: List payment vouchers
+      operationId: listPaymentVouchers
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/DocumentStatus'
+      responses:
+        '200':
+          description: Payment voucher list
+    post:
+      tags: [PaymentVouchers]
+      summary: Create payment voucher
+      operationId: createPaymentVoucher
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentVoucherRequest'
+      responses:
+        '201':
+          description: Payment voucher created
+
+  /payment-vouchers/{id}:
+    get:
+      tags: [PaymentVouchers]
+      summary: Get payment voucher details
+      operationId: getPaymentVoucher
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Payment voucher with bill allocations
+
+  /payment-vouchers/{id}/submit:
+    post:
+      tags: [PaymentVouchers]
+      summary: Submit for approval
+      operationId: submitPaymentVoucher
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Submitted
+
+  /payment-vouchers/{id}/mark-paid:
+    post:
+      tags: [PaymentVouchers]
+      summary: Mark as paid (after approval)
+      operationId: markPaymentVoucherPaid
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Marked as paid
+
+  # ============ JOURNAL ENTRIES ============
+  /journal-entries:
+    get:
+      tags: [JournalEntries]
+      summary: List journal entries
+      operationId: listJournalEntries
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+        - name: periodYear
+          in: query
+          schema:
+            type: integer
+        - name: periodMonth
+          in: query
+          schema:
+            type: integer
+        - name: sourceType
+          in: query
+          schema:
+            $ref: '#/components/schemas/JournalSourceType'
+      responses:
+        '200':
+          description: Journal entry list
+    post:
+      tags: [JournalEntries]
+      summary: Create manual journal entry
+      operationId: createJournalEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateJournalEntryRequest'
+      responses:
+        '201':
+          description: Journal entry created
+
+  /journal-entries/{id}:
+    get:
+      tags: [JournalEntries]
+      summary: Get journal entry details
+      operationId: getJournalEntry
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Journal entry with lines
+
+  /journal-entries/{id}/reverse:
+    post:
+      tags: [JournalEntries]
+      summary: Create reversing entry
+      operationId: reverseJournalEntry
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reversalDate:
+                  type: string
+                  format: date
+                description:
+                  type: string
+      responses:
+        '201':
+          description: Reversing entry created
+
+  # ============ REPORTS ============
+  /reports/sales:
+    get:
+      tags: [Reports]
+      summary: Sales by period report
+      operationId: getSalesReport
+      parameters:
+        - name: fromDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: toDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: groupBy
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: month
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [json, xlsx, pdf]
+            default: json
+      responses:
+        '200':
+          description: Sales report data
+
+  /reports/ar-aging:
+    get:
+      tags: [Reports]
+      summary: AR aging report
+      operationId: getArAgingReport
+      parameters:
+        - name: asOfDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [json, xlsx, pdf]
+            default: json
+      responses:
+        '200':
+          description: AR aging report
+
+  /reports/ap-aging:
+    get:
+      tags: [Reports]
+      summary: AP aging report
+      operationId: getApAgingReport
+      parameters:
+        - name: asOfDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: vendorId
+          in: query
+          schema:
+            type: integer
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [json, xlsx, pdf]
+            default: json
+      responses:
+        '200':
+          description: AP aging report
+
+  /reports/trial-balance:
+    get:
+      tags: [Reports]
+      summary: Trial balance report
+      operationId: getTrialBalance
+      parameters:
+        - name: periodYear
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: periodMonth
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [json, xlsx, pdf]
+            default: json
+      responses:
+        '200':
+          description: Trial balance data
+
+  # ============ APPROVALS ============
+  /approvals/pending:
+    get:
+      tags: [Approvals]
+      summary: List documents pending approval
+      operationId: listPendingApprovals
+      parameters:
+        - name: documentType
+          in: query
+          schema:
+            type: string
+            enum: [Invoice, PaymentVoucher]
+      responses:
+        '200':
+          description: Pending approval list
+
+  /approvals/{documentType}/{id}/approve:
+    post:
+      tags: [Approvals]
+      summary: Approve document
+      operationId: approveDocument
+      parameters:
+        - name: documentType
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [invoice, payment-voucher]
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comments:
+                  type: string
+      responses:
+        '200':
+          description: Document approved
+
+  /approvals/{documentType}/{id}/reject:
+    post:
+      tags: [Approvals]
+      summary: Reject document
+      operationId: rejectDocument
+      parameters:
+        - name: documentType
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [invoice, payment-voucher]
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+
+      responses:
+        '200':
+          description: Document rejected
+
+  /approvals/audit-log/{documentType}/{id}:
+    get:
+      tags: [Approvals]
+      summary: Get approval history
+      operationId: getApprovalLog
+      parameters:
+        - name: documentType
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Approval audit trail
+
+  # ============ PERIODS ============
+  /periods:
+    get:
+      tags: [Periods]
+      summary: List accounting periods
+      operationId: listPeriods
+      parameters:
+        - name: year
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Period list with status
+
+  /periods/{year}/{month}/close:
+    post:
+      tags: [Periods]
+      summary: Close accounting period
+      operationId: closePeriod
+      parameters:
+        - name: year
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: month
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Period closed
+
+  /periods/{year}/{month}/reopen:
+    post:
+      tags: [Periods]
+      summary: Reopen accounting period
+      operationId: reopenPeriod
+      parameters:
+        - name: year
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: month
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Period reopened
+
+components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 1
+    PageSizeParam:
+      name: pageSize
+      in: query
+      schema:
+        type: integer
+        default: 20
+        maximum: 100
+
+  schemas:
+    # Enums
+    AccountType:
+      type: string
+      enum: [Asset, Liability, Equity, Revenue, Expense]
+    
+    WhtType:
+      type: string
+      enum: [None, Service3, Rent5]
+    
+    VatMode:
+      type: string
+      enum: [Exclusive, Inclusive]
+    
+    DocumentStatus:
+      type: string
+      enum: [Draft, PendingApproval, Approved, Rejected, Issued, PartiallyPaid, Paid, Overdue, Cancelled]
+    
+    PaymentMethod:
+      type: string
+      enum: [Cash, BankTransfer, Cheque, CreditCard]
+    
+    JournalSourceType:
+      type: string
+      enum: [Manual, Invoice, Receipt, Bill, PaymentVoucher]
+
+    # Vendor
+    VendorResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        vendorCode:
+          type: string
+        companyName:
+          type: string
+        taxId:
+          type: string
+        branchNumber:
+          type: string
+        address:
+          type: string
+        contactName:
+          type: string
+        contactPhone:
+          type: string
+        contactEmail:
+          type: string
+        bankName:
+          type: string
+        bankAccountNumber:
+          type: string
+        defaultWhtType:
+          $ref: '#/components/schemas/WhtType'
+        paymentTermsDays:
+          type: integer
+        isActive:
+          type: boolean
+
+    VendorListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/VendorResponse'
+        totalCount:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+
+    CreateVendorRequest:
+      type: object
+      required: [companyName, address]
+      properties:
+        vendorCode:
+          type: string
+        companyName:
+          type: string
+        taxId:
+          type: string
+        branchNumber:
+          type: string
+        address:
+          type: string
+        contactName:
+          type: string
+        contactPhone:
+          type: string
+        contactEmail:
+          type: string
+        bankName:
+          type: string
+        bankAccountNumber:
+          type: string
+        bankAccountName:
+          type: string
+        defaultWhtType:
+          $ref: '#/components/schemas/WhtType'
+        paymentTermsDays:
+          type: integer
+          default: 30
+
+    UpdateVendorRequest:
+      $ref: '#/components/schemas/CreateVendorRequest'
+
+    # Account
+    AccountResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        nameTh:
+          type: string
+        accountType:
+          $ref: '#/components/schemas/AccountType'
+        parentId:
+          type: integer
+        isActive:
+          type: boolean
+        isSystemAccount:
+          type: boolean
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountResponse'
+
+    CreateAccountRequest:
+      type: object
+      required: [code, name, accountType]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        nameTh:
+          type: string
+        accountType:
+          $ref: '#/components/schemas/AccountType'
+        parentId:
+          type: integer
+
+    UpdateAccountRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        nameTh:
+          type: string
+        parentId:
+          type: integer
+
+    # Invoice
+    InvoiceResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        invoiceNumber:
+          type: string
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        invoiceDate:
+          type: string
+          format: date
+        dueDate:
+          type: string
+          format: date
+        grandTotal:
+          type: number
+        balanceDue:
+          type: number
+        status:
+          $ref: '#/components/schemas/DocumentStatus'
+
+    InvoiceListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceResponse'
+        totalCount:
+          type: integer
+
+    InvoiceDetailResponse:
+      allOf:
+        - $ref: '#/components/schemas/InvoiceResponse'
+        - type: object
+          properties:
+            vatMode:
+              $ref: '#/components/schemas/VatMode'
+            subtotal:
+              type: number
+            vatAmount:
+              type: number
+            whtAmount:
+              type: number
+            lineItems:
+              type: array
+              items:
+                $ref: '#/components/schemas/InvoiceLineItem'
+
+    InvoiceLineItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        sortOrder:
+          type: integer
+        description:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        unitPrice:
+          type: number
+        amount:
+          type: number
+        isVatable:
+          type: boolean
+        whtType:
+          $ref: '#/components/schemas/WhtType'
+
+    CreateInvoiceRequest:
+      type: object
+      required: [customerId, invoiceDate, dueDate, lineItems]
+      properties:
+        customerId:
+          type: integer
+        salesQuotationId:
+          type: integer
+        invoiceDate:
+          type: string
+          format: date
+        dueDate:
+          type: string
+          format: date
+        vatMode:
+          $ref: '#/components/schemas/VatMode'
+        taxInvoiceType:
+          type: string
+          enum: [Full, Abbreviated]
+        notes:
+          type: string
+        termsAndConditions:
+          type: string
+        lineItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateInvoiceLineItem'
+
+    CreateInvoiceLineItem:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        description:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        unitPrice:
+          type: number
+        isVatable:
+          type: boolean
+          default: true
+        whtType:
+          $ref: '#/components/schemas/WhtType'
+        revenueAccountId:
+          type: integer
+
+    UpdateInvoiceRequest:
+      $ref: '#/components/schemas/CreateInvoiceRequest'
+
+    # Receipt
+    CreateReceiptRequest:
+      type: object
+      required: [customerId, receiptDate, paymentMethod, totalAmount, allocations]
+      properties:
+        customerId:
+          type: integer
+        receiptDate:
+          type: string
+          format: date
+        paymentMethod:
+          $ref: '#/components/schemas/PaymentMethod'
+        referenceNumber:
+          type: string
+        totalAmount:
+          type: number
+        notes:
+          type: string
+        bankAccountId:
+          type: integer
+        allocations:
+          type: array
+          items:
+            type: object
+            required: [invoiceId, amount]
+            properties:
+              invoiceId:
+                type: integer
+              amount:
+                type: number
+
+    # Bill
+    CreateBillRequest:
+      type: object
+      required: [vendorId, billDate, dueDate, lineItems]
+      properties:
+        vendorId:
+          type: integer
+        vendorInvoiceNumber:
+          type: string
+        billDate:
+          type: string
+          format: date
+        dueDate:
+          type: string
+          format: date
+        vatMode:
+          $ref: '#/components/schemas/VatMode'
+        notes:
+          type: string
+        lineItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreateBillLineItem'
+
+    CreateBillLineItem:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        description:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        unitPrice:
+          type: number
+        isVatable:
+          type: boolean
+          default: true
+        whtType:
+          $ref: '#/components/schemas/WhtType'
+        expenseAccountId:
+          type: integer
+
+    UpdateBillRequest:
+      $ref: '#/components/schemas/CreateBillRequest'
+
+    # Payment Voucher
+    CreatePaymentVoucherRequest:
+      type: object
+      required: [vendorId, paymentDate, paymentMethod, allocations]
+      properties:
+        vendorId:
+          type: integer
+        paymentDate:
+          type: string
+          format: date
+        paymentMethod:
+          $ref: '#/components/schemas/PaymentMethod'
+        referenceNumber:
+          type: string
+        notes:
+          type: string
+        bankAccountId:
+          type: integer
+        allocations:
+          type: array
+          items:
+            type: object
+            required: [billId, amount]
+            properties:
+              billId:
+                type: integer
+              amount:
+                type: number
+
+    # Journal Entry
+    CreateJournalEntryRequest:
+      type: object
+      required: [entryDate, description, lines]
+      properties:
+        entryDate:
+          type: string
+          format: date
+        description:
+          type: string
+        lines:
+          type: array
+          minItems: 2
+          items:
+            type: object
+            required: [accountId]
+            properties:
+              accountId:
+                type: integer
+              description:
+                type: string
+              debitAmount:
+                type: number
+              creditAmount:
+                type: number
+              customerId:
+                type: integer
+              vendorId:
+                type: integer

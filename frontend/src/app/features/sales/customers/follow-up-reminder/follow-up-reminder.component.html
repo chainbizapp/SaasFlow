@@ -1,0 +1,172 @@
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Follow-up Reminders</h2>
+        <button (click)="toggleForm()"
+            class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Add Follow-up
+        </button>
+    </div>
+
+    <!-- Add Form -->
+    @if (showForm()) {
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+            @if (error()) {
+            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-4">
+                <p class="text-red-600 dark:text-red-400">{{ error() }}</p>
+            </div>
+            }
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="scheduledDate" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Scheduled Date <span class="text-red-500">*</span>
+                    </label>
+                    <input id="scheduledDate" type="date" formControlName="scheduledDate" [min]="minDate"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                        [class.border-red-500]="form.get('scheduledDate')?.invalid && form.get('scheduledDate')?.touched">
+                    @if (form.get('scheduledDate')?.invalid && form.get('scheduledDate')?.touched) {
+                    <p class="mt-1 text-sm text-red-500">Date is required</p>
+                    }
+                </div>
+
+                <div>
+                    <label for="note" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        Note
+                    </label>
+                    <input id="note" type="text" formControlName="note"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
+                        placeholder="e.g., Follow up on quotation status">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" (click)="toggleForm()"
+                    class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                    Cancel
+                </button>
+                <button type="submit" [disabled]="isSaving()"
+                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
+                    @if (isSaving()) {
+                    <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    }
+                    Add Follow-up
+                </button>
+            </div>
+        </form>
+    </div>
+    }
+
+    <!-- Pending Follow-ups -->
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-sm font-medium text-gray-900 dark:text-white">Pending</h3>
+        </div>
+
+        @if (pendingFollowUps.length === 0) {
+        <div class="px-6 py-12 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">No pending follow-ups</p>
+        </div>
+        } @else {
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+            @for (followUp of pendingFollowUps; track followUp.id) {
+            <li
+                class="px-6 py-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-medium"
+                            [class]="isOverdue(followUp.scheduledDate) ? 'text-red-600 dark:text-red-400' : isToday(followUp.scheduledDate) ? 'text-orange-600 dark:text-orange-400' : 'text-gray-900 dark:text-white'">
+                            {{ formatDate(followUp.scheduledDate) }}
+                        </span>
+                        @if (isOverdue(followUp.scheduledDate)) {
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400">
+                            Overdue
+                        </span>
+                        } @else if (isToday(followUp.scheduledDate)) {
+                        <span
+                            class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400">
+                            Today
+                        </span>
+                        }
+                    </div>
+                    @if (followUp.note) {
+                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ followUp.note }}</p>
+                    }
+                    <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                        Created by {{ followUp.createdByName || 'Unknown' }}
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 ml-4">
+                    <button (click)="complete(followUp.id)"
+                        class="p-2 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors"
+                        title="Mark as completed">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </button>
+                    <button (click)="delete(followUp.id)"
+                        class="p-2 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                        title="Delete">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                </div>
+            </li>
+            }
+        </ul>
+        }
+    </div>
+
+    <!-- Completed Follow-ups -->
+    @if (completedFollowUps.length > 0) {
+    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm">
+        <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400">Completed</h3>
+        </div>
+
+        <ul class="divide-y divide-gray-200 dark:divide-gray-700">
+            @for (followUp of completedFollowUps; track followUp.id) {
+            <li class="px-6 py-4 flex items-center justify-between opacity-60">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span class="text-sm text-gray-500 dark:text-gray-400 line-through">
+                            {{ formatDate(followUp.scheduledDate) }}
+                        </span>
+                    </div>
+                    @if (followUp.note) {
+                    <p class="mt-1 text-sm text-gray-400 dark:text-gray-500 line-through">{{ followUp.note }}</p>
+                    }
+                    @if (followUp.completedAt) {
+                    <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
+                        Completed on {{ formatDate(followUp.completedAt) }}
+                    </p>
+                    }
+                </div>
+                <button (click)="delete(followUp.id)"
+                    class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors ml-4"
+                    title="Delete">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </button>
+            </li>
+            }
+        </ul>
+    </div>
+    }
+</div>

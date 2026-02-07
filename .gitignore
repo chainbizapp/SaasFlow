@@ -49,3 +49,5 @@ deploy.sh
 backend/src/SaasFlow.Api/appsettings.json
 backend/src/SaasFlow.Api/appsettings.json
 backend/src/SaasFlow.Api/wwwroot/uploads/
+backend/src/SaasFlow.Api/appsettings.Development.json
+backend/src/SaasFlow.Api/appsettings.json

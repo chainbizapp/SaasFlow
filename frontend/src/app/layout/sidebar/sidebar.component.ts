@@ -139,7 +139,7 @@ export class SidebarComponent implements OnInit {
     });
 
     const currentUser = this.user();
-    const role = currentUser?.role || 'Employee';
+    const role = currentUser?.role || 'Employee';864974
     const canAccessAdmin = ['Admin', 'CompanyAdmin'].includes(role);
     const canAccessHR = ['Admin', 'CompanyAdmin', 'HRAdmin'].includes(role);
     const canAccessSales = ['Admin', 'CompanyAdmin', 'Sales', 'SalesManager'].includes(role);

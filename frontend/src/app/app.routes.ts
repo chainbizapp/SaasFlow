@@ -82,6 +82,11 @@ export const routes: Routes = [
             {
                 path: 'tasks',
                 loadChildren: () => import('./features/tasks/tasks.routes').then(m => m.TASK_ROUTES)
+            },
+            // Project Management (Lazy Loaded)
+            {
+                path: 'pm',
+                loadChildren: () => import('./features/pm-projects/pm.routes').then(m => m.PM_ROUTES)
             }
         ]
     },

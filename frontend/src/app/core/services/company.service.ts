@@ -4,6 +4,11 @@ import { environment } from '../../../environments/environment';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
+export interface CompanyBranding {
+    name: string;
+    logoUrl?: string;
+}
+
 export interface CompanyDetails {
     id: number;
     name: string;
@@ -39,6 +44,20 @@ export class CompanyService {
     private companyDetailsSubject = new BehaviorSubject<CompanyDetails | null>(null);
     companyDetails$ = this.companyDetailsSubject.asObservable();
 
+    private brandingSubject = new BehaviorSubject<CompanyBranding | null>(null);
+    branding$ = this.brandingSubject.asObservable();
+    private brandingLoaded = false;
+
+    /** Load minimal branding (name + logo) once for sidebar/layout */
+    loadBranding(): void {
+        if (this.brandingLoaded) return;
+        this.brandingLoaded = true;
+        this.http.get<CompanyBranding>(`${this.apiUrl}/branding`).subscribe({
+            next: (branding) => this.brandingSubject.next(branding),
+            error: () => { this.brandingLoaded = false; }
+        });
+    }
+
     getCompanyDetails(): Observable<CompanyDetails> {
         return this.http.get<CompanyDetails>(this.apiUrl).pipe(
             tap(details => this.companyDetailsSubject.next(details))
@@ -63,6 +82,10 @@ export class CompanyService {
                 if (current) {
                     this.companyDetailsSubject.next({ ...current, logoUrl: response.logoUrl });
                 }
+                const branding = this.brandingSubject.value;
+                if (branding) {
+                    this.brandingSubject.next({ ...branding, logoUrl: response.logoUrl });
+                }
             })
         );
     }
@@ -73,6 +96,10 @@ export class CompanyService {
                 const current = this.companyDetailsSubject.value;
                 if (current) {
                     this.companyDetailsSubject.next({ ...current, logoUrl: undefined });
+                }
+                const branding = this.brandingSubject.value;
+                if (branding) {
+                    this.brandingSubject.next({ ...branding, logoUrl: undefined });
                 }
             })
         );

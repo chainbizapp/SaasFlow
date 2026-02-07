@@ -110,33 +110,17 @@ export class SidebarComponent implements OnInit {
       this.companyName.set(company.name);
     }
     this.updateNavSections();
-    this.loadCompanyDetails();
-  }
 
-  loadCompanyDetails() {
-    this.companyService.getCompanyDetails().subscribe({
-      next: (details) => {
-        if (details.logoUrl) {
-          this.companyLogoUrl.set(`${environment.apiUrl.replace('/api', '')}${details.logoUrl}`);
-        }
-        this.companyName.set(details.name);
-      },
-      error: () => {
-        // Ignore errors, just use fallback
+    // Subscribe to branding (name + logo only)
+    this.companyService.branding$.subscribe((branding) => {
+      if (branding) {
+        this.companyName.set(branding.name);
+        this.companyLogoUrl.set(this.companyService.getLogoUrl(branding.logoUrl));
       }
     });
 
-    // Subscribe to changes
-    this.companyService.companyDetails$.subscribe((details) => {
-      if (details) {
-        this.companyName.set(details.name);
-        if (details.logoUrl) {
-          this.companyLogoUrl.set(`${environment.apiUrl.replace('/api', '')}${details.logoUrl}`);
-        } else {
-          this.companyLogoUrl.set(null);
-        }
-      }
-    });
+    // Trigger shared branding load (only fires one lightweight API call)
+    this.companyService.loadBranding();
   }
 
   updateNavSections() {
@@ -148,6 +132,7 @@ export class SidebarComponent implements OnInit {
       items: [
         { labelKey: 'SIDEBAR.MAIN.LEAVE_REQUESTS', route: '/app/dashboard', icon: '📝', exact: true },
         { labelKey: 'SIDEBAR.MAIN.CALENDAR', route: '/app/calendar', icon: '📅' },
+        { labelKey: 'SIDEBAR.MAIN.PROJECT_MANAGEMENT', route: '/app/pm/projects', icon: '📁' },
         { labelKey: 'SIDEBAR.MAIN.TASKS', route: '/app/tasks', icon: '✅' },
         { labelKey: 'SIDEBAR.MAIN.MY_CV', route: '/app/hr/my-cv', icon: '📄' }
       ]
@@ -188,6 +173,14 @@ export class SidebarComponent implements OnInit {
         ]
       });
     }
+
+    // Project Management Module - available to all authenticated users
+    // sections.push({
+    //   titleKey: 'SIDEBAR.SECTIONS.PROJECT_MANAGEMENT',
+    //   items: [
+
+    //   ]
+    // });
 
     if (canAccessSales) {
       // Sales Module

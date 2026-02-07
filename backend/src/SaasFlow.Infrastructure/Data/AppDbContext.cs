@@ -2,6 +2,7 @@ using SaasFlow.Core.Entities;
 using SaasFlow.Core.Entities.Sales;
 using SaasFlow.Core.Entities.Finance;
 using SaasFlow.Core.Entities.TaskTracking;
+using SaasFlow.Core.Entities.ProjectManagement;
 using Microsoft.EntityFrameworkCore;
 
 namespace SaasFlow.Infrastructure.Data;
@@ -46,7 +47,6 @@ public class AppDbContext : DbContext
     public DbSet<ChecklistItem> ChecklistItems { get; set; } = null!;
 
     // Sales Entities
-
     public DbSet<Customer> Customers { get; set; } = null!;
     public DbSet<FollowUpReminder> FollowUpReminders { get; set; } = null!;
     public DbSet<Quotation> Quotations { get; set; } = null!;
@@ -91,6 +91,11 @@ public class AppDbContext : DbContext
     public DbSet<TaskActivityLog> TaskActivityLogs { get; set; } = null!;
     public DbSet<TaskDailyUpdate> TaskDailyUpdates { get; set; } = null!;
     public DbSet<TaskNote> TaskNotes { get; set; } = null!;
+
+    // Project Management Entities
+    public DbSet<PMProject> PMProjects { get; set; } = null!;
+    public DbSet<PMProjectTask> PMProjectTasks { get; set; } = null!;
+    public DbSet<PMProjectMember> PMProjectMembers { get; set; } = null!;
 
     // CV Entities
     public DbSet<EmployeeCV> EmployeeCVs { get; set; } = null!;
@@ -195,7 +200,6 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<TaskDailyUpdate>()
             .HasIndex(u => u.UserId);
 
-        // ... existing config ...
         modelBuilder.Entity<Company>()
             .HasIndex(c => c.Name)
             .IsUnique();
@@ -220,7 +224,7 @@ public class AppDbContext : DbContext
 
         // User configuration
         modelBuilder.Entity<User>()
-            .HasIndex(u => u.Username) // Kept for compat, but might not need to be unique if email is primary? Spec says keep it.
+            .HasIndex(u => u.Username)
             .IsUnique();
             
         modelBuilder.Entity<User>()
@@ -279,7 +283,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(lr => lr.LeaveTypeId)
             .OnDelete(DeleteBehavior.Restrict);
             
-        // Existing Relationships
         modelBuilder.Entity<LeaveBalance>()
             .HasOne(lb => lb.User)
             .WithMany(u => u.LeaveBalances)
@@ -291,6 +294,44 @@ public class AppDbContext : DbContext
             .WithMany(u => u.LeaveRequests)
             .HasForeignKey(lr => lr.UserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // ========== Multi-Company Isolation Filters ==========
+        
+        // Sales Entities
+        modelBuilder.Entity<Quotation>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<Project>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<CatalogItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<SalesNotification>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+
+        // Finance Entities
+        modelBuilder.Entity<Account>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<DocumentSequence>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<ApprovalLog>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<AccountingPeriod>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<FinanceInvoice>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<Receipt>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        
+        modelBuilder.Entity<Vendor>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<Bill>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<PaymentVoucher>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<JournalEntry>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+
+        // Project Management Entities
+        modelBuilder.Entity<PMProject>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<PMProjectTask>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Project.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<PMProjectMember>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Project.CompanyId == CurrentCompanyId);
+
+        // Child Entity Filters
+        modelBuilder.Entity<BillLineItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Bill.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<FinanceInvoiceLineItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Invoice.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<JournalEntryLine>().HasQueryFilter(e => CurrentCompanyId == 0 || e.JournalEntry.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<PaymentVoucherAllocation>().HasQueryFilter(e => CurrentCompanyId == 0 || e.PaymentVoucher.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<ReceiptAllocation>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Receipt.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<CatalogAttachment>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CatalogItem.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<FollowUpReminder>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Customer.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<PaymentMilestone>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Quotation.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<QuotationLineItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Quotation.CompanyId == CurrentCompanyId);
+        modelBuilder.Entity<CustomerFinanceInfo>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Customer.CompanyId == CurrentCompanyId);
 
         // ========== HR Entity Configurations ==========
 
@@ -327,15 +368,6 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Employee>()
             .HasIndex(e => e.UserId)
             .IsUnique();
-            
-        modelBuilder.Entity<Employee>()
-            .HasIndex(e => e.DepartmentId);
-            
-        modelBuilder.Entity<Employee>()
-            .HasIndex(e => e.ManagerId);
-            
-        modelBuilder.Entity<Employee>()
-            .HasIndex(e => e.Status);
             
         modelBuilder.Entity<Employee>()
             .HasOne(e => e.Company)
@@ -430,12 +462,6 @@ public class AppDbContext : DbContext
             .IsUnique();
             
         modelBuilder.Entity<Attendance>()
-            .HasIndex(a => a.Date);
-            
-        modelBuilder.Entity<Attendance>()
-            .HasIndex(a => a.Status);
-            
-        modelBuilder.Entity<Attendance>()
             .HasOne(a => a.Employee)
             .WithMany(e => e.AttendanceRecords)
             .HasForeignKey(a => a.EmployeeId)
@@ -490,12 +516,6 @@ public class AppDbContext : DbContext
             .HasIndex(a => a.CompanyId);
         
         modelBuilder.Entity<AuditLog>()
-            .HasIndex(a => a.EntityId);
-        
-        modelBuilder.Entity<AuditLog>()
-            .HasIndex(a => new { a.EntityName, a.EntityId });
-        
-        modelBuilder.Entity<AuditLog>()
             .HasOne(a => a.Company)
             .WithMany()
             .HasForeignKey(a => a.CompanyId)
@@ -522,14 +542,12 @@ public class AppDbContext : DbContext
             .HasForeignKey(ecv => ecv.CustomFieldId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // AssetAssignment configuration
         modelBuilder.Entity<AssetAssignment>()
             .HasOne(aa => aa.Employee)
             .WithMany()
             .HasForeignKey(aa => aa.EmployeeId)
-            .OnDelete(DeleteBehavior.Restrict); // Don't delete history if employee deleted? Actually Cascade is fine if strictly linked. But Asset might need to be "Returned". Let's restrict to be safe.
+            .OnDelete(DeleteBehavior.Restrict);
         
-        // Checklist configuration
         modelBuilder.Entity<OnboardingChecklist>()
             .HasOne(oc => oc.Employee)
             .WithMany(e => e.Checklists)
@@ -544,19 +562,6 @@ public class AppDbContext : DbContext
 
         // ========== Sales Entity Configurations ==========
 
-
-
-        // Customer configuration
-        modelBuilder.Entity<Customer>()
-            .HasIndex(c => c.CompanyId);
-            
-        modelBuilder.Entity<Customer>()
-            .HasIndex(c => new { c.CompanyId, c.CompanyName });
-            
-        modelBuilder.Entity<Customer>()
-            .HasIndex(c => new { c.CompanyId, c.IsDeleted });
-            
-        // Global query filter for soft delete AND company isolation
         modelBuilder.Entity<Customer>()
             .HasQueryFilter(c => !c.IsDeleted && (CurrentCompanyId == 0 || c.CompanyId == CurrentCompanyId));
             
@@ -578,13 +583,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(c => c.UpdatedById)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // FollowUpReminder configuration
-        modelBuilder.Entity<FollowUpReminder>()
-            .HasIndex(f => f.CustomerId);
-            
-        modelBuilder.Entity<FollowUpReminder>()
-            .HasIndex(f => new { f.ScheduledDate, f.IsCompleted });
-            
         modelBuilder.Entity<FollowUpReminder>()
             .HasOne(f => f.Customer)
             .WithMany(c => c.FollowUpReminders)
@@ -605,69 +603,29 @@ public class AppDbContext : DbContext
 
         // ========== Quotation Entity Configurations ==========
 
-        // Quotation configuration
         modelBuilder.Entity<Quotation>()
-            .HasIndex(q => new { q.CompanyId, q.QuotationNo })
-            .IsUnique();
-            
+            .Property(q => q.VatRate).HasPrecision(5, 4);
         modelBuilder.Entity<Quotation>()
-            .HasIndex(q => q.CompanyId);
-            
+            .Property(q => q.WithholdingTaxRate).HasPrecision(5, 4);
         modelBuilder.Entity<Quotation>()
-            .HasIndex(q => new { q.CompanyId, q.Status });
-            
+            .Property(q => q.SpecialDiscountValue).HasPrecision(18, 2);
         modelBuilder.Entity<Quotation>()
-            .HasIndex(q => new { q.CompanyId, q.CustomerId });
-            
+            .Property(q => q.PromotionAmount).HasPrecision(18, 2);
         modelBuilder.Entity<Quotation>()
-            .HasIndex(q => new { q.CompanyId, q.IssueDate });
-            
-        // Quotation decimal precision
+            .Property(q => q.Subtotal).HasPrecision(18, 2);
         modelBuilder.Entity<Quotation>()
-            .Property(q => q.VatRate)
-            .HasPrecision(5, 4);
-            
+            .Property(q => q.TotalDiscount).HasPrecision(18, 2);
         modelBuilder.Entity<Quotation>()
-            .Property(q => q.WithholdingTaxRate)
-            .HasPrecision(5, 4);
-            
+            .Property(q => q.TotalBeforeVat).HasPrecision(18, 2);
         modelBuilder.Entity<Quotation>()
-            .Property(q => q.SpecialDiscountValue)
-            .HasPrecision(18, 2);
-            
+            .Property(q => q.VatAmount).HasPrecision(18, 2);
         modelBuilder.Entity<Quotation>()
-            .Property(q => q.PromotionAmount)
-            .HasPrecision(18, 2);
-            
+            .Property(q => q.GrandTotal).HasPrecision(18, 2);
         modelBuilder.Entity<Quotation>()
-            .Property(q => q.Subtotal)
-            .HasPrecision(18, 2);
-            
+            .Property(q => q.MaRate).HasPrecision(5, 4);
         modelBuilder.Entity<Quotation>()
-            .Property(q => q.TotalDiscount)
-            .HasPrecision(18, 2);
-            
-        modelBuilder.Entity<Quotation>()
-            .Property(q => q.TotalBeforeVat)
-            .HasPrecision(18, 2);
-            
-        modelBuilder.Entity<Quotation>()
-            .Property(q => q.VatAmount)
-            .HasPrecision(18, 2);
-            
-        modelBuilder.Entity<Quotation>()
-            .Property(q => q.GrandTotal)
-            .HasPrecision(18, 2);
-            
-        modelBuilder.Entity<Quotation>()
-            .Property(q => q.MaRate)
-            .HasPrecision(5, 4);
-            
-        modelBuilder.Entity<Quotation>()
-            .Property(q => q.MaAmount)
-            .HasPrecision(18, 2);
+            .Property(q => q.MaAmount).HasPrecision(18, 2);
 
-        // Quotation relationships
         modelBuilder.Entity<Quotation>()
             .HasOne(q => q.Company)
             .WithMany()
@@ -698,25 +656,14 @@ public class AppDbContext : DbContext
             .HasForeignKey(q => q.ApprovedById)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // QuotationLineItem configuration
         modelBuilder.Entity<QuotationLineItem>()
-            .HasIndex(li => li.QuotationId);
-            
+            .Property(li => li.Quantity).HasPrecision(12, 4);
         modelBuilder.Entity<QuotationLineItem>()
-            .Property(li => li.Quantity)
-            .HasPrecision(12, 4);
-            
+            .Property(li => li.UnitPrice).HasPrecision(18, 2);
         modelBuilder.Entity<QuotationLineItem>()
-            .Property(li => li.UnitPrice)
-            .HasPrecision(18, 2);
-            
+            .Property(li => li.LineDiscountValue).HasPrecision(18, 2);
         modelBuilder.Entity<QuotationLineItem>()
-            .Property(li => li.LineDiscountValue)
-            .HasPrecision(18, 2);
-            
-        modelBuilder.Entity<QuotationLineItem>()
-            .Property(li => li.LineAmount)
-            .HasPrecision(18, 2);
+            .Property(li => li.LineAmount).HasPrecision(18, 2);
             
         modelBuilder.Entity<QuotationLineItem>()
             .HasOne(li => li.Quotation)
@@ -724,13 +671,8 @@ public class AppDbContext : DbContext
             .HasForeignKey(li => li.QuotationId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // PaymentMilestone configuration
         modelBuilder.Entity<PaymentMilestone>()
-            .HasIndex(pm => pm.QuotationId);
-            
-        modelBuilder.Entity<PaymentMilestone>()
-            .Property(pm => pm.PaymentPercentage)
-            .HasPrecision(5, 2);
+            .Property(pm => pm.PaymentPercentage).HasPrecision(5, 2);
             
         modelBuilder.Entity<PaymentMilestone>()
             .HasOne(pm => pm.Quotation)
@@ -739,16 +681,6 @@ public class AppDbContext : DbContext
             .OnDelete(DeleteBehavior.Cascade);
 
         // ========== Project Entity Configurations ==========
-
-        // Project configuration
-        modelBuilder.Entity<Project>()
-            .HasIndex(p => new { p.CompanyId, p.Name });
-
-        modelBuilder.Entity<Project>()
-            .HasIndex(p => new { p.CompanyId, p.Status });
-            
-        modelBuilder.Entity<Project>()
-            .HasIndex(p => new { p.CompanyId, p.CustomerId });
 
         modelBuilder.Entity<Project>()
             .HasOne(p => p.Company)
@@ -780,17 +712,7 @@ public class AppDbContext : DbContext
             .HasForeignKey(p => p.UpdatedById)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // ========== SalesNotification Entity Configurations ==========
-
-        // SalesNotification configuration
-        modelBuilder.Entity<SalesNotification>()
-            .HasIndex(n => new { n.UserId, n.IsRead });
-            
-        modelBuilder.Entity<SalesNotification>()
-            .HasIndex(n => new { n.ScheduledDate, n.IsDelivered });
-            
-        modelBuilder.Entity<SalesNotification>()
-            .HasIndex(n => n.CompanyId);
+        // ========== SalesNotification Configuration ==========
 
         modelBuilder.Entity<SalesNotification>()
             .HasOne(n => n.User)
@@ -804,33 +726,14 @@ public class AppDbContext : DbContext
             .HasForeignKey(n => n.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // ========== CatalogItem Entity Configurations ==========
-
-        // CatalogItem configuration
-        modelBuilder.Entity<CatalogItem>()
-            .HasIndex(c => c.CompanyId);
-            
-        modelBuilder.Entity<CatalogItem>()
-            .HasIndex(c => new { c.CompanyId, c.IsActive });
-            
-        modelBuilder.Entity<CatalogItem>()
-            .HasIndex(c => new { c.CompanyId, c.Category });
-            
-        modelBuilder.Entity<CatalogItem>()
-            .HasIndex(c => new { c.CompanyId, c.Sku })
-            .HasFilter("\"Sku\" IS NOT NULL");
+        // ========== CatalogItem Configuration ==========
 
         modelBuilder.Entity<CatalogItem>()
-            .Property(c => c.UnitPrice)
-            .HasPrecision(18, 2);
-
+            .Property(c => c.UnitPrice).HasPrecision(18, 2);
         modelBuilder.Entity<CatalogItem>()
-            .Property(c => c.MinPrice)
-            .HasPrecision(18, 2);
-
+            .Property(c => c.MinPrice).HasPrecision(18, 2);
         modelBuilder.Entity<CatalogItem>()
-            .Property(c => c.MaxPrice)
-            .HasPrecision(18, 2);
+            .Property(c => c.MaxPrice).HasPrecision(18, 2);
 
         modelBuilder.Entity<CatalogAttachment>()
             .HasOne(a => a.CatalogItem)
@@ -856,12 +759,7 @@ public class AppDbContext : DbContext
             .HasForeignKey(c => c.UpdatedById)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // ========== Finance Entity Configurations ==========
-
-        // Account configuration
-        modelBuilder.Entity<Account>()
-            .HasIndex(a => new { a.CompanyId, a.Code })
-            .IsUnique();
+        // ========== Finance Configuration ==========
 
         modelBuilder.Entity<Account>()
             .HasOne(a => a.Company)
@@ -875,22 +773,12 @@ public class AppDbContext : DbContext
             .HasForeignKey(a => a.ParentId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // DocumentSequence configuration
-        modelBuilder.Entity<DocumentSequence>()
-            .HasIndex(ds => new { ds.CompanyId, ds.DocumentType, ds.Year })
-            .IsUnique();
-            
         modelBuilder.Entity<DocumentSequence>()
             .HasOne(ds => ds.Company)
             .WithMany()
             .HasForeignKey(ds => ds.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // AccountingPeriod configuration (Foundational)
-        modelBuilder.Entity<AccountingPeriod>()
-            .HasIndex(ap => new { ap.CompanyId, ap.Year, ap.Month })
-            .IsUnique();
-            
         modelBuilder.Entity<AccountingPeriod>()
             .HasOne(ap => ap.Company)
             .WithMany()
@@ -903,21 +791,12 @@ public class AppDbContext : DbContext
             .HasForeignKey(ap => ap.ClosedById)
             .OnDelete(DeleteBehavior.Restrict);
             
-        // ApprovalLog configuration
-        modelBuilder.Entity<ApprovalLog>()
-            .HasIndex(al => new { al.CompanyId, al.DocumentType, al.DocumentId });
-            
         modelBuilder.Entity<ApprovalLog>()
             .HasOne(al => al.User)
             .WithMany()
             .HasForeignKey(al => al.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // FinanceInvoice configuration
-        modelBuilder.Entity<FinanceInvoice>()
-            .HasIndex(i => new { i.CompanyId, i.InvoiceNumber })
-            .IsUnique();
-            
         modelBuilder.Entity<FinanceInvoice>()
             .Property(i => i.VatRate).HasPrecision(5, 2);
         modelBuilder.Entity<FinanceInvoice>()
@@ -975,7 +854,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(i => i.ApprovedById)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // FinanceInvoiceLineItem configuration
         modelBuilder.Entity<FinanceInvoiceLineItem>()
             .Property(li => li.Quantity).HasPrecision(12, 4);
         modelBuilder.Entity<FinanceInvoiceLineItem>()
@@ -991,11 +869,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(li => li.InvoiceId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Receipt configuration
-        modelBuilder.Entity<Receipt>()
-            .HasIndex(r => new { r.CompanyId, r.ReceiptNumber })
-            .IsUnique();
-            
         modelBuilder.Entity<Receipt>()
             .Property(r => r.TotalReceivedAmount).HasPrecision(18, 2);
             
@@ -1005,11 +878,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(r => r.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // CustomerFinanceInfo configuration
-        modelBuilder.Entity<CustomerFinanceInfo>()
-            .HasIndex(cf => cf.CustomerId)
-            .IsUnique();
-            
         modelBuilder.Entity<CustomerFinanceInfo>()
             .HasOne(cf => cf.Customer)
             .WithOne()
@@ -1022,25 +890,11 @@ public class AppDbContext : DbContext
             .HasForeignKey(cf => cf.DefaultRevenueAccountId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // Vendor Configuration
-        modelBuilder.Entity<Vendor>()
-            .HasIndex(v => new { v.CompanyId, v.VendorCode })
-            .IsUnique()
-            .HasFilter("\"VendorCode\" IS NOT NULL");
-
         modelBuilder.Entity<Vendor>()
             .HasOne(v => v.Company)
             .WithMany()
             .HasForeignKey(v => v.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
-
-        // Bill Configuration
-        modelBuilder.Entity<Bill>()
-            .HasIndex(b => new { b.CompanyId, b.BillNumber })
-            .IsUnique();
-
-        modelBuilder.Entity<Bill>()
-            .HasIndex(b => new { b.CompanyId, b.VendorId });
 
         modelBuilder.Entity<Bill>()
             .HasOne(b => b.Company)
@@ -1059,11 +913,6 @@ public class AppDbContext : DbContext
             .WithMany(b => b.LineItems)
             .HasForeignKey(bl => bl.BillId)
             .OnDelete(DeleteBehavior.Cascade);
-
-        // PaymentVoucher Configuration
-        modelBuilder.Entity<PaymentVoucher>()
-            .HasIndex(pv => new { pv.CompanyId, pv.VoucherNumber })
-            .IsUnique();
 
         modelBuilder.Entity<PaymentVoucher>()
             .HasOne(pv => pv.Company)
@@ -1089,13 +938,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(pa => pa.BillId)
             .OnDelete(DeleteBehavior.Restrict);
             
-        modelBuilder.Entity<Receipt>()
-            .HasOne(r => r.CreatedBy)
-            .WithMany()
-            .HasForeignKey(r => r.CreatedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // ReceiptAllocation configuration
         modelBuilder.Entity<ReceiptAllocation>()
             .Property(ra => ra.AllocatedAmount).HasPrecision(18, 2);
         modelBuilder.Entity<ReceiptAllocation>()
@@ -1113,39 +955,14 @@ public class AppDbContext : DbContext
             .HasForeignKey(ra => ra.InvoiceId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // JournalEntry Configuration
-        modelBuilder.Entity<JournalEntry>()
-            .HasIndex(j => new { j.CompanyId, j.JournalNumber })
-            .IsUnique();
-        
-        modelBuilder.Entity<JournalEntry>()
-             .HasIndex(j => new { j.CompanyId, j.Date });
-
         modelBuilder.Entity<JournalEntry>()
             .HasOne(j => j.Company)
             .WithMany()
             .HasForeignKey(j => j.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        modelBuilder.Entity<JournalEntry>()
-            .HasOne(j => j.CreatedBy)
-            .WithMany()
-            .HasForeignKey(j => j.CreatedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<JournalEntry>()
-            .HasOne(j => j.PostedBy)
-            .WithMany()
-            .HasForeignKey(j => j.PostedById)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // JournalEntryLine Configuration
-        modelBuilder.Entity<JournalEntryLine>()
-            .HasIndex(jl => jl.JournalEntryId);
-
         modelBuilder.Entity<JournalEntryLine>()
             .Property(jl => jl.Debit).HasPrecision(18, 2);
-        
         modelBuilder.Entity<JournalEntryLine>()
             .Property(jl => jl.Credit).HasPrecision(18, 2);
 
@@ -1155,68 +972,7 @@ public class AppDbContext : DbContext
             .HasForeignKey(jl => jl.JournalEntryId)
             .OnDelete(DeleteBehavior.Cascade);
 
-
-
-        // DocumentFormatConfig
-        modelBuilder.Entity<DocumentFormatConfig>()
-            .HasIndex(d => new { d.CompanyId, d.DocumentType })
-            .IsUnique();
-
-        // ========== Multi-Company Isolation Filters ==========
-        
-        // Sales Entities
-        modelBuilder.Entity<Quotation>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<Project>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<CatalogItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<SalesNotification>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-
-        // Finance Entities
-        modelBuilder.Entity<Account>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<DocumentSequence>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<ApprovalLog>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<AccountingPeriod>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<FinanceInvoice>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<Receipt>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<CustomerFinanceInfo>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CustomerId == 0 || e.Customer!.CompanyId == CurrentCompanyId); // Use Customer.CompanyId as proxy or assume joined
-        // Note: CustomerFinanceInfo doesn't have CompanyId directly? Let's check. 
-        // It extends Sales.Customer. If it has CompanyId, use it. If not, rely on Customer filter inheritance?
-        // Actually CustomerFinanceInfo uses CustomerId as PK/FK.
-        // It does NOT have CompanyId usually because it's 1:1 with Customer.
-        // But let's check definition to be safe. If it doesn't have CompanyId, we can't filter easily without Include/Join behavior which QueryFilters support but can be tricky.
-        // Since we filter Customer, and CustomerFinanceInfo is accessed VIA Customer usually, it's implicitly filtered.
-        // But if accessed directly, we might see others. 
-        // Let's Skip CustomerFinanceInfo filter for now and rely on Customer filter if possible, OR use navigation property if EF supports it.
-        // EF supports navigation in filters.
-        
-        modelBuilder.Entity<Vendor>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<Bill>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<PaymentVoucher>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<JournalEntry>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CompanyId == CurrentCompanyId);
-
-        // Child Entity Filters (Fix for EF Core Warnings)
-        modelBuilder.Entity<BillLineItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Bill.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<FinanceInvoiceLineItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Invoice.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<JournalEntryLine>().HasQueryFilter(e => CurrentCompanyId == 0 || e.JournalEntry.CompanyId == CurrentCompanyId);
-        
-        // Allocations
-        modelBuilder.Entity<PaymentVoucherAllocation>().HasQueryFilter(e => CurrentCompanyId == 0 || e.PaymentVoucher.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<ReceiptAllocation>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Receipt.CompanyId == CurrentCompanyId);
-        
-        // Sales Child Entities
-        modelBuilder.Entity<CatalogAttachment>().HasQueryFilter(e => CurrentCompanyId == 0 || e.CatalogItem.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<FollowUpReminder>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Customer.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<PaymentMilestone>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Quotation.CompanyId == CurrentCompanyId);
-        modelBuilder.Entity<QuotationLineItem>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Quotation.CompanyId == CurrentCompanyId);
-        
-        // Customer Info
-        modelBuilder.Entity<CustomerFinanceInfo>().HasQueryFilter(e => CurrentCompanyId == 0 || e.Customer.CompanyId == CurrentCompanyId);
-
-        // ========== Employee CV Entity Configurations ==========
-
-        // EmployeeCV configuration (1:1 with Employee)
-        modelBuilder.Entity<EmployeeCV>()
-            .HasIndex(cv => cv.EmployeeId)
-            .IsUnique();
+        // ========== Employee CV Configuration ==========
 
         modelBuilder.Entity<EmployeeCV>()
             .HasOne(cv => cv.Employee)
@@ -1224,19 +980,11 @@ public class AppDbContext : DbContext
             .HasForeignKey<EmployeeCV>(cv => cv.EmployeeId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // CVExperience configuration
-        modelBuilder.Entity<CVExperience>()
-            .HasIndex(e => e.EmployeeCVId);
-
         modelBuilder.Entity<CVExperience>()
             .HasOne(e => e.EmployeeCV)
             .WithMany(cv => cv.Experiences)
             .HasForeignKey(e => e.EmployeeCVId)
             .OnDelete(DeleteBehavior.Cascade);
-
-        // CVSkill configuration
-        modelBuilder.Entity<CVSkill>()
-            .HasIndex(s => s.EmployeeCVId);
 
         modelBuilder.Entity<CVSkill>()
             .HasOne(s => s.EmployeeCV)
@@ -1244,25 +992,52 @@ public class AppDbContext : DbContext
             .HasForeignKey(s => s.EmployeeCVId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // CVEducation configuration
-        modelBuilder.Entity<CVEducation>()
-            .HasIndex(ed => ed.EmployeeCVId);
-
         modelBuilder.Entity<CVEducation>()
             .HasOne(ed => ed.EmployeeCV)
             .WithMany(cv => cv.Educations)
             .HasForeignKey(ed => ed.EmployeeCVId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // CVLanguage configuration
-        modelBuilder.Entity<CVLanguage>()
-            .HasIndex(l => l.EmployeeCVId);
-
         modelBuilder.Entity<CVLanguage>()
             .HasOne(l => l.EmployeeCV)
             .WithMany(cv => cv.Languages)
             .HasForeignKey(l => l.EmployeeCVId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // ========== Project Management Configuration ==========
+
+        modelBuilder.Entity<PMProject>(entity =>
+        {
+            entity.ToTable("PMProjects");
+            entity.HasOne(e => e.Company).WithMany().HasForeignKey(e => e.CompanyId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(e => e.Owner).WithMany().HasForeignKey(e => e.OwnerId).OnDelete(DeleteBehavior.Restrict);
+            entity.Property(e => e.Status).HasConversion<string>().HasMaxLength(20).HasDefaultValue(SaasFlow.Core.Enums.PMProjectStatus.Draft);
+            entity.Property(e => e.OverallProgress).HasDefaultValue(0);
+            entity.Ignore(e => e.TopLevelTasks);
+        });
+
+        modelBuilder.Entity<PMProjectTask>(entity =>
+        {
+            entity.ToTable("PMProjectTasks");
+            entity.HasOne(e => e.Project).WithMany(p => p.Tasks).HasForeignKey(e => e.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(e => e.ParentTask).WithMany(t => t.ChildTasks).HasForeignKey(e => e.ParentTaskId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(e => e.ResponsibleUser).WithMany().HasForeignKey(e => e.ResponsibleUserId).OnDelete(DeleteBehavior.Restrict);
+            entity.Property(e => e.Path).HasDefaultValue("/");
+            entity.Property(e => e.Level).HasDefaultValue(0);
+            entity.Property(e => e.Status).HasConversion<string>().HasMaxLength(20).HasDefaultValue(SaasFlow.Core.Enums.PMTaskStatus.Backlog);
+            entity.Property(e => e.Progress).HasDefaultValue(0);
+            entity.Property(e => e.Order).HasDefaultValue(0);
+            entity.HasOne(e => e.LinkedTaskItem).WithMany().HasForeignKey(e => e.LinkedTaskItemId).OnDelete(DeleteBehavior.SetNull);
+            entity.HasIndex(e => e.LinkedTaskItemId);
+        });
+
+        modelBuilder.Entity<PMProjectMember>(entity =>
+        {
+            entity.ToTable("PMProjectMembers");
+            entity.HasKey(pm => pm.Id);
+            entity.HasIndex(pm => new { pm.ProjectId, pm.UserId }).IsUnique().HasDatabaseName("IX_PMProjectMembers_ProjectId_UserId");
+            entity.HasOne(pm => pm.Project).WithMany(p => p.Members).HasForeignKey(pm => pm.ProjectId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(pm => pm.User).WithMany().HasForeignKey(pm => pm.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }
-

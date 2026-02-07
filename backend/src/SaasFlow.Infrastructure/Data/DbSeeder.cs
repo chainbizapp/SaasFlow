@@ -213,15 +213,14 @@ public static class DbSeeder
                 var board = await context.TaskBoards.FirstOrDefaultAsync(b => b.CompanyId == company.Id);
                 if (board != null) 
                 {
-                     var columns = new List<SaasFlow.Core.Entities.TaskTracking.TaskColumn>
-                     {
-                         new() { BoardId = board.Id, Name = "Backlog", OrderIndex = 0, SystemType = SaasFlow.Core.Enums.TaskColumnType.Backlog, WipLimit = 0 },
-                         new() { BoardId = board.Id, Name = "Ready", OrderIndex = 1, SystemType = SaasFlow.Core.Enums.TaskColumnType.Ready, WipLimit = 0 },
-                         new() { BoardId = board.Id, Name = "In Progress", OrderIndex = 2, SystemType = SaasFlow.Core.Enums.TaskColumnType.InProgress, WipLimit = 3 },
-                         new() { BoardId = board.Id, Name = "Blocked", OrderIndex = 3, SystemType = SaasFlow.Core.Enums.TaskColumnType.Blocked, WipLimit = 0 },
-                         new() { BoardId = board.Id, Name = "Review", OrderIndex = 4, SystemType = SaasFlow.Core.Enums.TaskColumnType.Review, WipLimit = 0 },
-                         new() { BoardId = board.Id, Name = "Done", OrderIndex = 5, SystemType = SaasFlow.Core.Enums.TaskColumnType.Done, WipLimit = 0 }
-                     };
+                      var columns = new List<SaasFlow.Core.Entities.TaskTracking.TaskColumn>
+                      {
+                          new() { BoardId = board.Id, Name = "Backlog", OrderIndex = 0, SystemType = SaasFlow.Core.Enums.TaskColumnType.Backlog, WipLimit = 0 },
+                          new() { BoardId = board.Id, Name = "In Progress", OrderIndex = 1, SystemType = SaasFlow.Core.Enums.TaskColumnType.InProgress, WipLimit = 3 },
+                          new() { BoardId = board.Id, Name = "Blocked", OrderIndex = 2, SystemType = SaasFlow.Core.Enums.TaskColumnType.Blocked, WipLimit = 0 },
+                          new() { BoardId = board.Id, Name = "Review", OrderIndex = 3, SystemType = SaasFlow.Core.Enums.TaskColumnType.Review, WipLimit = 0 },
+                          new() { BoardId = board.Id, Name = "Done", OrderIndex = 4, SystemType = SaasFlow.Core.Enums.TaskColumnType.Done, WipLimit = 0 }
+                      };
                      context.TaskColumns.AddRange(columns);
                 }
            }

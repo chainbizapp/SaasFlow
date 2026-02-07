@@ -16,8 +16,7 @@ export interface User {
 
 export interface LoginResponse {
     user: User;
-    company: { id: number; name: string };
-    // token is no longer exposed to frontend
+    company: { id?: number; name: string };
     requiresEmailVerification?: boolean;
 }
 
@@ -100,10 +99,9 @@ export class AuthService {
         return userStr ? JSON.parse(userStr) : null;
     }
 
-    getCompany(): { id: number; name: string } | null {
+    getCompany(): { id?: number; name: string } | null {
         const companyStr = localStorage.getItem(this.companyKey);
         return companyStr ? JSON.parse(companyStr) : null;
-
     }
 
     changePassword(currentPassword: string, newPassword: string): Observable<any> {

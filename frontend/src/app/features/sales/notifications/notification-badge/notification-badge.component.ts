@@ -5,10 +5,10 @@ import { NotificationService } from '../../../../core/services/sales/notificatio
 import { Subscription, interval, switchMap, startWith } from 'rxjs';
 
 @Component({
-    selector: 'app-notification-badge',
-    standalone: true,
-    imports: [CommonModule, RouterModule],
-    template: `
+  selector: 'app-notification-badge',
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  template: `
     <a 
       routerLink="/app/sales/notifications"
       class="notification-badge relative inline-flex items-center justify-center p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
@@ -27,7 +27,7 @@ import { Subscription, interval, switchMap, startWith } from 'rxjs';
       </span>
     </a>
   `,
-    styles: [`
+  styles: [`
     .notification-badge {
       position: relative;
     }
@@ -47,35 +47,32 @@ import { Subscription, interval, switchMap, startWith } from 'rxjs';
   `]
 })
 export class NotificationBadgeComponent implements OnInit, OnDestroy {
-    private pollingSubscription?: Subscription;
-    private pollInterval = 60000; // 60 seconds
+  private pollingSubscription?: Subscription;
+  private pollInterval = 60000; // 60 seconds
 
-    unreadCount = signal<number>(0);
+  unreadCount = signal<number>(0);
 
-    constructor(private notificationService: NotificationService) { }
+  constructor(private notificationService: NotificationService) { }
 
-    ngOnInit(): void {
-        // Initial load
-        this.loadUnreadCount();
+  ngOnInit(): void {
+    // Start polling - startWith(0) ensures an immediate initial load
+    this.pollingSubscription = interval(this.pollInterval).pipe(
+      startWith(0),
+      switchMap(() => this.notificationService.getUnreadCount())
+    ).subscribe({
+      next: (response) => this.unreadCount.set(response.count),
+      error: (err) => console.error('Failed to load unread count', err)
+    });
+  }
 
-        // Start polling
-        this.pollingSubscription = interval(this.pollInterval).pipe(
-            startWith(0),
-            switchMap(() => this.notificationService.getUnreadCount())
-        ).subscribe({
-            next: (response) => this.unreadCount.set(response.count),
-            error: (err) => console.error('Failed to load unread count', err)
-        });
-    }
+  ngOnDestroy(): void {
+    this.pollingSubscription?.unsubscribe();
+  }
 
-    ngOnDestroy(): void {
-        this.pollingSubscription?.unsubscribe();
-    }
-
-    private loadUnreadCount(): void {
-        this.notificationService.getUnreadCount().subscribe({
-            next: (response) => this.unreadCount.set(response.count),
-            error: (err) => console.error('Failed to load unread count', err)
-        });
-    }
+  private loadUnreadCount(): void {
+    this.notificationService.getUnreadCount().subscribe({
+      next: (response) => this.unreadCount.set(response.count),
+      error: (err) => console.error('Failed to load unread count', err)
+    });
+  }
 }

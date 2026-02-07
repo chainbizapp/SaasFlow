@@ -68,6 +68,22 @@ public class CompanyController : CompanyScopedController
     }
 
     /// <summary>
+    /// Get minimal company branding (name + logo) for sidebar/layout display.
+    /// </summary>
+    [HttpGet("branding")]
+    public async Task<ActionResult<CompanyBrandingDto>> GetCompanyBranding()
+    {
+        var company = await _context.Companies.FindAsync(CurrentCompanyId);
+        if (company == null) return NotFound();
+
+        return Ok(new CompanyBrandingDto
+        {
+            Name = company.Name,
+            LogoUrl = company.LogoUrl
+        });
+    }
+
+    /// <summary>
     /// Get available companies for current user (by email)
     /// </summary>
     [HttpGet("available")]

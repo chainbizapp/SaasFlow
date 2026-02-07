@@ -133,11 +133,7 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Date");
-
                     b.HasIndex("ModifiedByUserId");
-
-                    b.HasIndex("Status");
 
                     b.HasIndex("EmployeeId", "Date")
                         .IsUnique();
@@ -188,11 +184,7 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasIndex("CompanyId");
 
-                    b.HasIndex("EntityId");
-
                     b.HasIndex("PerformedById");
-
-                    b.HasIndex("EntityName", "EntityId");
 
                     b.ToTable("AuditLogs");
                 });
@@ -779,8 +771,6 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasIndex("ManagerId");
 
-                    b.HasIndex("Status");
-
                     b.HasIndex("UserId")
                         .IsUnique();
 
@@ -1031,10 +1021,9 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ParentId");
+                    b.HasIndex("CompanyId");
 
-                    b.HasIndex("CompanyId", "Code")
-                        .IsUnique();
+                    b.HasIndex("ParentId");
 
                     b.ToTable("Accounts");
                 });
@@ -1075,10 +1064,9 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasIndex("ClosedById");
 
-                    b.HasIndex("ReopenedById");
+                    b.HasIndex("CompanyId");
 
-                    b.HasIndex("CompanyId", "Year", "Month")
-                        .IsUnique();
+                    b.HasIndex("ReopenedById");
 
                     b.ToTable("AccountingPeriods");
                 });
@@ -1121,9 +1109,9 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("CompanyId");
 
-                    b.HasIndex("CompanyId", "DocumentType", "DocumentId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("ApprovalLogs");
                 });
@@ -1215,16 +1203,13 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasIndex("ApprovedById");
 
+                    b.HasIndex("CompanyId");
+
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("UpdatedById");
 
                     b.HasIndex("VendorId");
-
-                    b.HasIndex("CompanyId", "BillNumber")
-                        .IsUnique();
-
-                    b.HasIndex("CompanyId", "VendorId");
 
                     b.ToTable("Bills");
                 });
@@ -1352,8 +1337,7 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CompanyId", "DocumentType")
-                        .IsUnique();
+                    b.HasIndex("CompanyId");
 
                     b.ToTable("DocumentFormatConfigs");
                 });
@@ -1390,8 +1374,7 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CompanyId", "DocumentType", "Year")
-                        .IsUnique();
+                    b.HasIndex("CompanyId");
 
                     b.ToTable("DocumentSequences");
                 });
@@ -1524,6 +1507,8 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasIndex("ApprovedById");
 
+                    b.HasIndex("CompanyId");
+
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("CustomerId");
@@ -1531,9 +1516,6 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.HasIndex("QuotationId");
 
                     b.HasIndex("UpdatedById");
-
-                    b.HasIndex("CompanyId", "InvoiceNumber")
-                        .IsUnique();
 
                     b.ToTable("FinanceInvoices");
                 });
@@ -1642,14 +1624,11 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CompanyId");
+
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("PostedById");
-
-                    b.HasIndex("CompanyId", "Date");
-
-                    b.HasIndex("CompanyId", "JournalNumber")
-                        .IsUnique();
 
                     b.ToTable("JournalEntries");
                 });
@@ -1765,14 +1744,13 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasIndex("BankAccountId");
 
+                    b.HasIndex("CompanyId");
+
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("UpdatedById");
 
                     b.HasIndex("VendorId");
-
-                    b.HasIndex("CompanyId", "VoucherNumber")
-                        .IsUnique();
 
                     b.ToTable("PaymentVouchers");
                 });
@@ -1865,12 +1843,11 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CompanyId");
+
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("UpdatedById");
-
-                    b.HasIndex("CompanyId", "ReceiptNumber")
-                        .IsUnique();
 
                     b.ToTable("Receipts");
                 });
@@ -1995,15 +1972,13 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CompanyId");
+
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("DefaultExpenseAccountId");
 
                     b.HasIndex("UpdatedById");
-
-                    b.HasIndex("CompanyId", "VendorCode")
-                        .IsUnique()
-                        .HasFilter("\"VendorCode\" IS NOT NULL");
 
                     b.ToTable("Vendors");
                 });
@@ -2259,6 +2234,177 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.ToTable("OvertimeRequests");
                 });
 
+            modelBuilder.Entity("SaasFlow.Core.Entities.ProjectManagement.PMProject", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("OverallProgress")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("OwnerId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Draft");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("PMProjects", (string)null);
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.ProjectManagement.PMProjectMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProjectRole")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ProjectId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_PMProjectMembers_ProjectId_UserId");
+
+                    b.ToTable("PMProjectMembers", (string)null);
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.ProjectManagement.PMProjectTask", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Level")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<int?>("LinkedTaskItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Order")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<int?>("ParentTaskId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasDefaultValue("/");
+
+                    b.Property<int>("Progress")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ResponsibleUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Backlog");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LinkedTaskItemId");
+
+                    b.HasIndex("ParentTaskId");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("ResponsibleUserId");
+
+                    b.ToTable("PMProjectTasks", (string)null);
+                });
+
             modelBuilder.Entity("SaasFlow.Core.Entities.Sales.CatalogAttachment", b =>
                 {
                     b.Property<int>("Id")
@@ -2380,13 +2526,6 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.HasIndex("CompanyId", "Category");
-
-                    b.HasIndex("CompanyId", "IsActive");
-
-                    b.HasIndex("CompanyId", "Sku")
-                        .HasFilter("\"Sku\" IS NOT NULL");
-
                     b.ToTable("CatalogItems");
                 });
 
@@ -2473,10 +2612,6 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.HasIndex("CompanyId", "CompanyName");
-
-                    b.HasIndex("CompanyId", "IsDeleted");
-
                     b.ToTable("Customers");
                 });
 
@@ -2520,8 +2655,6 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("CustomerId");
-
-                    b.HasIndex("ScheduledDate", "IsCompleted");
 
                     b.ToTable("FollowUpReminders");
                 });
@@ -2628,6 +2761,8 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CompanyId");
+
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("CustomerId");
@@ -2635,12 +2770,6 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.HasIndex("QuotationId");
 
                     b.HasIndex("UpdatedById");
-
-                    b.HasIndex("CompanyId", "CustomerId");
-
-                    b.HasIndex("CompanyId", "Name");
-
-                    b.HasIndex("CompanyId", "Status");
 
                     b.ToTable("Projects");
                 });
@@ -2923,15 +3052,6 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.HasIndex("CompanyId", "CustomerId");
-
-                    b.HasIndex("CompanyId", "IssueDate");
-
-                    b.HasIndex("CompanyId", "QuotationNo")
-                        .IsUnique();
-
-                    b.HasIndex("CompanyId", "Status");
-
                     b.ToTable("Quotations");
                 });
 
@@ -3058,9 +3178,7 @@ namespace SaasFlow.Infrastructure.Migrations
 
                     b.HasIndex("CompanyId");
 
-                    b.HasIndex("ScheduledDate", "IsDelivered");
-
-                    b.HasIndex("UserId", "IsRead");
+                    b.HasIndex("UserId");
 
                     b.ToTable("SalesNotifications");
                 });
@@ -4044,13 +4162,12 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.HasOne("SaasFlow.Core.Entities.User", "CreatedBy")
                         .WithMany()
                         .HasForeignKey("CreatedById")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("SaasFlow.Core.Entities.User", "PostedBy")
                         .WithMany()
-                        .HasForeignKey("PostedById")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .HasForeignKey("PostedById");
 
                     b.Navigation("Company");
 
@@ -4153,7 +4270,7 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.HasOne("SaasFlow.Core.Entities.User", "CreatedBy")
                         .WithMany()
                         .HasForeignKey("CreatedById")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("SaasFlow.Core.Entities.User", "UpdatedBy")
@@ -4319,6 +4436,76 @@ namespace SaasFlow.Infrastructure.Migrations
                     b.Navigation("Approver");
 
                     b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.ProjectManagement.PMProject", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SaasFlow.Core.Entities.User", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.ProjectManagement.PMProjectMember", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.ProjectManagement.PMProject", "Project")
+                        .WithMany("Members")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SaasFlow.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.ProjectManagement.PMProjectTask", b =>
+                {
+                    b.HasOne("SaasFlow.Core.Entities.TaskTracking.TaskItem", "LinkedTaskItem")
+                        .WithMany()
+                        .HasForeignKey("LinkedTaskItemId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SaasFlow.Core.Entities.ProjectManagement.PMProjectTask", "ParentTask")
+                        .WithMany("ChildTasks")
+                        .HasForeignKey("ParentTaskId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SaasFlow.Core.Entities.ProjectManagement.PMProject", "Project")
+                        .WithMany("Tasks")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SaasFlow.Core.Entities.User", "ResponsibleUser")
+                        .WithMany()
+                        .HasForeignKey("ResponsibleUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("LinkedTaskItem");
+
+                    b.Navigation("ParentTask");
+
+                    b.Navigation("Project");
+
+                    b.Navigation("ResponsibleUser");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.Sales.CatalogAttachment", b =>
@@ -4793,6 +4980,18 @@ namespace SaasFlow.Infrastructure.Migrations
             modelBuilder.Entity("SaasFlow.Core.Entities.OnboardingChecklist", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.ProjectManagement.PMProject", b =>
+                {
+                    b.Navigation("Members");
+
+                    b.Navigation("Tasks");
+                });
+
+            modelBuilder.Entity("SaasFlow.Core.Entities.ProjectManagement.PMProjectTask", b =>
+                {
+                    b.Navigation("ChildTasks");
                 });
 
             modelBuilder.Entity("SaasFlow.Core.Entities.Sales.Customer", b =>

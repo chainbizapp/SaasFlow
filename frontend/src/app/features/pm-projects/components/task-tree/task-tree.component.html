@@ -1,0 +1,601 @@
+<div class="task-tree">
+    <!-- Header with controls -->
+    <div class="flex items-center justify-between mb-4 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+        <div class="flex items-center gap-4">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200">
+                {{ 'pm.tasks.title' | translate }}
+            </h3>
+            <span class="text-sm text-gray-500">
+                {{ flattenedTasks().length }} {{ 'pm.tasks.items' | translate }}
+            </span>
+        </div>
+        <div class="flex items-center gap-2">
+            <!-- Filter Toggle -->
+            <button (click)="toggleFilterPanel()"
+                class="relative px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                {{ 'pm.tasks.filter' | translate }}
+                @if (activeFilterCount() > 0) {
+                <span
+                    class="absolute -top-1 -right-1 w-5 h-5 bg-indigo-600 text-white text-xs rounded-full flex items-center justify-center">
+                    {{ activeFilterCount() }}
+                </span>
+                }
+            </button>
+            <button (click)="expandAll()"
+                class="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 transition-colors">
+                {{ 'pm.tasks.expandAll' | translate }}
+            </button>
+            <button (click)="collapseAll()"
+                class="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 transition-colors">
+                {{ 'pm.tasks.collapseAll' | translate }}
+            </button>
+            @if (isProjectMember() || currentUserId === 0) {
+            <button (click)="openAddTaskDialog(null)"
+                class="px-4 py-1.5 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                {{ 'pm.tasks.addTask' | translate }}
+            </button>
+            }
+        </div>
+    </div>
+
+    <!-- Filter Panel -->
+    @if (showFilterPanel()) {
+    <div class="mb-4 p-4 bg-white dark:bg-gray-900 rounded-lg shadow border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ 'pm.tasks.filters' | translate }}</h4>
+            <button (click)="clearFilters()" class="text-sm text-indigo-600 hover:text-indigo-800 transition-colors">
+                {{ 'pm.tasks.clearFilters' | translate }}
+            </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Status Filter -->
+            <div>
+                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+                    {{ 'pm.tasks.status' | translate }}
+                </label>
+                <select [ngModel]="filterState().status" (ngModelChange)="updateFilter('status', $event)"
+                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    @for (option of statusOptions; track option.value) {
+                    <option [ngValue]="option.value">{{ option.label }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Responsible User Filter -->
+            <div>
+                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+                    {{ 'pm.tasks.responsible' | translate }}
+                </label>
+                <select [ngModel]="filterState().responsibleUserId"
+                    (ngModelChange)="updateFilter('responsibleUserId', $event)"
+                    class="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <option [ngValue]="null">{{ 'pm.tasks.allUsers' | translate }}</option>
+                    @for (user of users; track user.id) {
+                    <option [ngValue]="user.id">{{ user.name }}</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Start Date Range -->
+            <div>
+                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+                    {{ 'pm.tasks.startDateRange' | translate }}
+                </label>
+                <div class="flex gap-2">
+                    <input type="date" [ngModel]="filterState().startDateFrom"
+                        (ngModelChange)="updateFilter('startDateFrom', $event)"
+                        class="flex-1 px-2 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <input type="date" [ngModel]="filterState().startDateTo"
+                        (ngModelChange)="updateFilter('startDateTo', $event)"
+                        class="flex-1 px-2 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+            </div>
+
+            <!-- End Date Range -->
+            <div>
+                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">
+                    {{ 'pm.tasks.endDateRange' | translate }}
+                </label>
+                <div class="flex gap-2">
+                    <input type="date" [ngModel]="filterState().endDateFrom"
+                        (ngModelChange)="updateFilter('endDateFrom', $event)"
+                        class="flex-1 px-2 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                    <input type="date" [ngModel]="filterState().endDateTo"
+                        (ngModelChange)="updateFilter('endDateTo', $event)"
+                        class="flex-1 px-2 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Loading state (mostly for initial load) -->
+    @if (loading() && tasks.length === 0) {
+    <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+        <span class="ml-2 text-gray-600">{{ 'common.loading' | translate }}</span>
+    </div>
+    }
+
+    <!-- Error state -->
+    @if (error()) {
+    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+        {{ error() }}
+    </div>
+    }
+
+    <!-- Empty state -->
+    @if (!loading() && !error() && tasks.length === 0) {
+    <div class="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-gray-100">{{ 'pm.tasks.noTasks' | translate }}</h3>
+        <p class="mt-1 text-sm text-gray-500">{{ 'pm.tasks.createFirst' | translate }}</p>
+        <button (click)="openAddTaskDialog(null)"
+            class="mt-4 px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">
+            {{ 'pm.tasks.addTask' | translate }}
+        </button>
+    </div>
+    }
+
+    <!-- Task Tree Table -->
+    @if (tasks.length > 0) {
+    <div class="bg-white dark:bg-gray-900 rounded-lg shadow overflow-hidden relative transition-opacity duration-300"
+        [class.opacity-50]="loading() && tasks.length > 0">
+
+        @if (loading() && tasks.length > 0) {
+        <div class="absolute inset-x-0 top-0 h-1 z-10">
+            <div class="h-full bg-indigo-600 animate-pulse"></div>
+        </div>
+        }
+        <!-- Table Header with Sortable Columns -->
+        <div class="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+            <div class="grid grid-cols-12 gap-2 px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <div class="col-span-3 flex items-center">
+                    {{ 'pm.tasks.name' | translate }}
+                </div>
+                <div class="col-span-2 flex items-center">
+                    {{ 'pm.tasks.responsible' | translate }}
+                </div>
+                <div class="col-span-1 flex items-center">
+                    {{ 'pm.tasks.start' | translate }}
+                </div>
+                <div class="col-span-1 flex items-center">
+                    {{ 'pm.tasks.end' | translate }}
+                </div>
+                <div class="col-span-1 flex items-center">
+                    {{ 'pm.tasks.duration' | translate }}
+                </div>
+                <div class="col-span-1 flex items-center">
+                    {{ 'pm.tasks.status' | translate }}
+                </div>
+                <div class="col-span-2 flex items-center">
+                    {{ 'pm.tasks.progress' | translate }}
+                </div>
+                <div class="col-span-1">{{ 'common.actions' | translate }}</div>
+            </div>
+        </div>
+
+        <!-- Task Rows - With Virtual Scrolling for large lists -->
+        @if (useVirtualScroll()) {
+        <cdk-virtual-scroll-viewport [itemSize]="itemHeight" class="task-list-viewport"
+            style="height: calc(100vh - 350px); min-height: 400px;" cdkDropList (cdkDropListDropped)="onDrop($event)"
+            [cdkDropListData]="flattenedTasks()">
+            <div *cdkVirtualFor="let task of flattenedTasks(); trackBy: trackByTaskId"
+                class="grid grid-cols-12 gap-2 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer border-b border-gray-100 dark:border-gray-800"
+                [style.height.px]="itemHeight" (click)="selectTask(task)" cdkDrag [cdkDragDisabled]="!isProjectMember()"
+                [cdkDragData]="task">
+
+                <div class="cdk-drag-placeholder" *cdkDragPlaceholder></div>
+
+                <!-- Name with indent and expand/collapse -->
+                <div class="col-span-3 flex items-center" [style.padding-left]="getIndent(task.level)">
+                    <!-- Drag handle -->
+                    <div class="mr-2 cursor-grab active:cursor-grabbing text-gray-300 hover:text-gray-500"
+                        cdkDragHandle>
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path
+                                d="M7 7h2v2H7V7zm0 4h2v2H7v-2zm4-4h2v2h-2V7zm0 4h2v2h-2v-2zM7 3h2v2H7V3zm4 0h2v2h-2V3zM7 15h2v2H7v-2zm4 0h2v2h-2v-2z" />
+                        </svg>
+                    </div>
+                    <!-- Expand/Collapse toggle -->
+                    @if (task.hasChildren) {
+                    <button (click)="toggleExpand(task); $event.stopPropagation()"
+                        class="p-1 mr-2 text-gray-400 hover:text-gray-600 rounded transition-colors">
+                        <svg class="w-4 h-4 transition-transform" [class.rotate-90]="isExpanded(task.id)" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                    } @else {
+                    <span class="w-6 mr-2"></span>
+                    }
+
+                    <!-- Task icon -->
+                    <span class="mr-2">
+                        @if (task.hasChildren) {
+                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                        </svg>
+                        } @else {
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        }
+                    </span>
+
+                    <span class="font-medium text-gray-900 dark:text-gray-100 truncate">{{ task.name }}</span>
+
+                    @if (task.childCount > 0) {
+                    <span
+                        class="ml-2 px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-full">
+                        {{ task.childCount }}
+                    </span>
+                    }
+                </div>
+
+                <!-- Responsible User -->
+                <div class="col-span-2 flex items-center text-sm text-gray-600 dark:text-gray-400"
+                    (click)="$event.stopPropagation()">
+                    @if (isEditingResponsible(task.id)) {
+                    <select
+                        class="text-xs px-2 py-1 border border-indigo-500 rounded focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:text-white"
+                        (change)="updateTaskResponsible(task, $any($event.target).value, $event)"
+                        (blur)="cancelInlineResponsibleEdit()">
+                        @for (user of users; track user.id) {
+                        <option [value]="user.id" [selected]="task.responsibleUserId === user.id">#{{ user.id }} - {{
+                            user.name }}
+                        </option>
+                        }
+                    </select>
+                    } @else {
+                    <span class="truncate cursor-pointer hover:text-indigo-600 transition-colors"
+                        (click)="startInlineResponsibleEdit(task, $event)" title="Click to change responsible user">
+                        {{ task.responsibleUserName || '-' }}
+                        <span class="text-xs text-gray-400 ml-1">(#{{ task.responsibleUserId }})</span>
+                    </span>
+                    }
+                </div>
+
+                <!-- Start Date -->
+                <div class="col-span-1 flex items-center text-sm text-gray-600 dark:text-gray-400">
+                    {{ task.startDate | date:'MM/dd' }}
+                </div>
+
+                <!-- End Date -->
+                <div class="col-span-1 flex items-center text-sm text-gray-600 dark:text-gray-400">
+                    {{ task.endDate | date:'MM/dd' }}
+                </div>
+
+                <!-- Duration -->
+                <div class="col-span-1 flex items-center text-sm text-gray-600 dark:text-gray-400">
+                    {{ task.duration }}d
+                </div>
+
+                <!-- Status with inline editing -->
+                <div class="col-span-1 flex items-center" (click)="$event.stopPropagation()">
+                    @if (isEditingStatus(task.id)) {
+                    <select
+                        class="text-xs px-2 py-1 border border-indigo-500 rounded focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:text-white"
+                        (change)="updateTaskStatus(task, $any($event.target).value, $event)"
+                        (blur)="cancelInlineStatusEdit()">
+                        @for (option of inlineStatusOptions; track option.value) {
+                        <option [value]="option.value" [selected]="task.status === option.value">{{ option.label }}
+                        </option>
+                        }
+                    </select>
+                    } @else {
+                    <span
+                        class="px-2 py-1 text-xs font-medium rounded-full cursor-pointer hover:ring-2 hover:ring-indigo-300 transition-all"
+                        [ngClass]="getTaskStatusClass(task.status)" (click)="startInlineStatusEdit(task, $event)"
+                        title="Click to change status">
+                        {{ getTaskStatusLabel(task.status) }}
+                    </span>
+                    }
+                </div>
+
+                <!-- Progress -->
+                <div class="col-span-2 flex items-center gap-2">
+                    <div class="flex-1 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-300"
+                            [ngClass]="getProgressColor(task.progress)" [style.width.%]="task.progress">
+                        </div>
+                    </div>
+                    <span class="text-xs text-gray-600 dark:text-gray-400 w-8 text-right">{{ task.progress }}%</span>
+                </div>
+
+                <!-- Actions -->
+                <div class="col-span-1 flex items-center justify-end gap-1">
+                    @if (canAddChild(task) && (isProjectMember() || currentUserId === 0)) {
+                    <button (click)="openAddTaskDialog(task.id); $event.stopPropagation()"
+                        class="p-1.5 text-gray-400 hover:text-indigo-600 rounded transition-colors"
+                        title="{{ 'pm.tasks.addChild' | translate }}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                    </button>
+                    }
+                    @if (isProjectMember() || currentUserId === 0) {
+                    <button (click)="deleteTask(task, $event)"
+                        class="p-1.5 text-gray-400 hover:text-red-600 rounded transition-colors"
+                        title="{{ 'common.delete' | translate }}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                    }
+                </div>
+            </div>
+        </cdk-virtual-scroll-viewport>
+        } @else {
+        <!-- Standard rendering for smaller lists -->
+        <div class="divide-y divide-gray-200 dark:divide-gray-700" cdkDropList (cdkDropListDropped)="onDrop($event)"
+            [cdkDropListData]="flattenedTasks()">
+            @for (task of flattenedTasks(); track task.id) {
+            <div class="grid grid-cols-12 gap-2 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+                (click)="selectTask(task)" cdkDrag [cdkDragDisabled]="!isProjectMember()" [cdkDragData]="task">
+
+                <div class="cdk-drag-placeholder" *cdkDragPlaceholder></div>
+
+                <!-- Name with indent and expand/collapse -->
+                <div class="col-span-3 flex items-center" [style.padding-left]="getIndent(task.level)">
+                    <!-- Drag handle -->
+                    <div class="mr-2 cursor-grab active:cursor-grabbing text-gray-300 hover:text-gray-500"
+                        cdkDragHandle>
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                            <path
+                                d="M7 7h2v2H7V7zm0 4h2v2H7v-2zm4-4h2v2h-2V7zm0 4h2v2h-2v-2zM7 3h2v2H7V3zm4 0h2v2h-2V3zM7 15h2v2H7v-2zm4 0h2v2h-2v-2z" />
+                        </svg>
+                    </div>
+                    <!-- Expand/Collapse toggle -->
+                    @if (task.hasChildren) {
+                    <button (click)="toggleExpand(task); $event.stopPropagation()"
+                        class="p-1 mr-2 text-gray-400 hover:text-gray-600 rounded transition-colors">
+                        <svg class="w-4 h-4 transition-transform" [class.rotate-90]="isExpanded(task.id)" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                    } @else {
+                    <span class="w-6 mr-2"></span>
+                    }
+
+                    <!-- Task icon -->
+                    <span class="mr-2">
+                        @if (task.hasChildren) {
+                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                        </svg>
+                        } @else {
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        }
+                    </span>
+
+                    <span class="font-medium text-gray-900 dark:text-gray-100 truncate">{{ task.name }}</span>
+
+                    @if (task.childCount > 0) {
+                    <span
+                        class="ml-2 px-2 py-0.5 text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 rounded-full">
+                        {{ task.childCount }}
+                    </span>
+                    }
+                </div>
+
+                <!-- Responsible User -->
+                <div class="col-span-2 flex items-center text-sm text-gray-600 dark:text-gray-400"
+                    (click)="$event.stopPropagation()">
+                    @if (isEditingResponsible(task.id)) {
+                    <select
+                        class="text-xs px-2 py-1 border border-indigo-500 rounded focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:text-white"
+                        (change)="updateTaskResponsible(task, $any($event.target).value, $event)"
+                        (blur)="cancelInlineResponsibleEdit()">
+                        @for (user of users; track user.id) {
+                        <option [value]="user.id" [selected]="task.responsibleUserId === user.id">#{{ user.id }} - {{
+                            user.name }}
+                        </option>
+                        }
+                    </select>
+                    } @else {
+                    <span class="truncate cursor-pointer hover:text-indigo-600 transition-colors"
+                        (click)="startInlineResponsibleEdit(task, $event)" title="Click to change responsible user">
+                        {{ task.responsibleUserName || '-' }}
+                        <span class="text-xs text-gray-400 ml-1">(#{{ task.responsibleUserId }})</span>
+                    </span>
+                    }
+                </div>
+
+                <!-- Start Date -->
+                <div class="col-span-1 flex items-center text-sm text-gray-600 dark:text-gray-400">
+                    {{ task.startDate | date:'MM/dd' }}
+                </div>
+
+                <!-- End Date -->
+                <div class="col-span-1 flex items-center text-sm text-gray-600 dark:text-gray-400">
+                    {{ task.endDate | date:'MM/dd' }}
+                </div>
+
+                <!-- Duration -->
+                <div class="col-span-1 flex items-center text-sm text-gray-600 dark:text-gray-400">
+                    {{ task.duration }}d
+                </div>
+
+                <!-- Status with inline editing -->
+                <div class="col-span-1 flex items-center" (click)="$event.stopPropagation()">
+                    @if (isEditingStatus(task.id)) {
+                    <select
+                        class="text-xs px-2 py-1 border border-indigo-500 rounded focus:ring-2 focus:ring-indigo-500 dark:bg-gray-800 dark:text-white"
+                        (change)="updateTaskStatus(task, $any($event.target).value, $event)"
+                        (blur)="cancelInlineStatusEdit()">
+                        @for (option of inlineStatusOptions; track option.value) {
+                        <option [value]="option.value" [selected]="task.status === option.value">{{ option.label }}
+                        </option>
+                        }
+                    </select>
+                    } @else {
+                    <span
+                        class="px-2 py-1 text-xs font-medium rounded-full cursor-pointer hover:ring-2 hover:ring-indigo-300 transition-all"
+                        [ngClass]="getTaskStatusClass(task.status)" (click)="startInlineStatusEdit(task, $event)"
+                        title="Click to change status">
+                        {{ getTaskStatusLabel(task.status) }}
+                    </span>
+                    }
+                </div>
+
+                <!-- Progress -->
+                <div class="col-span-2 flex items-center gap-2">
+                    <div class="flex-1 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-300"
+                            [ngClass]="getProgressColor(task.progress)" [style.width.%]="task.progress">
+                        </div>
+                    </div>
+                    <span class="text-xs text-gray-600 dark:text-gray-400 w-8 text-right">{{ task.progress }}%</span>
+                </div>
+
+                <!-- Actions -->
+                <div class="col-span-1 flex items-center justify-end gap-1">
+                    @if (canAddChild(task) && (isProjectMember() || currentUserId === 0)) {
+                    <button (click)="openAddTaskDialog(task.id); $event.stopPropagation()"
+                        class="p-1.5 text-gray-400 hover:text-indigo-600 rounded transition-colors"
+                        title="{{ 'pm.tasks.addChild' | translate }}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                    </button>
+                    }
+                    @if (isProjectMember() || currentUserId === 0) {
+                    <button (click)="deleteTask(task, $event)"
+                        class="p-1.5 text-gray-400 hover:text-red-600 rounded transition-colors"
+                        title="{{ 'common.delete' | translate }}">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                    }
+                </div>
+            </div>
+            }
+        </div>
+        }
+    </div>
+    }
+
+    <!-- Add Task Dialog -->
+    @if (showAddTaskDialog()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+        (click)="closeAddTaskDialog()">
+        <div class="bg-white dark:bg-gray-900 rounded-xl shadow-2xl p-6 w-full max-w-md mx-4 animate-fadeIn"
+            (click)="$event.stopPropagation()">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+                @if (addingToParentId()) {
+                {{ 'pm.tasks.addChild' | translate }}
+                } @else {
+                {{ 'pm.tasks.addTask' | translate }}
+                }
+            </h3>
+
+            <div class="space-y-4">
+                <!-- Name -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        {{ 'pm.tasks.name' | translate }} *
+                    </label>
+                    <input type="text" [ngModel]="newTaskName()" (ngModelChange)="newTaskName.set($event)"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:text-white"
+                        placeholder="{{ 'pm.tasks.namePlaceholder' | translate }}">
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        {{ 'pm.tasks.description' | translate }}
+                    </label>
+                    <textarea [ngModel]="newTaskDescription()" (ngModelChange)="newTaskDescription.set($event)" rows="2"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:text-white"
+                        placeholder="{{ 'pm.tasks.descriptionPlaceholder' | translate }}"></textarea>
+                </div>
+
+                <!-- Date Range -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            {{ 'pm.tasks.startDate' | translate }} *
+                        </label>
+                        <input type="date" [ngModel]="newTaskStartDate()" (ngModelChange)="newTaskStartDate.set($event)"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            {{ 'pm.tasks.endDate' | translate }} *
+                        </label>
+                        <input type="date" [ngModel]="newTaskEndDate()" (ngModelChange)="newTaskEndDate.set($event)"
+                            class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:text-white">
+                    </div>
+                </div>
+
+                <!-- Responsible User -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        {{ 'pm.tasks.responsible' | translate }}
+                    </label>
+                    <select [ngModel]="newTaskResponsibleUserId()"
+                        (ngModelChange)="newTaskResponsibleUserId.set($event)"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:text-white">
+                        @for (user of users; track user.id) {
+                        <option [value]="user.id">#{{ user.id }} - {{ user.name }}</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Status -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                        {{ 'pm.tasks.status' | translate }}
+                    </label>
+                    <select [ngModel]="newTaskStatus()" (ngModelChange)="newTaskStatus.set($event)"
+                        class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-800 dark:text-white">
+                        <option [value]="PMTaskStatus.Backlog">{{ 'pm.taskStatus.backlog' | translate }}</option>
+                        <option [value]="PMTaskStatus.InProgress">{{ 'pm.taskStatus.inProgress' | translate }}</option>
+                        <option [value]="PMTaskStatus.Blocked">{{ 'pm.taskStatus.blocked' | translate }}</option>
+                        <option [value]="PMTaskStatus.Review">{{ 'pm.taskStatus.review' | translate }}</option>
+                        <option [value]="PMTaskStatus.Done">{{ 'pm.taskStatus.done' | translate }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-end gap-3 mt-6">
+                <button (click)="closeAddTaskDialog()"
+                    class="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors">
+                    {{ 'common.cancel' | translate }}
+                </button>
+                <button (click)="createTask()" [disabled]="!newTaskName() || !newTaskStartDate() || !newTaskEndDate()"
+                    class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                    {{ 'common.create' | translate }}
+                </button>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Task Detail Panel (Slide-over) -->
+    <app-task-detail-panel [task]="selectedTask()" [users]="users" [isOpen]="showDetailPanel()"
+        (close)="closeDetailPanel()" (taskUpdated)="onDetailPanelTaskUpdated()">
+    </app-task-detail-panel>
+</div>

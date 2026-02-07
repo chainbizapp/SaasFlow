@@ -183,12 +183,14 @@
             "MAIN": "Main",
             "ADMINISTRATION": "Administration",
             "HR_MANAGEMENT": "HR Management",
+            "PROJECT_MANAGEMENT": "Project Management",
             "SALES": "Sales",
             "FINANCE": "Finance"
         },
         "MAIN": {
             "LEAVE_REQUESTS": "Leave Requests",
             "CALENDAR": "Calendar",
+            "PROJECT_MANAGEMENT": "Project Management",
             "TASKS": "Tasks",
             "MY_CV": "My CV"
         },
@@ -206,6 +208,9 @@
             "REQUESTS": "Requests",
             "ORG_CHART": "Org Chart",
             "SETTINGS": "Settings"
+        },
+        "PM": {
+            "PROJECTS": "Projects"
         },
         "SALES": {
             "DASHBOARD": "Dashboard",
@@ -540,5 +545,98 @@
                 }
             }
         }
+    },
+    "pm": {
+        "projects": {
+            "title": "Projects",
+            "subtitle": "Manage your projects and track progress",
+            "createNew": "New Project",
+            "createProject": "Create Project",
+            "name": "Project Name",
+            "namePlaceholder": "Enter project name",
+            "description": "Description",
+            "descriptionPlaceholder": "Enter project description",
+            "owner": "Owner",
+            "dateRange": "Date Range",
+            "startDate": "Start Date",
+            "endDate": "End Date",
+            "status": "Status",
+            "progress": "Progress",
+            "tasks": "Tasks",
+            "searchPlaceholder": "Search projects...",
+            "allStatuses": "All Statuses",
+            "noProjects": "No projects found",
+            "createFirst": "Create your first project to get started",
+            "dateRangeError": "End date must be after start date"
+        },
+        "tasks": {
+            "title": "Tasks",
+            "items": "items",
+            "addTask": "Add Task",
+            "addChild": "Add Child Task",
+            "editTask": "Edit Task",
+            "expandAll": "Expand All",
+            "collapseAll": "Collapse All",
+            "filter": "Filter",
+            "filters": "Filters",
+            "clearFilters": "Clear Filters",
+            "allUsers": "All Users",
+            "startDateRange": "Start Date Range",
+            "endDateRange": "End Date Range",
+            "name": "Task Name",
+            "namePlaceholder": "Enter task name",
+            "description": "Description",
+            "descriptionPlaceholder": "Enter task description",
+            "responsible": "Owner ID",
+            "unassigned": "Unassigned",
+            "dateRange": "Date Range",
+            "start": "Start",
+            "end": "End",
+            "startDate": "Start Date",
+            "endDate": "End Date",
+            "duration": "Duration",
+            "days": "days",
+            "status": "Status",
+            "progress": "Progress",
+            "progressAutoCalculated": "Progress is auto-calculated from child tasks",
+            "noTasks": "No tasks yet",
+            "createFirst": "Add your first task to get started",
+            "parentTaskNote": "Parent task - progress is calculated from children",
+            "leafTaskNote": "Leaf task - you can set progress manually",
+            "unsavedChanges": "Unsaved changes",
+            "discardChanges": "Discard",
+            "metadata": "Task Details",
+            "level": "Level",
+            "childTasks": "Child Tasks",
+            "taskId": "Task ID"
+        },
+        "status": {
+            "draft": "Draft",
+            "inProgress": "In Progress",
+            "onHold": "On Hold",
+            "completed": "Completed"
+        },
+        "taskStatus": {
+            "backlog": "Backlog",
+            "inProgress": "In Progress",
+            "blocked": "Blocked",
+            "review": "Review",
+            "done": "Done"
+        }
+    },
+    "common": {
+        "required": "This field is required",
+        "cancel": "Cancel",
+        "create": "Create",
+        "save": "Save",
+        "delete": "Delete",
+        "edit": "Edit",
+        "back": "Back",
+        "actions": "Actions",
+        "showing": "Showing",
+        "of": "of",
+        "previous": "Previous",
+        "next": "Next",
+        "loading": "Loading..."
     }
 }

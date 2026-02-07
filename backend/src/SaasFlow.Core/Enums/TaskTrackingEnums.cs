@@ -17,10 +17,9 @@ public enum TaskEvidenceType
 public enum TaskColumnType
 {
     Backlog = 1,
-    Ready = 2,
-    InProgress = 3,
-    Blocked = 4,
-    Review = 5,
-    Done = 6,
+    InProgress = 2,
+    Blocked = 3,
+    Review = 4,
+    Done = 5,
     Custom = 99
 }

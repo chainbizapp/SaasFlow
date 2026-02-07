@@ -126,32 +126,31 @@ public class AuthController : ControllerBase
     }
 
     [HttpGet("me")]
-    public async Task<ActionResult<LoginResponse>> Me()
+    public async Task<ActionResult<MeResponse>> Me()
     {
-        // Token is validated by middleware (from cookie/header)
-        // We get userId from claims
         var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
         if (email == null) return Unauthorized();
 
-        // Re-fetch user to get fresh data (or construct partially from claims)
-        // For simplicity reusing LoginAsync logic or creating a lightweight GetUser
-        // But LoginAsync needs password.
-        // Let's create a GetUserByEmail in AuthService or just fetch here?
-        // Better: AuthService.GetUserProfile(email)
-        
-        // HACK: For now, I will assume we need a new service method or direct access.
-        // Let's assume standard "Me" behavior involves refreshing claims.
-        // But here I'll just return OK if authorized, maybe with user details.
-        
-        // Actually, we can just return what the frontend needs to restore session.
-        // Frontend needs: User, Company.
-        // Let's query db directly for now to save time, or add method to AuthService.
-        // I will add GetMeAsync to AuthService.
-        
         var result = await _authService.GetMeAsync(email);
         if (result == null) return Unauthorized();
-        
-        return Ok(result);
+
+        return Ok(new MeResponse
+        {
+            User = new MeUserDto
+            {
+                Id = result.User.Id,
+                Username = result.User.Username,
+                Email = result.User.Email,
+                FullName = result.User.FullName,
+                Role = result.User.Role,
+                JobTitle = result.User.JobTitle,
+                EmployeeId = result.User.EmployeeId
+            },
+            Company = new MeCompanyDto
+            {
+                Name = result.Company.Name
+            }
+        });
     }
 
     [Authorize]

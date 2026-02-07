@@ -183,12 +183,14 @@
             "MAIN": "หลัก",
             "ADMINISTRATION": "จัดการระบบ",
             "HR_MANAGEMENT": "บริหารทรัพยากรบุคคล",
+            "PROJECT_MANAGEMENT": "จัดการโปรเจกต์",
             "SALES": "ฝ่ายขาย",
             "FINANCE": "การเงิน"
         },
         "MAIN": {
             "LEAVE_REQUESTS": "คำขอลา",
             "CALENDAR": "ปฏิทิน",
+            "PROJECT_MANAGEMENT": "จัดการโปรเจกต์",
             "TASKS": "งานที่ต้องทำ",
             "MY_CV": "ประวัติของฉัน"
         },
@@ -206,6 +208,9 @@
             "REQUESTS": "คำขอ",
             "ORG_CHART": "โครงสร้างองค์กร",
             "SETTINGS": "ตั้งค่า"
+        },
+        "PM": {
+            "PROJECTS": "โปรเจกต์"
         },
         "SALES": {
             "DASHBOARD": "ภาพรวม",
@@ -540,5 +545,98 @@
                 }
             }
         }
+    },
+    "pm": {
+        "projects": {
+            "title": "โปรเจกต์",
+            "subtitle": "จัดการโปรเจกต์และติดตามความคืบหน้า",
+            "createNew": "โปรเจกต์ใหม่",
+            "createProject": "สร้างโปรเจกต์",
+            "name": "ชื่อโปรเจกต์",
+            "namePlaceholder": "ระบุชื่อโปรเจกต์",
+            "description": "รายละเอียด",
+            "descriptionPlaceholder": "ระบุรายละเอียดโปรเจกต์",
+            "owner": "เจ้าของ",
+            "dateRange": "ช่วงวันที่",
+            "startDate": "วันที่เริ่ม",
+            "endDate": "วันที่สิ้นสุด",
+            "status": "สถานะ",
+            "progress": "ความคืบหน้า",
+            "tasks": "งาน",
+            "searchPlaceholder": "ค้นหาโปรเจกต์...",
+            "allStatuses": "ทุกสถานะ",
+            "noProjects": "ไม่พบโปรเจกต์",
+            "createFirst": "สร้างโปรเจกต์แรกเพื่อเริ่มต้น",
+            "dateRangeError": "วันที่สิ้นสุดต้องมาหลังวันที่เริ่ม"
+        },
+        "tasks": {
+            "title": "งาน",
+            "items": "รายการ",
+            "addTask": "เพิ่มงาน",
+            "addChild": "เพิ่มงานย่อย",
+            "editTask": "แก้ไขงาน",
+            "expandAll": "ขยายทั้งหมด",
+            "collapseAll": "ยุบทั้งหมด",
+            "filter": "กรอง",
+            "filters": "ตัวกรอง",
+            "clearFilters": "ล้างตัวกรอง",
+            "allUsers": "ทุกคน",
+            "startDateRange": "ช่วงวันที่เริ่ม",
+            "endDateRange": "ช่วงวันที่สิ้นสุด",
+            "name": "ชื่องาน",
+            "namePlaceholder": "ระบุชื่องาน",
+            "description": "รายละเอียด",
+            "descriptionPlaceholder": "ระบุรายละเอียดงาน",
+            "responsible": "รหัสเจ้าของงาน",
+            "unassigned": "ไม่ระบุ",
+            "dateRange": "ช่วงวันที่",
+            "start": "เริ่ม",
+            "end": "สิ้นสุด",
+            "startDate": "วันที่เริ่ม",
+            "endDate": "วันที่สิ้นสุด",
+            "duration": "ระยะเวลา",
+            "days": "วัน",
+            "status": "สถานะ",
+            "progress": "ความคืบหน้า",
+            "progressAutoCalculated": "ความคืบหน้าคำนวณจากงานย่อยโดยอัตโนมัติ",
+            "noTasks": "ยังไม่มีงาน",
+            "createFirst": "เพิ่มงานแรกเพื่อเริ่มต้น",
+            "parentTaskNote": "งานหลัก - ความคืบหน้าคำนวณจากงานย่อย",
+            "leafTaskNote": "งานใบ - สามารถตั้งค่าความคืบหน้าได้เอง",
+            "unsavedChanges": "มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก",
+            "discardChanges": "ยกเลิก",
+            "metadata": "รายละเอียดงาน",
+            "level": "ระดับ",
+            "childTasks": "งานย่อย",
+            "taskId": "รหัสงาน"
+        },
+        "status": {
+            "draft": "แบบร่าง",
+            "inProgress": "กำลังดำเนินการ",
+            "onHold": "พักไว้",
+            "completed": "เสร็จสิ้น"
+        },
+        "taskStatus": {
+            "backlog": "Backlog",
+            "inProgress": "กำลังดำเนินการ",
+            "blocked": "ติดขัด",
+            "review": "รอตรวจสอบ",
+            "done": "เสร็จสิ้น"
+        }
+    },
+    "common": {
+        "required": "จำเป็นต้องกรอกข้อมูลนี้",
+        "cancel": "ยกเลิก",
+        "create": "สร้าง",
+        "save": "บันทึก",
+        "delete": "ลบ",
+        "edit": "แก้ไข",
+        "back": "กลับ",
+        "actions": "การดำเนินการ",
+        "showing": "แสดง",
+        "of": "จาก",
+        "previous": "ก่อนหน้า",
+        "next": "ถัดไป",
+        "loading": "กำลังโหลด..."
     }
 }

@@ -57,15 +57,12 @@ export class CompanySwitcherComponent implements OnInit {
 
     ngOnInit() {
         this.loadCurrentCompany();
-        this.companyService.getAvailableCompanies().subscribe(companies => {
-            this.companies = companies;
-        });
     }
 
     loadCurrentCompany() {
         const company = this.authService.getCompany();
         if (company) {
-            this.currentCompanyId = company.id;
+            this.currentCompanyId = company.id ?? 0;
             this.currentCompanyName = company.name;
         }
     }

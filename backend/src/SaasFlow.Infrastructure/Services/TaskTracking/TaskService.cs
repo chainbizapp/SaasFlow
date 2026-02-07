@@ -389,11 +389,10 @@ public class TaskService : ITaskService
             var columns = new List<TaskColumn>
             {
                  new() { BoardId = board.Id, Name = "Backlog", OrderIndex = 0, SystemType = TaskColumnType.Backlog, WipLimit = 0 },
-                 new() { BoardId = board.Id, Name = "Ready", OrderIndex = 1, SystemType = TaskColumnType.Ready, WipLimit = 0 },
-                 new() { BoardId = board.Id, Name = "In Progress", OrderIndex = 2, SystemType = TaskColumnType.InProgress, WipLimit = 3 },
-                 new() { BoardId = board.Id, Name = "Blocked", OrderIndex = 3, SystemType = TaskColumnType.Blocked, WipLimit = 0 },
-                 new() { BoardId = board.Id, Name = "Review", OrderIndex = 4, SystemType = TaskColumnType.Review, WipLimit = 0 },
-                 new() { BoardId = board.Id, Name = "Done", OrderIndex = 5, SystemType = TaskColumnType.Done, WipLimit = 0 }
+                 new() { BoardId = board.Id, Name = "In Progress", OrderIndex = 1, SystemType = TaskColumnType.InProgress, WipLimit = 3 },
+                 new() { BoardId = board.Id, Name = "Blocked", OrderIndex = 2, SystemType = TaskColumnType.Blocked, WipLimit = 0 },
+                 new() { BoardId = board.Id, Name = "Review", OrderIndex = 3, SystemType = TaskColumnType.Review, WipLimit = 0 },
+                 new() { BoardId = board.Id, Name = "Done", OrderIndex = 4, SystemType = TaskColumnType.Done, WipLimit = 0 }
             };
             _context.TaskColumns.AddRange(columns);
             await _context.SaveChangesAsync();

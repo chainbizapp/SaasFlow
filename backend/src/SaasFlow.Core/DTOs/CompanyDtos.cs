@@ -27,6 +27,12 @@ public class UpdateCompanyRequest
     public string? DefaultQuotationTerms { get; set; }
 }
 
+public class CompanyBrandingDto
+{
+    public string Name { get; set; } = string.Empty;
+    public string? LogoUrl { get; set; }
+}
+
 public class UploadLogoResponse
 {
     public string LogoUrl { get; set; } = string.Empty;

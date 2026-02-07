@@ -1,0 +1,441 @@
+openapi: 3.0.3
+info:
+  title: SaasFlow Projects API
+  description: API for managing projects in the Project Management module
+  version: 1.0.0
+  contact:
+    name: SaasFlow API Support
+
+servers:
+  - url: http://localhost:5229/api
+    description: Local development server
+  - url: https://api.saasflow.com/api
+    description: Production server
+
+tags:
+  - name: Projects
+    description: Project CRUD and listing operations
+
+paths:
+  /projects:
+    get:
+      tags:
+        - Projects
+      summary: List all projects for the current user's company
+      description: Returns a paginated list of projects filtered by the authenticated user's company. Supports filtering, sorting, and search.
+      operationId: listProjects
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          description: Page number (1-indexed)
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Number of items per page
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: status
+          in: query
+          description: Filter by project status
+          required: false
+          schema:
+            type: string
+            enum: [Draft, InProgress, OnHold, Completed]
+        - name: ownerId
+          in: query
+          description: Filter by owner user ID
+          required: false
+          schema:
+            type: integer
+        - name: search
+          in: query
+          description: Search by project name (case-insensitive partial match)
+          required: false
+          schema:
+            type: string
+        - name: sortBy
+          in: query
+          description: Field to sort by
+          required: false
+          schema:
+            type: string
+            enum: [name, startDate, endDate, status, overallProgress, createdAt]
+            default: createdAt
+        - name: sortOrder
+          in: query
+          description: Sort order
+          required: false
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProjectDto'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      tags:
+        - Projects
+      summary: Create a new project
+      description: Creates a new project for the authenticated user's company
+      operationId: createProject
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectDto'
+      responses:
+        '201':
+          description: Project created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDto'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /projects/{id}:
+    get:
+      tags:
+        - Projects
+      summary: Get a single project by ID
+      description: Returns detailed information about a specific project, including computed overall progress
+      operationId: getProject
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDto'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      tags:
+        - Projects
+      summary: Update an existing project
+      description: Updates project details and recalculates duration if dates change
+      operationId: updateProject
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectDto'
+      responses:
+        '200':
+          description: Project updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDto'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      tags:
+        - Projects
+      summary: Delete a project
+      description: Deletes a project and all associated tasks (cascade delete)
+      operationId: deleteProject
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project ID
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Project deleted successfully
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ProjectDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        companyId:
+          type: integer
+          example: 10
+        name:
+          type: string
+          maxLength: 200
+          example: "Website Redesign 2026"
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+          example: "Overhaul company website with modern UI/UX and improved performance"
+        ownerId:
+          type: integer
+          example: 42
+        ownerName:
+          type: string
+          description: Computed from Owner.FullName
+          example: "John Smith"
+        startDate:
+          type: string
+          format: date
+          example: "2026-02-01"
+        endDate:
+          type: string
+          format: date
+          example: "2026-06-30"
+        duration:
+          type: integer
+          description: Calendar days (computed)
+          example: 150
+        status:
+          type: string
+          enum: [Draft, InProgress, OnHold, Completed]
+          example: "InProgress"
+        overallProgress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Cached overall progress percentage
+          example: 35
+        taskCount:
+          type: integer
+          description: Total number of tasks
+          example: 24
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-02-01T08:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-02-06T14:30:00Z"
+
+    CreateProjectDto:
+      type: object
+      required:
+        - name
+        - ownerId
+        - startDate
+        - endDate
+      properties:
+        name:
+          type: string
+          maxLength: 200
+          example: "Q1 Marketing Campaign"
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+          example: "Launch new product marketing campaign across digital channels"
+        ownerId:
+          type: integer
+          description: User ID of the project owner
+          example: 42
+        startDate:
+          type: string
+          format: date
+          example: "2026-03-01"
+        endDate:
+          type: string
+          format: date
+          example: "2026-03-31"
+        status:
+          type: string
+          enum: [Draft, InProgress, OnHold, Completed]
+          default: Draft
+          example: "Draft"
+
+    UpdateProjectDto:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
+          example: "Q1 Marketing Campaign (Updated)"
+        description:
+          type: string
+          maxLength: 2000
+          nullable: true
+          example: "Updated description"
+        ownerId:
+          type: integer
+          example: 43
+        startDate:
+          type: string
+          format: date
+          example: "2026-03-01"
+        endDate:
+          type: string
+          format: date
+          example: "2026-04-15"
+        status:
+          type: string
+          enum: [Draft, InProgress, OnHold, Completed]
+          example: "InProgress"
+
+    PaginationMeta:
+      type: object
+      properties:
+        currentPage:
+          type: integer
+          example: 1
+        pageSize:
+          type: integer
+          example: 20
+        totalItems:
+          type: integer
+          example: 47
+        totalPages:
+          type: integer
+          example: 3
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Validation failed"
+        message:
+          type: string
+          example: "End date must be greater than or equal to start date"
+        statusCode:
+          type: integer
+          example: 400
+
+  responses:
+    BadRequestError:
+      description: Bad request (validation error)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Validation failed"
+            message: "End date must be greater than or equal to start date"
+            statusCode: 400
+
+    UnauthorizedError:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Unauthorized"
+            message: "Authentication token is missing or invalid"
+            statusCode: 401
+
+    ForbiddenError:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Forbidden"
+            message: "You do not have permission to access this project"
+            statusCode: 403
+
+    NotFoundError:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Not found"
+            message: "Project with ID 123 not found"
+            statusCode: 404
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Internal server error"
+            message: "An unexpected error occurred"
+            statusCode: 500

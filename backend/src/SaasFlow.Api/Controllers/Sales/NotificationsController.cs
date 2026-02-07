@@ -12,7 +12,7 @@ namespace SaasFlow.Api.Controllers.Sales;
 /// </summary>
 [ApiController]
 [Route("api/sales/notifications")]
-[Authorize(Policy = "Sales")]
+[Authorize]
 public class NotificationsController : ControllerBase
 {
     private readonly ISalesNotificationService _notificationService;

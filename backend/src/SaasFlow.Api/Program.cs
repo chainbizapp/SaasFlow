@@ -36,6 +36,7 @@ try
         {
             options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
             options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+            options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
         });
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
@@ -191,6 +192,9 @@ try
     builder.Services.AddScoped<SaasFlow.Core.Interfaces.TaskTracking.ITaskService, SaasFlow.Infrastructure.Services.TaskTracking.TaskService>();
     builder.Services.AddScoped<SaasFlow.Core.Interfaces.TaskTracking.ITaskEvidenceService, SaasFlow.Infrastructure.Services.TaskTracking.TaskEvidenceService>();
     builder.Services.AddScoped<SaasFlow.Core.Interfaces.TaskTracking.IAiReportingService, SaasFlow.Infrastructure.Services.TaskTracking.AiReportingService>();
+
+    // Register Project Management Services
+    builder.Services.AddScoped<IProjectManagementService, ProjectManagementService>();
 
     // Authorization Policies
     builder.Services.AddAuthorization(options =>

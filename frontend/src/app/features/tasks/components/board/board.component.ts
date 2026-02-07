@@ -341,13 +341,13 @@ export class BoardComponent implements OnInit {
     switch (systemType) {
       case 1: // Backlog
         return 'bg-gray-100 text-gray-700';
-      case 3: // InProgress
+      case 2: // InProgress
         return 'bg-blue-100 text-blue-700';
-      case 4: // Blocked
+      case 3: // Blocked
         return 'bg-red-100 text-red-700';
-      case 5: // Review
+      case 4: // Review
         return 'bg-purple-100 text-purple-700';
-      case 6: // Done
+      case 5: // Done
         return 'bg-green-100 text-green-700';
       default:
         return 'bg-gray-100 text-gray-700';
@@ -356,7 +356,7 @@ export class BoardComponent implements OnInit {
 
   isDelayed(task: TaskItem): boolean {
     if (!task.targetDate) return false;
-    if (task.column?.systemType === 6) return false;
+    if (task.column?.systemType === 5) return false;
     const target = new Date(task.targetDate);
     target.setHours(0, 0, 0, 0);
     const today = new Date();
@@ -371,10 +371,10 @@ export class BoardComponent implements OnInit {
   loadBoards() {
     const orderMap: { [key: number]: number } = {
       1: 1, // Backlog
-      3: 2, // In Progress
-      5: 3, // Review
-      6: 4, // Done
-      4: 5  // Blocked
+      2: 2, // In Progress
+      4: 3, // Review
+      5: 4, // Done
+      3: 5  // Blocked
     };
 
     this.taskService.getBoards().subscribe(boards => {
@@ -384,7 +384,6 @@ export class BoardComponent implements OnInit {
 
         if (board.columns && board.columns.length > 0) {
           this.columns = board.columns
-            .filter((c: any) => c.systemType !== 2) // Ignore Ready
             .sort((a: any, b: any) => (orderMap[a.systemType] || 99) - (orderMap[b.systemType] || 99))
             .map((c: any) => ({
               id: c.id,
